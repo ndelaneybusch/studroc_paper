@@ -68,6 +68,19 @@ uv run python stats/experiments/auto_rule_surface.py fit
   - The outside cells pass and the hybrid does not change their miss rate: the ceiling can be relaxed beyond a larger class of 10,000.
   - They fail and the hybrid fixes them: the ceiling stays.
 - **Calibration cost.** The hybrid's ELL calibration at 10,000–20,000 per class takes minutes per class size and level in each worker. Cells reuse four class sizes to bound this. The table of precomputed levels in [`ell_band.md` §4.4](../../../stats/ell_band.md#44-warm-started-calibration-from-a-table-of-levels-proposed) would remove most of it.
+- **Result: the first outcome** (round 9, `draws_round9.feather`; 1.5 hours on 24 workers). No cell's interval lies above 5%, inside or outside the ceiling, and the hybrid changes no cell's miss rate significantly (paired p ≥ 0.42).
+
+  | Pair | Inside: unfloored / hybrid | Outside: unfloored / hybrid |
+  |---|---|---|
+  | Student-t 5, 10,000/10,000, AUC 0.945 / 0.965 | 4.2% / 3.8% | 3.4% / 2.6% |
+  | Student-t 5, 4,000/16,000, AUC 0.895 / 0.93 | 3.8% / 3.8% | 3.0% / 2.8% |
+  | σ₊/σ₋ 2.24, 2,000/18,000, AUC 0.845 / 0.90 | 5.4% / 5.8% | 3.2% / 3.0% |
+  | Student-t 3.8, 20,000/20,000, AUC 0.95 / 0.97 | 3.0% / 2.7% | 3.3% / 3.7% |
+
+  - Pooled, the outside cells miss 3.2% unfloored and 2.9% hybrid; the inside cells 4.2% and 4.2%. The miss rate does not rise past the ceiling, and at these sizes the floor neither fixes misses nor costs width (mean area ratio 0.99).
+  - The highest cell, σ₊/σ₋ = 2.24 at AUC 0.845 and 2,000/18,000, misses 5.4% (interval 3.6–7.8%) under both bands. Routing cannot help there.
+  - At 300–500 draws a cell resolves a miss rate to about ±2 percentage points, so these cells rule out large excesses, not ones of about 1 point.
+  - Every cell stays below nominal at α = 0.10 (at most 8.2%) and 0.20 (at most 18.0%). At α = 0.01, three cells reach 1.4–1.6%.
 
 **Step 4: beyond a larger class of 50,000 (4 cells, about 11 CPU-hours, 300 draws each, unpaired).**
 
@@ -79,6 +92,7 @@ uv run python stats/experiments/auto_rule_surface.py fit
   - Heteroscedastic σ₊/σ₋ = 2.24 at AUC 0.80, 10,000/60,000.
 - **Why unpaired.** An ELL calibration at these sizes takes too long.
 - **Outcome.** A failure here limits the unfloored band at very large samples, whatever the AUC. That would be a separate check on `n_max` in the rule.
+- **Result: pass** (round 10, `draws_round10.feather`; 1.7 hours on 24 workers). All four cells, which every rule considered admits, miss 3.3–4.7%, none significantly above 5%. The highest is σ₊/σ₋ = 5 at AUC 0.60 and 3,000/57,000: 4.7%, interval 2.6–7.7%. No check on `n_max` is needed at this resolution. The model's best estimate above 5% in this range is not borne out.
 
 **Without new draws.**
 
