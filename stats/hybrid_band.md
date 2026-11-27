@@ -333,7 +333,7 @@ The implementation sources are [`hybrid_floor.py`](../src/studroc_paper/methods/
 
 ### 4.4 `auto` Routing Between the Unfloored and Hybrid Bands
 
-> **Note — calibrated, not yet implemented. [Empirical; model-based.]** The draws, the miss-rate model and the assurance test come from [`auto_rule_surface.py`](experiments/auto_rule_surface.py); its report is [`data/results/auto_rule/report.md`](../data/results/auto_rule/report.md). The recommended rule was chosen afterwards from that study's fitted worst-case grid (`grid.feather`). The search scored candidates by the share of safe settings they route to the unfloored band, not by raw grid share. The settings it admits beyond the report's rules have not yet been checked against replicated cells. Routing on the empirical AUC has been checked only on the existing draws (see Evidence).
+> **Note — calibrated, not yet implemented. [Empirical; model-based.]** The draws, the miss-rate model and the assurance test come from [`auto_rule_surface.py`](experiments/auto_rule_surface.py); its report is [`data/results/auto_rule/report.md`](../data/results/auto_rule/report.md). The recommended rule was chosen afterwards from that study's fitted worst-case grid (`grid.feather`). The search scored candidates by the share of safe settings they route to the unfloored band, not by raw grid share. Replicated paired cells confirm the settings it newly admits and the hybrid's benefit just past its frontier at small and moderate samples. Its ceiling at large samples is still being validated (see Evidence and Limitations).
 
 A user-facing `auto` mode needs to choose between the unfloored fiducial band (`m3_floor=False`) and the hybrid using only the class counts and the AUC. Where the unfloored band is safe it is the better choice, for three reasons:
 
@@ -406,16 +406,20 @@ The test is enforced for every setting with $`n_{\max}\le 10{,}000`$, the extent
 
 **Evidence. [Empirical.]**
 
-- **Grid test.** Within the calibrated range the rule admits no setting that fails the 90% test. Its highest posterior probability of a miss rate above 5% there is 9.8%, and its highest best-estimate miss rate is 4.75%. It routes 83.9% of the safe settings to the unfloored band; the earlier two-check rule routes 72.0%.
+- **Grid test.** Within the calibrated range the rule admits no setting that fails the 90% test. Its highest posterior probability of a miss rate above 5% there is 9.5%, and its highest best-estimate miss rate is 4.74%. It routes 81.3% of the safe settings to the unfloored band; the earlier two-check rule routes 69.8%.
 - **Prediction.** In five-fold cross-validation, predicted miss rates between 2% and 12% are within 0.5 percentage points of the observed rates. Near 5% the model slightly over-predicts misses, which errs toward caution.
-- **Replicated cells.** 26 fixed settings were each simulated 500–2,000 times at worst-case shapes near the rules' edges. In 25 of them the 95% interval contains the model's estimate; the exception has fewer misses than predicted.
+- **Replicated cells.** 42 fixed settings, including the 16 paired cells below, were each simulated 500–2,000 times at worst-case shapes near the rules' edges. In 38 of them the 95% interval contains the model's estimate. Two have fewer misses than predicted. Two have more, and the rule routes both to the hybrid: σ₊/σ₋ = 0.2 at AUC 0.80 and 1,000/250 (4.8% against 3.7%), and σ₊/σ₋ = 1.8 at AUC 0.87 and 400/1,600 (4.7% against 3.5%). Neither is significantly above 5%.
   - The rule sends every cell whose model estimate exceeds 5% to the hybrid. That includes the only cell significantly above 5%: σ₊/σ₋ = 0.2, AUC 0.83, 320/160, with 7.3% misses.
   - It admits nine cells, all with a larger class of 20,000 or more. Their observed miss rates are 2.5–5.1%, none significantly above 5%. The highest are Student-$`t`$ with 3.8 degrees of freedom: AUC 0.914 at 20,000/20,000 (5.1%, interval 3.9–6.6%) and AUC 0.924 at 40,000/20,000 (4.6%).
   - Three cells the earlier rule admitted now go to the hybrid. They are σ₊/σ₋ = 2.24 at AUC 0.924 and 3,300/62,700 (observed 5.0%), and Student-$`t`$ at AUC 0.924 with ratio 4 at 34,800/8,700 (3.1%) and 60,000/15,000 (3.7%).
-- **Model-free, on this study's rounds.** Of the 242,724 draws from the study's own rounds, the rule admits 76,402, and 2.75% of them missed (upper 95% bound 2.87%). Grouped by family, class ratio and third of the shape range, no group with at least 200 draws is significantly above 5%. The highest is Student-$`t`$ at ratios 1–2.33 with 3.3–10 degrees of freedom: 4.29% of 2,587 draws, upper bound 5.14%. That group sits closest to the ceiling and is the first place to watch. The earlier studies' trial-level draws are not included in this check.
-- **Routing on the empirical AUC.** On the same draws, routing on the empirical AUC instead of the true AUC moves the miss rate among admitted draws from 2.75% to 2.83%.
-  - About 3% of the draws change band. Those newly admitted miss at 8.3%, and those newly excluded at 6.4%: both groups lie at the boundary, so the effects mostly cancel.
-  - The effect is small in aggregate. It is not yet bounded at the single worst setting.
+- **Model-free, on this study's rounds.** Of the 258,724 draws from the study's own rounds, the rule admits 86,402, and 2.75% of them missed (upper 95% bound 2.86%). On the rounds before the paired validation, grouped by family, class ratio and third of the shape range, no group with at least 200 draws is significantly above 5%. The highest is Student-$`t`$ at ratios 1–2.33 with 3.3–10 degrees of freedom: 4.29% of 2,587 draws, upper bound 5.14%. That group sits closest to the ceiling and is the first place to watch. The earlier studies' trial-level draws are not included in this check.
+- **Routing on the empirical AUC.** On the same draws, routing on the empirical AUC instead of the true AUC moves the miss rate among admitted draws from 2.75% to 2.79%.
+  - About 2.4% of the draws change band. Those newly admitted miss at 9.0%, and those newly excluded at 6.1%: both groups lie at the boundary, so the effects mostly cancel.
+  - The effect is small in aggregate. At the worst cells near the frontier it is also bounded: see the paired validation below.
+- **Paired validation of the frontier.** 16 cells, 1,000 draws each, computed the unfloored band and the hybrid on the same fiducial cloud. These are the report's §8 steps 1 and 2.
+  - **New admits.** 10 cells sit 0.01–0.02 in AUC inside the rule's limit, at a minority class of 300–1,900 and AUC 0.80–0.945. The earlier two-check rule sent all of them to the hybrid, and the two-check equivalent below admits 5. The unfloored band missed 1.7–4.2% there, none significantly above 5%. The closest was σ₊/σ₋ = 0.2 at 300/300 and AUC 0.82: 4.2%, interval 3.0–5.6%. Routed draw by draw on the empirical AUC, no cell misses more than 4.5%.
+  - **Just past the frontier.** Six cells lie 0.03–0.04 in AUC beyond the limit, or in the floor region. Every rule considered routes them to the hybrid. Outside the floor region the hybrid cut the pooled miss rate from 3.4% to 2.3%, significantly so in three of five cells, at a mean area penalty of 1–2% (10% at σ₊/σ₋ = 0.2).
+  - **The exception is σ₊/σ₋ = 0.2 at small samples.** There the hybrid misses at about nominal (4.8–5.0%), while the unfloored band misses 3.6–4.2%. In the floor-region cell (120/120, AUC 0.60) the difference is significant (paired p = 0.02). Neither band exceeds 5%, so routing there is safe but buys no coverage.
 
 **Calibration status.**
 
@@ -423,7 +427,7 @@ The test is enforced for every setting with $`n_{\max}\le 10{,}000`$, the extent
 |---|---|---|---|
 | Corner exponent on $`1-\mathrm{AUC}`$ | 1 | Best of {0.75, 1, 1.25, 1.5} | Well. The safe frontier at balance has a constant $`n_{\min}(1-\mathrm{AUC})`$ of 45–55. |
 | Corner constant | 50 | Least slack at 90% assurance (48.5), rounded up | Well, within the two families and $`n_{\max}\le10{,}000`$ |
-| Corner ratio exponent | 1/6 | Best of {0, 1/6, 1/3} | Moderately. 1/4 is also safe but routes 80.6% of the safe settings instead of 83.9%. |
+| Corner ratio exponent | 1/6 | Best of {0, 1/6, 1/3} | Moderately. 1/4 is also safe but routes 80.6% of the safe settings instead of 83.9% (fit before the paired validation). |
 | Ceiling | $`0.05\sqrt r`$ | Least slack (0.0474), rounded up | At balance, well: the plateau is measured to 10,000 per class. Under imbalance, weakly: above $`n_{\max}=10{,}000`$ it rests on sparse data. |
 | Floor on $`n_{\min}`$ | 150 | Rounded up from 130, the least the search allowed | Well |
 | Assurance | 90% | Judgement | — |
@@ -436,34 +440,33 @@ n_{\min}\,(1-\mathrm{AUC}) \ge 55,
 1-\mathrm{AUC} \ge 0.057\sqrt{r}.
 ```
 
-It passes the same test and routes 83.6% of the safe settings to the unfloored band, against 83.9% for the recommended rule. It also admits fewer doubtful settings beyond $`n_{\max}=10{,}000`$: 249 against 278. Below a minority class of about 110, its corner count already forces AUC under 0.5, so it needs no floor. The near-equal capture shows that the floor and the $`r^{1/6}`$ term buy almost nothing. The recommended rule is kept for its round constants.
+Fitted before the paired validation, it passed the same test and routed 83.6% of the safe settings, against 83.9% for the recommended rule. The refit with the paired cells changes that. It now admits 6 unsafe settings, all at a minority class of 138–159, class ratios 13–19 and AUC 0.55–0.58, where the worst case is σ₊/σ₋ ≈ 1.8 with the negatives as the minority. There its posterior probability of a miss rate above 5% reaches 17%. The recommended rule's floor and $`r^{1/6}`$ term exclude those settings. The two rules otherwise route alike: 80.9% of the safe settings against 81.3%, and 75 doubtful settings beyond $`n_{\max}=10{,}000`$ against 101. The refit's own two-check search adds the ratio term back: $`n_{\min}(1-\mathrm{AUC}) \ge 47\,r^{1/6}`$ and $`1-\mathrm{AUC} \ge 0.057\sqrt r`$. The floor and the ratio term are therefore kept, not only for round constants.
 
 **Earlier candidates.** The study's report proposed two rules that pass the same test:
 
 | Rule | Checks | Grid share | Safe settings routed to the unfloored band | Admitted beyond $`n_{\max}=10{,}000`$ with best estimate above 5% |
 |---|---|---|---|---|
-| **Recommended** (above) | 3 | 28.8% | 83.9% | 278 |
-| Two-check: $`n_{\min}\ge160`$, $`n_{\min}(1-\mathrm{AUC})^2\ge18`$ | 2 | 30.4% | 72.0% | 521 |
-| Three-check: $`n_{\min}\ge210`$, $`\mathrm{AUC}\le0.94`$, $`n_{\min}(1-\mathrm{AUC})^2/r^{1/3}\ge8`$ | 3 | 30.1% | 76.7% | 453 |
+| **Recommended** (above) | 3 | 28.8% | 81.3% | 101 |
+| Two-check: $`n_{\min}\ge160`$, $`n_{\min}(1-\mathrm{AUC})^2\ge18`$ | 2 | 30.4% | 69.8% | 355 |
+| Three-check: $`n_{\min}\ge210`$, $`\mathrm{AUC}\le0.94`$, $`n_{\min}(1-\mathrm{AUC})^2/r^{1/3}\ge8`$ | 3 | 30.1% | 74.3% | 254 |
 
 The two-check rule admits more of the grid in total, and that is not a sign of a better rule. The report's search maximised grid share but held only settings with $`n_{\max}\le10{,}000`$ to the test. Admitted settings beyond that size counted as gain without being tested. This favoured rules that extend far into the sparse region.
 
 **Trade-off against the two-check rule.**
 
 - **What the recommended rule gains.** It routes 2.7% of the grid that the two-check rule sends to the hybrid. All of it lies inside the calibrated range: a minority class of about 280–1,900, AUC 0.76–0.93, mostly near balance. There the hybrid would have cost about 0.2% in area on average (90th percentile about 3%) and 0.3–1 s.
-- **What it gives up.** The two-check rule admits 4.3% of the grid that the recommended rule does not. 92% of that lies beyond $`n_{\max}=10{,}000`$, at AUC 0.83–0.96: large imbalanced high-AUC data that the model cannot vouch for. There the hybrid is about as wide but slower, about 25 s on a cold call.
+- **What it gives up.** The two-check rule admits 4.3% of the grid that the recommended rule does not. 93% of that lies beyond $`n_{\max}=10{,}000`$, at AUC 0.83–0.96: large imbalanced high-AUC data that the model cannot vouch for. There the hybrid is about as wide but slower, about 25 s on a cold call.
 - **Overall.** The recommended rule exchanges compute at large samples for coverage assurance. The ELL lookup table of precomputed calibration levels ([`ell_band.md` §4.4](ell_band.md#44-warm-started-calibration-from-a-table-of-levels-proposed)) would cut that compute to about one crossing-probability evaluation.
 
 **Limitations.**
 
 - **Smooth shapes only.** No rule based on $`(n,\mathrm{AUC})`$ can protect against slivers or jumps in the ROC ([`fiducial_band.md`](fiducial_band.md) Proposition 2; theory §12.3). Only the two modelled families are covered. They are the known failure modes, but other score distributions are untested.
-- **New admits not yet replicated.** The settings this rule admits and the two-check rule did not (minority class 280–1,900, AUC 0.76–0.93) are supported by the model and the pooled draws, but not yet by replicated cells.
-- **Beyond $`n_{\max}=10{,}000`$.** The rule admits 2,114 grid settings there, and 1,088 of them fail the 90% test.
-  - At 810 of those, the estimated miss rate is below 5% and only its uncertainty fails.
-  - The other 278 lie at $`n_{\max}`$ of 47,800 or more and class ratios of 3 or more, including AUC 0.55. There the model has few draws, and its estimate, up to 6.2%, carries the trend at the edge of its data into that region. The replicated cells in that range measured 2.5–5.1%. This looks like a large-sample effect, possibly the thinning below, rather than corner hooks.
+- **Beyond $`n_{\max}=10{,}000`$.** The rule admits 2,114 grid settings there, and 1,010 of them fail the 90% test.
+  - At 909 of those, the estimated miss rate is below 5% and only its uncertainty fails.
+  - The other 101 lie at $`n_{\max}`$ of 52,300 or more, including AUC 0.55. There the model has few draws, and its estimate, up to 5.6%, carries the trend at the edge of its data into that region. The replicated cells in that range measured 2.5–5.1%. This looks like a large-sample effect, possibly the thinning below, rather than corner hooks.
 - **Ceiling under imbalance.** The ceiling's $`\sqrt r`$ dependence is fitted mainly where $`n_{\max}`$ exceeds 10,000 and data are sparse. At 19:1 the ceiling of 0.78 may be stricter than necessary.
-- **Hybrid not measured where the rule routes to it.** The hybrid's own miss rate at the worst shapes just past the frontier has not been measured. That measurement would show whether routing there lowers the miss rate, especially at large samples, where the two bands are equally wide.
-- **One level only.** The rule is calibrated at $`\alpha=.05`$. Other levels are untested.
+- **Hybrid at large samples.** Just past the frontier, the hybrid's benefit is measured only up to a minority class of 1,000. At large samples, where the two bands are equally wide, it is still untested.
+- **One level only.** The rule is calibrated at $`\alpha=.05`$. In the paired cells near the frontier, every cell stays below nominal at α = 0.10 and 0.20. At α = 0.01 two cells reach 1.0% and 1.6%, so a stricter frontier may be needed at small α.
 - **Thinning.** At large samples the band is computed on a thinned grid of about 1,000 trim columns. In a Gaussian-limit simulation this kept the miss rate below 5% through $`n=10^6`$: 2.7%, 2.9% and 4.3% at $`n=`$ 20,000, 100,000 and $`10^6`$. The margin is shrinking, so the rule is untested beyond that size.
 
 The replicated cells that address these limitations are specified in the report's [§8](../data/results/auto_rule/report.md#8-validation-plan-for-the-frontier-shaped-rule).

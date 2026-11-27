@@ -132,6 +132,7 @@ import json
 import multiprocessing
 import os
 import pickle
+import sys
 import time
 import warnings
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
@@ -4377,6 +4378,8 @@ def main() -> None:
     report.set_defaults(handler=command_report)
 
     args = parser.parse_args()
+    # The report holds Greek letters that legacy console code pages cannot encode
+    sys.stdout.reconfigure(encoding="utf-8")
     args.handler(args)
 
 

@@ -28,6 +28,10 @@ uv run python stats/experiments/auto_rule_surface.py fit
   - Student-t with 2, 6 and 9 degrees of freedom, up to 1,900/1,900.
 - **Pass.** No cell's 95% interval lies above 5%.
 - **Fail.** A failing cell tightens the corner constant or the ratio exponent.
+- **Result: pass** (round 8, `draws_round8.feather`). The unfloored band missed 1.7–4.2% across the 10 cells, and no interval lies above 5%.
+  - The closest cell is σ₊/σ₋ = 0.2 at 300/300 and AUC 0.82: 4.2%, interval 3.0–5.6%.
+  - Routed draw by draw on the empirical AUC, the worst cell misses 4.5% under the recommended rule.
+  - The alternative two-check rule admits 5 of the 10 cells; the earlier two-check rule admits none.
 
 **Step 2: just past the frontier (6 cells, about 2 CPU-hours, 1,000 draws each).**
 
@@ -36,6 +40,20 @@ uv run python stats/experiments/auto_rule_surface.py fit
 - **What to read.** Paired miss rates of the two bands, and the hybrid's area penalty.
   - Where the hybrid misses about as often as the unfloored band, routing there buys nothing.
   - If a cell shows that, the region needs a different remedy, not a stricter rule.
+- **Result: the routing is justified** (round 8). Every rule considered sends all six cells to the hybrid. The unfloored band missed 2.0–4.7% there, none significantly above 5%.
+
+  | Cell | Unfloored | Hybrid | Paired (McNemar) | Hybrid area / unfloored |
+  |---|---|---|---|---|
+  | σ₊/σ₋ 0.2, 300/300, AUC 0.86 | 4.2% | 2.6% | hybrid better, p = 0.004 | 1.09 |
+  | σ₊/σ₋ 1.8, 400/1,600, AUC 0.87 | 4.7% | 3.1% | hybrid better, p = 0.001 | 0.99 |
+  | Student-t 6, 1,000/1,000, AUC 0.965 | 3.6% | 1.7% | hybrid better, p < 0.001 | 1.00 |
+  | σ₊/σ₋ 1.8, 500/500, AUC 0.925 | 2.0% | 1.4% | p = 0.07 | 1.05 |
+  | Student-t 2, 400/400, AUC 0.90 | 2.6% | 3.1% | p = 0.33 | 0.99 |
+  | σ₊/σ₋ 0.2, 120/120, AUC 0.60 (floor region) | 3.7% | 4.8% | hybrid worse, p = 0.02 | 1.11 |
+
+  - Outside the floor region, the hybrid cut misses from 3.4% to 2.3% pooled, at a mean area penalty of 1–2% (1.10 at σ₊/σ₋ = 0.2). Medians below 1 come from the hybrid's iterative thinning.
+  - In the floor region the hybrid misses at about nominal, 4.8%, and adds misses at FPR 0.14–0.15. The same holds in step 1's σ₊/σ₋ = 0.2 cells, where the hybrid missed 5.0% against the unfloored band's 3.6–4.2%. Neither band exceeds 5% there, so routing is not unsafe. It buys no coverage at that shape.
+  - **Other levels.** Every cell stays below nominal at α = 0.10 (at most 8.1%) and 0.20 (at most 15.6%). At α = 0.01 two cells reach 1.0% and 1.6%, so the frontier may need to tighten at small α.
 
 **Step 3: the ceiling (8 cells, about 24 CPU-hours, 300–500 draws each).**
 
