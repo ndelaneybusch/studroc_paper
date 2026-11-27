@@ -6,38 +6,39 @@
 
 **Recommended rule.** Use the unfloored band when all of the following hold, and the hybrid otherwise (`n_min` and `n_max` are the smaller and larger class counts):
 
-- the smaller class has at least 160 cases.
-- the AUC is low enough for the sample size: `n_min * (1 - AUC)^2 >= 18`. The left side grows with the expected number of minority cases beyond the ROC's corner, so the largest AUC allowed rises with the smaller class.
+- the smaller class has at least 150 cases.
+- the AUC is low enough for the sample size: `n_min * (1 - AUC)^1 / ratio^0.167 >= 50`. The left side grows with the expected number of minority cases beyond the ROC's corner, so the largest AUC allowed rises with the smaller class.
+- the AUC is below a ceiling that falls with imbalance: `1 - AUC >= 0.05 * ratio^0.5`, so the AUC is at most 0.95 for balanced classes.
 
-In one line: `n_min >= 160 and n_min * (1 - AUC)^2 >= 18`.
+In one line: `n_min >= 150 and n_min * (1 - AUC)^1 / ratio^0.167 >= 50 and 1 - AUC >= 0.05 * ratio^0.5`.
 
-**What safe means.** A *miss* is a dataset whose band fails to contain the true ROC somewhere; at 95% confidence the target miss rate is 5%. At every setting the rule admits with a larger class of at most 10,000, the fitted model gives at least 90% probability that the miss rate is at most 5%. This holds for the worst score distribution in the two families known to break the unfloored band, Student-t location shift (degrees of freedom from 1.1 to 30) and heteroscedastic Gaussian (sigma ratio (positive / negative) from 0.2 to 5), with either class as the minority. The largest best-estimate miss rate the rule admits there is 4.47%.
+**What safe means.** A *miss* is a dataset whose band fails to contain the true ROC somewhere; at 95% confidence the target miss rate is 5%. At every setting the rule admits with a larger class of at most 10,000, the fitted model gives at least 90% probability that the miss rate is at most 5%. This holds for the worst score distribution in the two families known to break the unfloored band, Student-t location shift (degrees of freedom from 1.1 to 30) and heteroscedastic Gaussian (sigma ratio (positive / negative) from 0.2 to 5), with either class as the minority. The largest best-estimate miss rate the rule admits there is 4.75%.
 
 **Where it routes.** The largest AUC sent to the unfloored band, by the size of the smaller class and the class ratio. Above it, and wherever the table says hybrid, the hybrid is used:
 
 | smaller class | 1 : 1 | 2 : 1 | 4 : 1 | 6 : 1 | 9 : 1 | 19 : 1 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 100 | hybrid | hybrid | hybrid | hybrid | hybrid | hybrid |
-| 250 | 0.732 | 0.732 | 0.732 | 0.732 | 0.732 | 0.732 |
-| 500 | 0.810 | 0.810 | 0.810 | 0.810 | 0.810 | 0.810 |
-| 1,000 | 0.866 | 0.866 | 0.866 | 0.866 | 0.866 | 0.866 |
-| 3,000 | 0.922 | 0.922 | 0.922 | 0.922 | 0.922 | 0.922 |
-| 10,000 | 0.958 | 0.958 | 0.958 | 0.958 | 0.958 | 0.958 |
+| 250 | 0.800 | 0.776 | 0.748 | 0.730 | 0.712 | 0.673 |
+| 500 | 0.900 | 0.888 | 0.874 | 0.865 | 0.850 | 0.782 |
+| 1,000 | 0.950 | 0.929 | 0.900 | 0.877 | 0.850 | 0.782 |
+| 3,000 | 0.950 | 0.929 | 0.900 | 0.877 | 0.850 | 0.782 |
+| 10,000 | 0.950 | 0.929 | 0.900 | 0.877 | 0.850 | 0.782 |
 
 **Evidence.**
 
 - The model of the miss rate predicts held-out data well: between predicted rates of 2% and 12%, predictions are within 0.5 percentage points of observed rates (Section 3).
 - At 26 fixed settings, each simulated up to 1,000 times, 25 observed miss rates have 95% intervals that contain the model's prediction (Section 4).
-- Without any model: of the 552,014 simulated datasets the rule admits, 2.41% missed, and no group by family, class ratio and shape is significantly above 5% (Section 6).
+- Without any model: of the 664,978 simulated datasets the rule admits, 2.35% missed, and no group by family, class ratio and shape is significantly above 5% (Section 6).
 - The previous rule, fitted before the rounds placed around the settings that bound it (`n_min >= 250 and n_max / n_min <= 6 and n_min * (1 - AUC)^2.5 >= 3.7`), admits 1 setting that fails the same test; the recommended rule admits none (Section 5.4).
 
 **Limits.**
 
 - Only the two families above are modelled. They are the known failure modes, but other score distributions are not covered.
-- Above a larger class of 10,000 the simulated data are sparse and the rule is not held to the 90% test; there the floor costs far more compute and buys no width (Section 1). The 12 replicated settings measured there that the rule admits missed at 2.5%-5.1%, none significantly above 5%; the model's best estimate, extended past its data, reaches 6.59% at the edge of the design (Section 5.5).
+- Above a larger class of 10,000 the simulated data are sparse and the rule is not held to the 90% test; there the floor costs far more compute and buys no width (Section 1). The 9 replicated settings measured there that the rule admits missed at 2.5%-5.1%, none significantly above 5%; the model's best estimate, extended past its data, reaches 6.19% at the edge of the design (Section 5.5).
 - The study evaluates the rule at the true AUC; at runtime the empirical AUC stands in for it.
-- The rule sends 69.6% of the grid to the hybrid; 8.9% of that is safe with 80% confidence, mostly in slivers along the rule's boundary. The largest such region has a smaller class of 317-956, AUC 0.772-0.942 and class ratio 1-2.33. A second clause beside the rule would route a further 1.9% of the grid without new draws, and a rule with two corner checks 1.7 percentage points (Section 5.6).
-- Shares of the grid quoted below count points of an evaluation grid (log class size, probit AUC, ten class ratios) without weights. They compare candidate rules and do not estimate how often users are routed. The recommended rule admits 30.4% of the grid.
+- The rule sends 71.2% of the grid to the hybrid; 7.4% of that is safe with 80% confidence, mostly in slivers along the rule's boundary. The largest such region has a smaller class of 79-276, AUC 0.550-0.811 and class ratio 9-19. A second clause beside the rule would route a further 0.7% of the grid without new draws (Section 5.6).
+- Shares quoted below count points of an evaluation grid (log class size, probit AUC, ten class ratios) without weights. They compare candidate rules and do not estimate how often users are routed. The recommended rule admits 28.8% of the grid and 83.9% of the safe settings with a larger class of at most 10,000.
 
 ## 1. What routing buys
 
@@ -134,14 +135,14 @@ Most draws sit at their own setting, which lets the model borrow strength across
 | 5 | heteroscedastic Gaussian | 2.24 | 0.862 | 420 | 3,780 | 1,000 | 5.6% (4.3%-7.2%) | 5.4% | 98.3% | hybrid |
 | 6 | heteroscedastic Gaussian | 2.24 | 0.902 | 1,100 | 9,900 | 1,000 | 5.4% (4.2%-7.0%) | 5.4% | 97.2% | hybrid |
 | 7 | heteroscedastic Gaussian | 2.24 | 0.862 | 550 | 10,450 | 1,000 | 5.2% (4.0%-6.8%) | 5.8% | 98.7% | hybrid |
-| 8 | heteroscedastic Gaussian | 2.24 | 0.924 | 3,300 | 62,700 | 500 | 5.0% (3.4%-7.3%) | 5.3% | 66.2% | unfloored |
+| 8 | heteroscedastic Gaussian | 2.24 | 0.924 | 3,300 | 62,700 | 500 | 5.0% (3.4%-7.3%) | 5.3% | 66.2% | hybrid |
 | 9 | heteroscedastic Gaussian | 0.3 | 0.772 | 945 | 105 | 1,000 | 3.6% (2.6%-4.9%) | 4.5% | 4.9% | hybrid |
 | 10 | heteroscedastic Gaussian | 5 | 0.792 | 6,080 | 320 | 1,000 | 2.6% (1.8%-3.8%) | 3.0% | 0.0% | hybrid |
 | 11 | Student-t location shift | 1.1 | 0.705 | 27,000 | 3,000 | 1,000 | 4.4% (3.3%-5.9%) | 3.9% | 0.3% | unfloored |
 | 12 | Student-t location shift | 1.1 | 0.705 | 36,100 | 1,900 | 1,000 | 2.5% (1.7%-3.7%) | 3.7% | 0.2% | unfloored |
 | 13 | Student-t location shift | 1.1 | 0.750 | 62,700 | 3,300 | 1,000 | 3.9% (2.9%-5.3%) | 3.5% | 0.3% | unfloored |
-| 14 | Student-t location shift | 4.7 | 0.924 | 34,800 | 8,700 | 1,000 | 3.1% (2.2%-4.4%) | 3.8% | 0.4% | unfloored |
-| 15 | Student-t location shift | 3.8 | 0.924 | 60,000 | 15,000 | 1,000 | 3.7% (2.7%-5.1%) | 4.3% | 7.9% | unfloored |
+| 14 | Student-t location shift | 4.7 | 0.924 | 34,800 | 8,700 | 1,000 | 3.1% (2.2%-4.4%) | 3.8% | 0.4% | hybrid |
+| 15 | Student-t location shift | 3.8 | 0.924 | 60,000 | 15,000 | 1,000 | 3.7% (2.7%-5.1%) | 4.3% | 7.9% | hybrid |
 | 16 | Student-t location shift | 3.8 | 0.924 | 40,000 | 20,000 | 1,000 | 4.6% (3.5%-6.1%) | 4.4% | 7.8% | unfloored |
 | 17 | Student-t location shift | 3.8 | 0.914 | 20,000 | 20,000 | 1,000 | 5.1% (3.9%-6.6%) | 4.2% | 2.3% | unfloored |
 | 18 | heteroscedastic Gaussian | 5 | 0.550 | 20,000 | 80,000 | 500 | 4.2% (2.8%-6.3%) | 4.8% | 36.6% | unfloored |
@@ -153,7 +154,7 @@ Most draws sit at their own setting, which lets the model borrow strength across
 | 24 | heteroscedastic Gaussian | 0.2 | 0.800 | 1,000 | 250 | 2,000 | 4.8% (3.9%-5.8%) | 4.1% | 0.0% | hybrid |
 | 25 | heteroscedastic Gaussian | 0.3 | 0.810 | 420 | 210 | 2,000 | 2.6% (2.0%-3.4%) | 3.2% | 0.0% | hybrid |
 
-25 of 26 cells' 95% intervals contain the model's best estimate; the exception is cell 12 (observed fewer misses than predicted). Significantly above 5%: cell 2, which the rule sends to the hybrid. Of the 10 cells whose best estimate exceeds 5%, the rule admits cell 8 (larger class above 10,000).
+25 of 26 cells' 95% intervals contain the model's best estimate; the exception is cell 12 (observed fewer misses than predicted). Significantly above 5%: cell 2, which the rule sends to the hybrid. All 10 cells whose best estimate exceeds 5% are routed to the hybrid.
 
 ## 5. Deriving the rule
 
@@ -165,15 +166,15 @@ The model is evaluated on a grid of settings: smaller class 10-20,000 (log scale
 
 ### 5.2 Choosing the rule
 
-Candidate rules are conjunctions of simple checks: a minimum on the smaller class, a cap on the class ratio, a cap on the AUC, and a *corner* check that the AUC is low enough for the sample size. For every combination the thresholds are set to admit as much of the grid as possible without admitting an unsafe setting, then rounded to round numbers on the safe side. The best rule for each number of checks:
+Candidate rules are conjunctions of simple checks: a minimum on the smaller class, a cap on the class ratio, a *corner* check that the AUC is low enough for the sample size, and a *ceiling* on the AUC that may fall with imbalance. For every combination the thresholds are set to capture as many safe settings with a larger class of at most 10,000 as possible without admitting an unsafe setting, then rounded on the safe side. Settings admitted beyond that size earn nothing, because they are not held to the test; among rules that capture equally, the one admitting fewer settings there with a best estimate above 5% wins. The best rule for each number of checks:
 
-| checks | rule | grid share | recommended |
-| --- | --- | --- | --- |
-| 1 | n_min * (1 - AUC)^2 >= 25 | 27.6% |  |
-| 2 | n_min >= 160 and n_min * (1 - AUC)^2 >= 18 | 30.4% | yes |
-| 3 | n_min >= 210 and AUC <= 0.94 and n_min * (1 - AUC)^2 / ratio^0.333 >= 8 | 30.1% |  |
+| checks | rule | safe settings captured | grid share | admitted with mean miss rate > 5%, n_max > 10,000 | most parsimonious |
+| --- | --- | --- | --- | --- | --- |
+| 1 | n_min * (1 - AUC)^2 >= 25 | 63.0% | 27.6% | 486 |  |
+| 2 | 1 - AUC >= 0.057 * ratio^0.5 and n_min * (1 - AUC)^1 >= 55 | 83.6% | 27.8% | 249 | yes |
+| 3 | n_min >= 160 and 1 - AUC >= 0.044 * ratio^0.5 and n_min * (1 - AUC)^1.5 / ratio^0.167 >= 25 | 81.1% | 28.9% | 301 |  |
 
-The recommended rule is the one with the fewest checks that admits within 1 percentage point of the best rule's grid share.
+The most parsimonious rule is the one with the fewest checks that captures within 1 percentage point of the best rule's share of the safe settings: `1 - AUC >= 0.057 * ratio^0.5 and n_min * (1 - AUC)^1 >= 55`. The recommended rule, `n_min >= 150 and n_min * (1 - AUC)^1 / ratio^0.167 >= 50 and 1 - AUC >= 0.05 * ratio^0.5`, has the same shape with round constants, a floor on the smaller class and a corner count that rises mildly with imbalance. It captures 83.9% of the safe settings and admits 278 settings with a best estimate above 5% beyond a larger class of 10,000. The alternative rule, `n_min * (1 - AUC)^1 >= 55 and 1 - AUC >= 0.057 * ratio^0.5`, captures 83.6% and admits 249 there.
 
 ### 5.3 What each check guards against
 
@@ -181,38 +182,37 @@ Each check is credited with the unsafe settings that it alone excludes. Each tur
 
 | check | unsafe settings | smaller class | AUC | class ratio | worst family | minority class | typical worst shape |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| n_min >= 160 | 33 | 91-120 | 0.550-0.604 | 1-19 | heteroscedastic Gaussian | negative | sigma ratio (positive / negative) 0.2 |
-| n_min * (1 - AUC)^2 >= 18 | 3037 | 182-8,728 | 0.728-0.990 | 1-19 | Student-t location shift | positive | degrees of freedom 2 |
-| several checks | 6720 | 10-159 | 0.550-0.990 | 1-19 | heteroscedastic Gaussian | positive | sigma ratio (positive / negative) 0.2 |
+| n_min >= 150 | 2 | 120-120 | 0.550-0.577 | 1-1.5 | heteroscedastic Gaussian | negative | sigma ratio (positive / negative) 0.2 |
+| n_min * (1 - AUC)^1 / ratio^0.167 >= 50 | 454 | 159-956 | 0.705-0.949 | 1-19 | heteroscedastic Gaussian | negative | sigma ratio (positive / negative) 0.2 |
+| 1 - AUC >= 0.05 * ratio^0.5 | 395 | 479-8,728 | 0.811-0.990 | 1-19 | Student-t location shift | positive | degrees of freedom 4.7 |
+| several checks | 8939 | 10-5,022 | 0.550-0.990 | 1-19 | Student-t location shift | positive | degrees of freedom 1.1 |
 
 The last row counts settings that more than one check excludes; they lie deep inside the unsafe region and do not bear on any one check.
 
 ### 5.4 Sensitivity, and the previous rule
 
-The recommended rule at other assurance levels, and the previous rule judged by the same test:
+The most parsimonious rule the search finds at each assurance level, and the recommended, alternative and previous rules judged by the 90% test:
 
-| rule | checks | grid share | unsafe settings admitted | worst mean miss rate, n_max <= 10,000 | worst P(miss rate > 5%), n_max <= 10,000 | worst mean miss rate, n_max > 10,000 |
-| --- | --- | --- | --- | --- | --- | --- |
-| recommended at 80% assurance | n_min >= 160 and n_min * (1 - AUC)^2 >= 15 | 31.6% | 0 | 4.63% | 12.7% | 6.59% |
-| recommended at 90% assurance | n_min >= 160 and n_min * (1 - AUC)^2 >= 18 | 30.4% | 0 | 4.47% | 6.0% | 6.59% |
-| recommended at 95% assurance | n_min >= 370 and n_min * (1 - AUC)^2.5 / ratio^0.333 >= 2.8 | 28.7% | 0 | 4.51% | 4.9% | 6.58% |
-| previous, judged at 90% | n_min >= 250 and n_max / n_min <= 6 and n_min * (1 - AUC)^2.5 >= 3.7 | 24.2% | 1 | 4.73% | 13.9% | 6.30% |
-| alternative at 90% assurance | n_min >= 210 and AUC <= 0.94 and n_min * (1 - AUC)^2 / ratio^0.333 >= 8 | 30.1% | 0 | 4.60% | 5.6% | 6.58% |
+| rule | checks | safe settings captured | grid share | unsafe settings admitted | worst mean miss rate, n_max <= 10,000 | worst P(miss rate > 5%), n_max <= 10,000 | admitted with mean miss rate > 5%, n_max > 10,000 | worst mean miss rate, n_max > 10,000 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| recommended, judged at 90% | n_min >= 150 and n_min * (1 - AUC)^1 / ratio^0.167 >= 50 and 1 - AUC >= 0.05 * ratio^0.5 | 83.9% | 28.8% | 0 | 4.75% | 9.8% | 278 | 6.19% |
+| searched at 80% assurance | 1 - AUC >= 0.057 * ratio^0.5 and n_min * (1 - AUC)^1 >= 53 | 83.7% | 28.1% | 0 | 4.68% | 11.3% | 249 | 6.16% |
+| searched at 90% assurance | 1 - AUC >= 0.057 * ratio^0.5 and n_min * (1 - AUC)^1 >= 55 | 83.6% | 27.8% | 0 | 4.62% | 9.6% | 249 | 6.16% |
+| searched at 95% assurance | n_max / n_min <= 13 and 1 - AUC >= 0.057 * ratio^0.5 and n_min * (1 - AUC)^1 >= 55 | 83.9% | 26.5% | 0 | 4.62% | 4.6% | 206 | 6.16% |
+| previous, judged at 90% | n_min >= 250 and n_max / n_min <= 6 and n_min * (1 - AUC)^2.5 >= 3.7 | 66.9% | 24.2% | 1 | 4.73% | 13.9% | 214 | 6.30% |
+| alternative, judged at 90% | n_min * (1 - AUC)^1 >= 55 and 1 - AUC >= 0.057 * ratio^0.5 | 83.6% | 27.8% | 0 | 4.62% | 9.6% | 249 | 6.16% |
 
-The checks keep their form across assurance levels; the thresholds move.
+The searched rule's checks at 90% appear at every level, with thresholds that move; at some levels the search adds checks of kind `ratio_cap`.
 
 ### 5.5 Beyond a larger class of 10,000
 
-The rule admits 2,817 grid settings there, 1,614 of them unsafe by the test above. At 1,093 of those the best estimate is below 5% and only its uncertainty fails the test. The best estimate exceeds 5% at 521, all with a larger class of 36,263 or more, where it extends a rising trend beyond the data. The replicated cells in that range that the rule admits measure the band directly:
+The rule admits 2,114 grid settings there, 1,088 of them unsafe by the test above. At 810 of those the best estimate is below 5% and only its uncertainty fails the test. The best estimate exceeds 5% at 278, all with a larger class of 47,808 or more, where it extends a rising trend beyond the data. The replicated cells in that range that the rule admits measure the band directly:
 
 | cell | family | shape | AUC | positives | negatives | datasets | observed miss rate (95% interval) | model's best estimate | model's P(miss rate > 5%) | routed to |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 8 | heteroscedastic Gaussian | 2.24 | 0.924 | 3,300 | 62,700 | 500 | 5.0% (3.4%-7.3%) | 5.3% | 66.2% | unfloored |
 | 11 | Student-t location shift | 1.1 | 0.705 | 27,000 | 3,000 | 1,000 | 4.4% (3.3%-5.9%) | 3.9% | 0.3% | unfloored |
 | 12 | Student-t location shift | 1.1 | 0.705 | 36,100 | 1,900 | 1,000 | 2.5% (1.7%-3.7%) | 3.7% | 0.2% | unfloored |
 | 13 | Student-t location shift | 1.1 | 0.750 | 62,700 | 3,300 | 1,000 | 3.9% (2.9%-5.3%) | 3.5% | 0.3% | unfloored |
-| 14 | Student-t location shift | 4.7 | 0.924 | 34,800 | 8,700 | 1,000 | 3.1% (2.2%-4.4%) | 3.8% | 0.4% | unfloored |
-| 15 | Student-t location shift | 3.8 | 0.924 | 60,000 | 15,000 | 1,000 | 3.7% (2.7%-5.1%) | 4.3% | 7.9% | unfloored |
 | 16 | Student-t location shift | 3.8 | 0.924 | 40,000 | 20,000 | 1,000 | 4.6% (3.5%-6.1%) | 4.4% | 7.8% | unfloored |
 | 17 | Student-t location shift | 3.8 | 0.914 | 20,000 | 20,000 | 1,000 | 5.1% (3.9%-6.6%) | 4.2% | 2.3% | unfloored |
 | 18 | heteroscedastic Gaussian | 5 | 0.550 | 20,000 | 80,000 | 500 | 4.2% (2.8%-6.3%) | 4.8% | 36.6% | unfloored |
@@ -226,58 +226,58 @@ Sending a safe setting to the hybrid costs width at small samples and compute at
 
 | rule | grid share sent to the hybrid | best estimate above 5% | best estimate at most 5% | safe with 80% confidence | safe with 90% confidence | of the 80%-safe, larger class above 10,000 |
 | --- | --- | --- | --- | --- | --- | --- |
-| recommended | 69.6% | 89.5% | 10.5% | 8.9% | 8.2% | 3.4% |
+| recommended | 71.2% | 89.4% | 10.6% | 7.4% | 6.1% | 31.3% |
 | previous | 75.8% | 84.5% | 15.5% | 12.5% | 11.2% | 26.0% |
-| alternative | 69.9% | 89.7% | 10.3% | 8.2% | 7.3% | 11.3% |
+| alternative | 72.2% | 88.4% | 11.6% | 8.2% | 6.6% | 37.4% |
 
 **Where the slack is.** At each smaller class and class ratio, the largest AUC the recommended rule and the alternative rule admit, then the largest AUC up to which every setting is safe at 90% (`none` where the lowest AUC already fails). A † marks a larger class above 10,000, where rules are not held to the test:
 
 | smaller class | 1 : 1 | 2 : 1 | 4 : 1 | 6 : 1 | 9 : 1 | 19 : 1 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 100 | hybrid / hybrid / none | hybrid / hybrid / none | hybrid / hybrid / none | hybrid / hybrid / 0.550 | hybrid / hybrid / 0.604 | hybrid / hybrid / none |
-| 250 | 0.732 / 0.821 / 0.811 | 0.732 / 0.799 / 0.811 | 0.732 / 0.775 / 0.811 | 0.732 / 0.759 / 0.829 | 0.732 / 0.742 / 0.811 | 0.732 / 0.708 / 0.750 |
-| 500 | 0.810 / 0.873 / 0.902 | 0.810 / 0.858 / 0.902 | 0.810 / 0.841 / 0.890 | 0.810 / 0.829 / 0.862 | 0.810 / 0.818 / 0.846 | 0.810 / 0.793 / 0.792 |
-| 1,000 | 0.866 / 0.911 / 0.942 | 0.866 / 0.900 / 0.942 | 0.866 / 0.887 / 0.902 | 0.866 / 0.879 / 0.890 | 0.866 / 0.871 / 0.876 | 0.866 / 0.854 / 0.846 † |
-| 3,000 | 0.922 / 0.940 / 0.956 | 0.922 / 0.940 / 0.942 | 0.922 / 0.935 / 0.924 † | 0.922 / 0.930 / 0.914 † | 0.922 / 0.925 / none † | 0.922 / 0.916 / none † |
-| 10,000 | 0.958 / 0.940 / 0.956 | 0.958 / 0.940 / none † | 0.958 / 0.940 / none † | 0.958 / 0.940 / none † | 0.958 / 0.940 / none † | 0.958 / 0.940 / none † |
+| 250 | 0.800 / 0.780 / 0.811 | 0.776 / 0.780 / 0.811 | 0.748 / 0.780 / 0.811 | 0.730 / 0.780 / 0.829 | 0.712 / 0.780 / 0.811 | 0.673 / 0.752 / 0.750 |
+| 500 | 0.900 / 0.890 / 0.902 | 0.888 / 0.890 / 0.902 | 0.874 / 0.886 / 0.890 | 0.865 / 0.860 / 0.862 | 0.850 / 0.829 / 0.846 | 0.782 / 0.752 / 0.792 |
+| 1,000 | 0.950 / 0.943 / 0.942 | 0.929 / 0.919 / 0.942 | 0.900 / 0.886 / 0.902 | 0.877 / 0.860 / 0.890 | 0.850 / 0.829 / 0.876 | 0.782 / 0.752 / 0.846 † |
+| 3,000 | 0.950 / 0.943 / 0.956 | 0.929 / 0.919 / 0.942 | 0.900 / 0.886 / 0.924 † | 0.877 / 0.860 / 0.914 † | 0.850 / 0.829 / none † | 0.782 / 0.752 / none † |
+| 10,000 | 0.950 / 0.943 / 0.956 | 0.929 / 0.919 / none † | 0.900 / 0.886 / none † | 0.877 / 0.860 / none † | 0.850 / 0.829 / none † | 0.782 / 0.752 / none † |
 
-A single corner check bounds `1 - AUC` by one power of the smaller class, a straight line on log scales. The safe limit is not straight: it rises quickly with the smaller class at small samples and levels off at large ones. Two corner checks of different exponents follow such a bend. The best rule of that form, `n_min >= 160 and n_min * (1 - AUC)^1.25 / ratio^0.667 >= 8.5 and n_min * (1 - AUC)^2 >= 14`, admits 32.1% of the grid against 30.4% for the recommended rule; the rest of the slack lies in thin slivers beside unsafe settings, which no few checks can follow.
+A single corner check bounds `1 - AUC` by one power of the smaller class, a straight line on log scales. The safe limit is not straight: it rises quickly with the smaller class at small samples and levels off at large ones. A corner check with a ceiling follows that bend, which is why the search offers the ceiling; the rest of the slack lies in thin slivers beside unsafe settings, which no few checks can follow.
 
-**Recommended rule** (`n_min >= 160 and n_min * (1 - AUC)^2 >= 18`). The largest connected regions it sends to the hybrid that are safe with 80% confidence (settings are connected if they differ by one step of the grid in the smaller class, the AUC or the class ratio):
+**Recommended rule** (`n_min >= 150 and n_min * (1 - AUC)^1 / ratio^0.167 >= 50 and 1 - AUC >= 0.05 * ratio^0.5`). The largest connected regions it sends to the hybrid that are safe with 80% confidence (settings are connected if they differ by one step of the grid in the smaller class, the AUC or the class ratio):
 
 | region | settings | grid share | smaller class | larger class | AUC | class ratio | worst family | minority class | typical worst shape | best estimate | safe at 90% | sent to the hybrid by | draws at the hardest setting | CPU-hours there |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 245 | 1.4% | 317-956 | 317-2,231 | 0.772-0.942 | 1-2.33 | heteroscedastic Gaussian | negative | 0.2 | 2.82%-4.84% | 95.9% | `n_min * (1 - AUC)^2 >= 18` (100%) | 17,632 | 1.8 |
-| 2 | 179 | 1.0% | 1,098-2,889 | 1,098-6,741 | 0.876-0.956 | 1-2.33 | Student-t location shift | negative | 5.74 | 2.64%-4.78% | 96.1% | `n_min * (1 - AUC)^2 >= 18` (100%) | 6,262 | 2.4 |
-| 3 | 140 | 0.8% | 317-956 | 950-5,738 | 0.772-0.924 | 3-6 | Student-t location shift | negative | 5.74 | 3.00%-4.83% | 95.7% | `n_min * (1 - AUC)^2 >= 18` (100%) | 15,535 | 5.4 |
-| 4 | 130 | 0.7% | 79-276 | 821-5,238 | 0.550-0.811 | 9-19 | heteroscedastic Gaussian | negative | 1.22 | 3.44%-4.71% | 90.8% | `n_min >= 160` (72%), `n_min * (1 - AUC)^2 >= 18` (65%) | 4,029 | 0.4 |
-| 5 | 122 | 0.7% | 120-276 | 120-643 | 0.550-0.846 | 1-2.33 | heteroscedastic Gaussian | negative | 0.2 | 3.58%-4.81% | 88.5% | `n_min * (1 - AUC)^2 >= 18` (64%) | 9,415 | 0.4 |
-| 6 | 113 | 0.6% | 105-276 | 361-1,654 | 0.550-0.846 | 3-6 | heteroscedastic Gaussian | negative | 0.2 | 3.33%-4.81% | 91.2% | `n_min * (1 - AUC)^2 >= 18` (67%) | 11,377 | 1.4 |
+| 1 | 159 | 0.9% | 79-276 | 821-5,238 | 0.550-0.811 | 9-19 | heteroscedastic Gaussian | negative | 1.22 | 3.28%-4.71% | 92.5% | `n_min * (1 - AUC)^1 / ratio^0.167 >= 50` (100%) | 4,029 | 0.4 |
+| 2 | 110 | 0.6% | 105-276 | 361-1,654 | 0.550-0.846 | 3-6 | heteroscedastic Gaussian | negative | 0.2 | 3.38%-4.81% | 90.9% | `n_min * (1 - AUC)^1 / ratio^0.167 >= 50` (99%) | 11,377 | 1.4 |
+| 3 | 84 | 0.5% | 3,317-8,728 | 3,317-20,365 | 0.924-0.956 | 1-2.33 | Student-t location shift | positive | 5.74 | 3.81%-4.72% | 90.5% | `1 - AUC >= 0.05 * ratio^0.5` (100%) | 4,510 | 9.4 |
+| 4 | 75 | 0.4% | 3,317-8,728 | 9,952-30,130 | 0.890-0.949 | 3-6 | Student-t location shift | positive | 16.1 | 3.78%-4.63% | 58.7% | `1 - AUC >= 0.05 * ratio^0.5` (100%) | 3,214 | 10.9 |
+| 5 | 75 | 0.4% | 120-276 | 120-643 | 0.550-0.846 | 1-2.33 | heteroscedastic Gaussian | negative | 0.2 | 3.97%-4.81% | 81.3% | `n_min * (1 - AUC)^1 / ratio^0.167 >= 50` (81%) | 9,415 | 0.4 |
+| 6 | 74 | 0.4% | 1,098-2,889 | 9,883-32,711 | 0.792-0.914 | 9-19 | heteroscedastic Gaussian | negative | 2.73 | 3.79%-4.73% | 66.2% | `1 - AUC >= 0.05 * ratio^0.5` (100%) | 5,547 | 13.8 |
 
 A second clause admitted beside the rule (`rule or clause`) can route part of this without loosening the rule's checks. Searched like the rule over the settings it sends to the hybrid, and held to the test at every class size:
 
 | when | clause | grid share added | settings needing draws | draws at the hardest setting | CPU-hours there |
 | --- | --- | --- | --- | --- | --- |
-| now, at 90% | n_max / n_min <= 3 and AUC <= 0.92 and n_min * (1 - AUC)^1 >= 55 | 1.9% | 0 | — | — |
-| after draws lift 80%-safe settings to 90% | n_max / n_min <= 3 and AUC <= 0.92 and n_min * (1 - AUC)^1 >= 48 | 2.4% | 5 | 9,415 | 0.4 |
+| now, at 90% | 1 - AUC >= 0.13 * ratio^0.25 and n_min * (1 - AUC)^0.75 >= 73 | 0.7% | 0 | — | — |
+| after draws lift 80%-safe settings to 90% | 1 - AUC >= 0.059 * ratio^0.5 and n_min * (1 - AUC)^1 >= 48 | 1.5% | 7 | 9,415 | 0.4 |
 
-**Alternative rule** (`n_min >= 210 and AUC <= 0.94 and n_min * (1 - AUC)^2 / ratio^0.333 >= 8`). The largest connected regions it sends to the hybrid that are safe with 80% confidence (settings are connected if they differ by one step of the grid in the smaller class, the AUC or the class ratio):
+**Alternative rule** (`n_min * (1 - AUC)^1 >= 55 and 1 - AUC >= 0.057 * ratio^0.5`). The largest connected regions it sends to the hybrid that are safe with 80% confidence (settings are connected if they differ by one step of the grid in the smaller class, the AUC or the class ratio):
 
 | region | settings | grid share | smaller class | larger class | AUC | class ratio | worst family | minority class | typical worst shape | best estimate | safe at 90% | sent to the hybrid by | draws at the hardest setting | CPU-hours there |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 169 | 1.0% | 79-276 | 821-5,238 | 0.550-0.811 | 9-19 | heteroscedastic Gaussian | negative | 1.22 | 3.26%-4.71% | 92.9% | `n_min >= 210` (89%), `n_min * (1 - AUC)^2 / ratio^0.333 >= 8` (59%) | 4,029 | 0.4 |
-| 2 | 143 | 0.8% | 120-276 | 120-643 | 0.550-0.846 | 1-2.33 | heteroscedastic Gaussian | negative | 0.2 | 3.43%-4.81% | 90.2% | `n_min >= 210` (93%) | 9,415 | 0.4 |
-| 3 | 141 | 0.8% | 317-956 | 317-2,231 | 0.829-0.942 | 1-2.33 | heteroscedastic Gaussian | negative | 0.2 | 3.19%-4.84% | 92.9% | `n_min * (1 - AUC)^2 / ratio^0.333 >= 8` (100%) | 17,632 | 1.8 |
-| 4 | 139 | 0.8% | 105-276 | 361-1,654 | 0.550-0.846 | 3-6 | heteroscedastic Gaussian | negative | 0.2 | 3.22%-4.81% | 92.8% | `n_min >= 210` (84%) | 11,377 | 1.4 |
-| 5 | 99 | 0.6% | 1,098-2,889 | 1,098-6,741 | 0.902-0.956 | 1-2.33 | Student-t location shift | positive | 5.74 | 3.22%-4.78% | 92.9% | `AUC <= 0.94` (60%), `n_min * (1 - AUC)^2 / ratio^0.333 >= 8` (97%) | 6,262 | 2.4 |
-| 6 | 98 | 0.6% | 317-956 | 950-5,738 | 0.792-0.924 | 3-6 | heteroscedastic Gaussian | positive | 2.24 | 3.34%-4.83% | 93.9% | `n_min * (1 - AUC)^2 / ratio^0.333 >= 8` (100%) | 15,535 | 5.4 |
+| 1 | 116 | 0.7% | 3,317-8,728 | 3,317-20,365 | 0.914-0.956 | 1-2.33 | Student-t location shift | negative | 4.67 | 3.69%-4.72% | 93.1% | `1 - AUC >= 0.057 * ratio^0.5` (100%) | 4,510 | 9.4 |
+| 2 | 102 | 0.6% | 1,098-2,889 | 9,883-36,263 | 0.772-0.914 | 9-19 | heteroscedastic Gaussian | negative | 2.73 | 3.56%-4.73% | 69.6% | `1 - AUC >= 0.057 * ratio^0.5` (100%) | 5,547 | 13.8 |
+| 3 | 99 | 0.6% | 1,098-2,889 | 1,098-6,741 | 0.914-0.956 | 1-2.33 | Student-t location shift | positive | 5.74 | 3.53%-4.78% | 92.9% | `1 - AUC >= 0.057 * ratio^0.5` (100%) | 6,262 | 2.4 |
+| 4 | 98 | 0.6% | 3,317-8,728 | 9,952-30,406 | 0.862-0.949 | 3-6 | Student-t location shift | positive | 16.1 | 3.64%-4.63% | 60.2% | `1 - AUC >= 0.057 * ratio^0.5` (100%) | 3,214 | 10.9 |
+| 5 | 97 | 0.5% | 1,098-2,889 | 3,294-17,335 | 0.862-0.942 | 3-6 | Student-t location shift | negative | 3.8 | 3.58%-4.80% | 88.7% | `1 - AUC >= 0.057 * ratio^0.5` (100%) | 11,105 | 8.3 |
+| 6 | 96 | 0.5% | 79-276 | 821-5,238 | 0.550-0.811 | 9-19 | heteroscedastic Gaussian | negative | 0.2 | 3.56%-4.71% | 87.5% | `n_min * (1 - AUC)^1 >= 55` (99%) | 4,029 | 0.4 |
 
 A second clause admitted beside the rule (`rule or clause`) can route part of this without loosening the rule's checks. Searched like the rule over the settings it sends to the hybrid, and held to the test at every class size:
 
 | when | clause | grid share added | settings needing draws | draws at the hardest setting | CPU-hours there |
 | --- | --- | --- | --- | --- | --- |
-| now, at 90% | AUC <= 0.725 and n_min * (1 - AUC)^0.75 >= 69 | 1.2% | 0 | — | — |
-| after draws lift 80%-safe settings to 90% | AUC <= 0.725 and n_min * (1 - AUC)^0.75 >= 63 | 1.5% | 8 | 9,415 | 0.4 |
+| now, at 90% | n_min >= 140 and 1 - AUC >= 0.11 * ratio^0.333 and n_min * (1 - AUC)^1 >= 48 | 0.5% | 0 | — | — |
+| after draws lift 80%-safe settings to 90% | n_max / n_min <= 9 and 1 - AUC >= 0.059 * ratio^0.5 and n_min * (1 - AUC)^1 >= 48 | 0.8% | 5 | 9,415 | 0.4 |
 
 *Sent to the hybrid by* lists the checks that at least half of a region fails, with the share failing. *Draws at the hardest setting* is a rough count of the effective draws the region's least certain setting still needs for 90% assurance, treating its posterior as binomial at the best estimate; draws nearby inform it too, so this is a guide to the information required rather than a design. Regions whose settings are mostly safe at 90% already need only a different rule; the rest need draws first.
 
@@ -287,26 +287,26 @@ The simulated datasets inside the recommended rule, grouped by family, class rat
 
 | family | class ratio | shape | datasets | miss rate | 95% upper bound |
 | --- | --- | --- | --- | --- | --- |
-| heteroscedastic Gaussian | 1-2.33 | sigma ratio (positive / negative) 0.2-0.58 | 44,155 | 2.08% | 2.22% |
-| heteroscedastic Gaussian | 1-2.33 | sigma ratio (positive / negative) 0.58-1.7 | 59,833 | 2.22% | 2.35% |
-| heteroscedastic Gaussian | 1-2.33 | sigma ratio (positive / negative) 1.7-5 | 60,285 | 2.41% | 2.54% |
-| heteroscedastic Gaussian | 2.33-6 | sigma ratio (positive / negative) 0.2-0.58 | 1,034 | 2.51% | 3.66% |
-| heteroscedastic Gaussian | 2.33-6 | sigma ratio (positive / negative) 0.58-1.7 | 876 | 2.97% | 4.31% |
-| heteroscedastic Gaussian | 2.33-6 | sigma ratio (positive / negative) 1.7-5 | 1,417 | 3.67% | 4.78% |
-| heteroscedastic Gaussian | 6-19 | sigma ratio (positive / negative) 0.2-0.58 | 73,469 | 2.45% | 2.56% |
-| heteroscedastic Gaussian | 6-19 | sigma ratio (positive / negative) 0.58-1.7 | 36,341 | 2.58% | 2.74% |
-| heteroscedastic Gaussian | 6-19 | sigma ratio (positive / negative) 1.7-5 | 27,958 | 3.08% | 3.29% |
-| Student-t location shift | 1-2.33 | degrees of freedom 1.1-3.3 | 61,593 | 2.27% | 2.39% |
-| Student-t location shift | 1-2.33 | degrees of freedom 3.3-10 | 54,631 | 2.40% | 2.54% |
-| Student-t location shift | 1-2.33 | degrees of freedom 10-30 | 48,286 | 2.26% | 2.40% |
-| Student-t location shift | 2.33-6 | degrees of freedom 1.1-3.3 | 937 | 2.99% | 4.28% |
-| Student-t location shift | 2.33-6 | degrees of freedom 3.3-10 | 2,961 | 3.51% | 4.24% |
-| Student-t location shift | 2.33-6 | degrees of freedom 10-30 | 868 | 2.65% | 3.94% |
-| Student-t location shift | 6-19 | degrees of freedom 1.1-3.3 | 32,798 | 2.59% | 2.76% |
-| Student-t location shift | 6-19 | degrees of freedom 3.3-10 | 24,088 | 2.49% | 2.70% |
-| Student-t location shift | 6-19 | degrees of freedom 10-30 | 20,484 | 2.47% | 2.69% |
+| heteroscedastic Gaussian | 1-2.33 | sigma ratio (positive / negative) 0.2-0.58 | 62,610 | 2.16% | 2.28% |
+| heteroscedastic Gaussian | 1-2.33 | sigma ratio (positive / negative) 0.58-1.7 | 84,601 | 2.16% | 2.26% |
+| heteroscedastic Gaussian | 1-2.33 | sigma ratio (positive / negative) 1.7-5 | 83,460 | 2.33% | 2.44% |
+| heteroscedastic Gaussian | 2.33-6 | sigma ratio (positive / negative) 0.2-0.58 | 994 | 2.72% | 3.92% |
+| heteroscedastic Gaussian | 2.33-6 | sigma ratio (positive / negative) 0.58-1.7 | 806 | 2.61% | 3.95% |
+| heteroscedastic Gaussian | 2.33-6 | sigma ratio (positive / negative) 1.7-5 | 1,351 | 3.63% | 4.76% |
+| heteroscedastic Gaussian | 6-19 | sigma ratio (positive / negative) 0.2-0.58 | 64,868 | 2.41% | 2.53% |
+| heteroscedastic Gaussian | 6-19 | sigma ratio (positive / negative) 0.58-1.7 | 33,731 | 2.49% | 2.66% |
+| heteroscedastic Gaussian | 6-19 | sigma ratio (positive / negative) 1.7-5 | 25,807 | 3.03% | 3.25% |
+| Student-t location shift | 1-2.33 | degrees of freedom 1.1-3.3 | 87,370 | 2.29% | 2.39% |
+| Student-t location shift | 1-2.33 | degrees of freedom 3.3-10 | 76,104 | 2.38% | 2.49% |
+| Student-t location shift | 1-2.33 | degrees of freedom 10-30 | 66,961 | 2.18% | 2.30% |
+| Student-t location shift | 2.33-6 | degrees of freedom 1.1-3.3 | 881 | 2.72% | 4.02% |
+| Student-t location shift | 2.33-6 | degrees of freedom 3.3-10 | 899 | 3.34% | 4.72% |
+| Student-t location shift | 2.33-6 | degrees of freedom 10-30 | 803 | 2.74% | 4.11% |
+| Student-t location shift | 6-19 | degrees of freedom 1.1-3.3 | 31,260 | 2.58% | 2.76% |
+| Student-t location shift | 6-19 | degrees of freedom 3.3-10 | 22,951 | 2.44% | 2.65% |
+| Student-t location shift | 6-19 | degrees of freedom 10-30 | 19,521 | 2.42% | 2.65% |
 
-Over all 552,014 datasets the miss rate is 2.41%. The highest among groups of at least 200 datasets is 3.67% (heteroscedastic Gaussian, class ratio 2.33-6, sigma ratio (positive / negative) 1.7-5).
+Over all 664,978 datasets the miss rate is 2.35%. The highest among groups of at least 200 datasets is 3.63% (heteroscedastic Gaussian, class ratio 2.33-6, sigma ratio (positive / negative) 1.7-5).
 
 ## 7. Figure
 
@@ -382,30 +382,30 @@ uv run python stats/experiments/auto_rule_surface.py fit
 
 ## Appendix: best rule for every combination of checks
 
-| checks | rule (exact thresholds) | grid share |
-| --- | --- | --- |
-| imbalance_corner + floor + ratio_cap + auc_cap | n_min >= 209.1 and AUC <= 0.9418 and n_min * (1 - AUC)^2 / ratio^0.333 >= 7.905 | 31.2% |
-| imbalance_corner + floor + auc_cap | n_min >= 209.1 and AUC <= 0.9418 and n_min * (1 - AUC)^2 / ratio^0.333 >= 7.905 | 31.2% |
-| corner + floor | n_min >= 158.6 and n_min * (1 - AUC)^2 >= 17.17 | 30.9% |
-| corner + floor + auc_cap | n_min >= 158.6 and n_min * (1 - AUC)^2 >= 17.17 | 30.9% |
-| corner + floor + ratio_cap | n_min >= 158.6 and n_min * (1 - AUC)^2 >= 17.17 | 30.9% |
-| corner + floor + ratio_cap + auc_cap | n_min >= 158.6 and n_min * (1 - AUC)^2 >= 17.17 | 30.9% |
-| imbalance_corner + floor | n_min >= 209.1 and n_min * (1 - AUC)^2.5 / ratio^0.333 >= 3.609 | 30.4% |
-| imbalance_corner + floor + ratio_cap | n_min >= 209.1 and n_min * (1 - AUC)^2.5 / ratio^0.333 >= 3.609 | 30.4% |
-| corner + auc_cap | AUC <= 0.9418 and n_min * (1 - AUC)^1.5 >= 47.06 | 29.2% |
-| corner + ratio_cap + auc_cap | AUC <= 0.9418 and n_min * (1 - AUC)^1.5 >= 47.06 | 29.2% |
-| imbalance_corner + auc_cap | AUC <= 0.9418 and n_min * (1 - AUC)^1.5 / ratio^0.333 >= 33.1 | 28.2% |
-| imbalance_corner + ratio_cap + auc_cap | AUC <= 0.9418 and n_min * (1 - AUC)^1.5 / ratio^0.333 >= 33.1 | 28.2% |
-| corner | n_min * (1 - AUC)^2 >= 24.49 | 28.1% |
-| corner + ratio_cap | n_min * (1 - AUC)^2 >= 24.49 | 28.1% |
-| imbalance_corner | n_min * (1 - AUC)^2 / ratio^0.333 >= 21.54 | 25.0% |
-| imbalance_corner + ratio_cap | n_min * (1 - AUC)^2 / ratio^0.333 >= 21.54 | 25.0% |
-| floor + auc_cap | AUC <= 0.8764 and n_min >= 956.4 | 18.6% |
-| floor + ratio_cap + auc_cap | AUC <= 0.8764 and n_min >= 956.4 | 18.6% |
-| floor | n_min >= 1.002e+04 | 7.6% |
-| floor + ratio_cap | n_min >= 1.002e+04 | 7.6% |
-| auc_cap | AUC <= 0.55 | 0.0% |
-| ratio_cap | n_max / n_min <= 1 | 0.0% |
-| ratio_cap + auc_cap | n_max / n_min <= 1 | 0.0% |
+| checks | rule (exact thresholds) | safe settings captured | grid share |
+| --- | --- | --- | --- |
+| corner + ceiling | 1 - AUC >= 0.05642 * ratio^0.5 and n_min * (1 - AUC)^1 >= 54.56 | 85.5% | 28.4% |
+| corner + floor + ceiling | 1 - AUC >= 0.05642 * ratio^0.5 and n_min * (1 - AUC)^1 >= 54.56 | 85.5% | 28.4% |
+| corner + ratio_cap + ceiling | 1 - AUC >= 0.05642 * ratio^0.5 and n_min * (1 - AUC)^1 >= 54.56 | 85.5% | 28.4% |
+| corner + floor + ratio_cap + ceiling | 1 - AUC >= 0.05642 * ratio^0.5 and n_min * (1 - AUC)^1 >= 54.56 | 85.5% | 28.4% |
+| imbalance_corner + floor + ceiling | n_min >= 158.6 and 1 - AUC >= 0.04318 * ratio^0.5 and n_min * (1 - AUC)^1.5 / ratio^0.167 >= 24.08 | 84.1% | 29.9% |
+| imbalance_corner + floor + ratio_cap + ceiling | n_min >= 158.6 and 1 - AUC >= 0.04318 * ratio^0.5 and n_min * (1 - AUC)^1.5 / ratio^0.167 >= 24.08 | 84.1% | 29.9% |
+| imbalance_corner + ceiling | 1 - AUC >= 0.05642 * ratio^0.5 and n_min * (1 - AUC)^1 / ratio^0.167 >= 50.92 | 81.2% | 27.5% |
+| imbalance_corner + ratio_cap + ceiling | 1 - AUC >= 0.05642 * ratio^0.5 and n_min * (1 - AUC)^1 / ratio^0.167 >= 50.92 | 81.2% | 27.5% |
+| corner + floor + ratio_cap | n_min >= 158.6 and n_max / n_min <= 13 and n_min * (1 - AUC)^2 >= 13.97 | 77.6% | 30.5% |
+| imbalance_corner + floor | n_min >= 158.6 and n_min * (1 - AUC)^2 / ratio^0.167 >= 12.92 | 76.9% | 31.4% |
+| imbalance_corner + floor + ratio_cap | n_min >= 158.6 and n_min * (1 - AUC)^2 / ratio^0.167 >= 12.92 | 76.9% | 31.4% |
+| corner + floor | n_min >= 158.6 and n_min * (1 - AUC)^2 >= 17.17 | 74.5% | 30.9% |
+| corner | n_min * (1 - AUC)^2 >= 24.49 | 64.8% | 28.1% |
+| corner + ratio_cap | n_min * (1 - AUC)^2 >= 24.49 | 64.8% | 28.1% |
+| imbalance_corner | n_min * (1 - AUC)^2 / ratio^0.167 >= 22.79 | 60.2% | 26.5% |
+| imbalance_corner + ratio_cap | n_min * (1 - AUC)^2 / ratio^0.167 >= 22.79 | 60.2% | 26.5% |
+| floor + ceiling | 1 - AUC >= 0.1091 * ratio^0.25 and n_min >= 417.4 | 55.1% | 20.7% |
+| floor + ratio_cap + ceiling | 1 - AUC >= 0.1091 * ratio^0.25 and n_min >= 417.4 | 55.1% | 20.7% |
+| ratio_cap | n_max / n_min <= 1 | 17.2% | 10.4% |
+| floor + ratio_cap | n_max / n_min <= 1 | 17.2% | 10.4% |
+| ratio_cap + ceiling | n_max / n_min <= 1 | 17.2% | 10.4% |
+| ceiling | AUC <= 0.55 | 0.0% | 0.0% |
+| floor | n_min >= 1.002e+04 | 0.0% | 7.6% |
 
 Model length scales (positive corner, negative corner, AUC, shape): Student-t location shift [0.172, 0.465, 0.613, 0.344], amplitude 1.38; heteroscedastic Gaussian [0.198, 0.22, 0.851, 0.13], amplitude 1.36.

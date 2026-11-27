@@ -1913,6 +1913,29 @@ REFERENCE_RULE = Rule(
         Check(kind="corner", threshold=3.7, auc_exponent=2.5),
     )
 )
+# Rule recommended for the `auto` mode: a corner count that binds at small
+# samples and an AUC ceiling, falling with imbalance, that binds at large ones,
+# with round constants
+RECOMMENDED_RULE = Rule(
+    (
+        Check(kind="floor", threshold=150),
+        Check(
+            kind="imbalance_corner",
+            threshold=50,
+            auc_exponent=1.0,
+            ratio_exponent=1 / 6,
+        ),
+        Check(kind="ceiling", threshold=0.05, ratio_exponent=0.5),
+    )
+)
+# Two-check rule of the same shape, without the floor or the ratio term of the
+# corner count
+ALTERNATIVE_RULE = Rule(
+    (
+        Check(kind="corner", threshold=55, auc_exponent=1.0),
+        Check(kind="ceiling", threshold=0.057, ratio_exponent=0.5),
+    )
+)
 
 AUC_EXPONENTS = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5)
 RATIO_EXPONENTS = (1 / 6, 1 / 3, 2 / 3, 1.0)
@@ -3297,9 +3320,8 @@ def build_report(
         folds: Number of cross-validation folds behind ``predictions``.
 
     Returns:
-        The recommended rule, the previous rule and, if one is within the
-        parsimony tolerance with more checks, the alternative rule, by label;
-        and the report as Markdown.
+        The recommended, previous and alternative rules, by label; and the
+        report as Markdown.
     """
     families = " and ".join(
         f"{f.title} ({f.label} from {f.shape_bounds[0]:g} to {f.shape_bounds[1]:g})"
@@ -3310,15 +3332,13 @@ def build_report(
     routed = (grid["n_min"] * grid["ratio"] <= ROUTED_N_MAX).to_numpy()
     search = search_rules(grid=grid, unsafe=unsafe)
     ladder = recommend(search=search)
-    recommended = ladder.loc[ladder["recommended"], "rounded"].iloc[0]
-    rules = {"recommended": recommended, "previous": REFERENCE_RULE}
-    # The rule with the most checks among those within the parsimony tolerance
-    # trades simplicity for a different shape of the admitted region
-    eligible = ladder[
-        ladder["safe_captured"] >= ladder["safe_captured"].max() - PARSIMONY_TOLERANCE
-    ]
-    if eligible["checks"].max() > ladder.loc[ladder["recommended"], "checks"].iloc[0]:
-        rules["alternative"] = eligible.loc[eligible["checks"].idxmax(), "rounded"]
+    searched = ladder.loc[ladder["recommended"], "rounded"].iloc[0]
+    recommended = RECOMMENDED_RULE
+    rules = {
+        "recommended": recommended,
+        "previous": REFERENCE_RULE,
+        "alternative": ALTERNATIVE_RULE,
+    }
     summaries = {
         label: rule_summary(rule=rule, grid=grid, unsafe=unsafe)
         for label, rule in rules.items()
@@ -3754,7 +3774,7 @@ def build_report(
             f"admitted with mean miss rate > {ALPHA:.0%}, n_max > {ROUTED_N_MAX:,}": [
                 f"{s['doubtful_beyond']:,}" for s in ladder_summaries
             ],
-            "recommended": ["yes" if r else "" for r in ladder["recommended"]],
+            "most parsimonious": ["yes" if r else "" for r in ladder["recommended"]],
         },
         index=pd.Index(ladder["checks"], name="checks"),
     )
@@ -3798,9 +3818,18 @@ def build_report(
         "",
         markdown_table(ladder_display, floatfmt=".4f"),
         "",
-        f"The recommended rule is the one with the fewest checks that captures "
-        f"within {PARSIMONY_TOLERANCE * 100:g} percentage point of the best "
-        f"rule's share of the safe settings.",
+        f"The most parsimonious rule is the one with the fewest checks that "
+        f"captures within {PARSIMONY_TOLERANCE * 100:g} percentage point of the "
+        f"best rule's share of the safe settings: `{searched.describe()}`. "
+        f"The recommended rule, `{recommended.describe()}`, has the same shape "
+        f"with round constants, a floor on the smaller class and a corner count "
+        f"that rises mildly with imbalance. It captures "
+        f"{percent(summaries['recommended']['safe_captured'])} of the safe "
+        f"settings and admits {summaries['recommended']['doubtful_beyond']:,} "
+        f"settings with a best estimate above {ALPHA:.0%} beyond a larger class "
+        f"of {ROUTED_N_MAX:,}. The alternative rule, `{ALTERNATIVE_RULE.describe()}`, "
+        f"captures {percent(summaries['alternative']['safe_captured'])} and "
+        f"admits {summaries['alternative']['doubtful_beyond']:,} there.",
         "",
         "### 5.3 What each check guards against",
         "",
@@ -3830,16 +3859,26 @@ def build_report(
         "",
         "### 5.4 Sensitivity, and the previous rule",
         "",
-        "The recommended rule at other assurance levels, and the previous rule "
-        "judged by the same test:",
+        "The most parsimonious rule the search finds at each assurance level, "
+        "and the recommended, alternative and previous rules judged by the "
+        f"{assurance:.0%} test:",
         "",
     ]
-    by_level = {}
+    level_kinds = {}
+    by_level = {
+        f"recommended, judged at {assurance:.0%}": {
+            "rule": recommended.describe(),
+            **summary_columns(summary=summaries["recommended"]),
+        }
+    }
     for level in ASSURANCE_LEVELS:
         level_unsafe = routed_unsafe(grid=grid, assurance=level)
         level_ladder = recommend(search=search_rules(grid=grid, unsafe=level_unsafe))
         rule = level_ladder.loc[level_ladder["recommended"], "rounded"].iloc[0]
-        by_level[f"recommended at {level:.0%} assurance"] = {
+        level_kinds[level] = {
+            (c.kind, c.auc_exponent, c.ratio_exponent) for c in rule.checks
+        }
+        by_level[f"searched at {level:.0%} assurance"] = {
             "rule": rule.describe(),
             **summary_columns(
                 summary=rule_summary(rule=rule, grid=grid, unsafe=level_unsafe)
@@ -3849,11 +3888,10 @@ def build_report(
         "rule": REFERENCE_RULE.describe(),
         **summary_columns(summary=summaries["previous"]),
     }
-    if "alternative" in rules:
-        by_level[f"alternative at {assurance:.0%} assurance"] = {
-            "rule": rules["alternative"].describe(),
-            **summary_columns(summary=summaries["alternative"]),
-        }
+    by_level[f"alternative, judged at {assurance:.0%}"] = {
+        "rule": ALTERNATIVE_RULE.describe(),
+        **summary_columns(summary=summaries["alternative"]),
+    }
     beyond = grid[admitted_grid & ~routed]
     beyond_high = beyond[beyond["p_mean"] > ALPHA]
     beyond_unsafe = int(unsafe_anywhere[admitted_grid & ~routed].sum())
@@ -3863,7 +3901,25 @@ def build_report(
     lines += [
         markdown_table(sensitivity, floatfmt=".4f"),
         "",
-        "The checks keep their form across assurance levels; the thresholds move.",
+        "The searched rule keeps its checks across assurance levels; only the "
+        "thresholds move."
+        if len({frozenset(k) for k in level_kinds.values()}) == 1
+        else "The searched rule's checks at "
+        f"{assurance:.0%} appear at every level, with thresholds that move; at "
+        "some levels the search adds checks of kind "
+        + " and ".join(
+            f"`{kind}`"
+            for kind in sorted(
+                {kind for kinds in level_kinds.values() for kind, _, _ in kinds}
+                - {c.kind for c in searched.checks}
+            )
+        )
+        + "."
+        if all(
+            {(c.kind, c.auc_exponent, c.ratio_exponent) for c in searched.checks} <= k
+            for k in level_kinds.values()
+        )
+        else "The searched rule's checks change with the assurance level.",
         "",
         f"### 5.5 Beyond a larger class of {ROUTED_N_MAX:,}",
         "",
