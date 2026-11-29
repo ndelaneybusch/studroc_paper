@@ -94,6 +94,24 @@ uv run python stats/experiments/auto_rule_surface.py fit
 - **Outcome.** A failure here limits the unfloored band at very large samples, whatever the AUC. That would be a separate check on `n_max` in the rule.
 - **Result: pass** (round 10, `draws_round10.feather`; 1.7 hours on 24 workers). All four cells, which every rule considered admits, miss 3.3–4.7%, none significantly above 5%. The highest is σ₊/σ₋ = 5 at AUC 0.60 and 3,000/57,000: 4.7%, interval 2.6–7.7%. No check on `n_max` is needed at this resolution. The model's best estimate above 5% in this range is not borne out.
 
+**Decision after steps 1–4 (29 November 2026).** `auto` adopts the two-check alternative, `n_min * (1 - AUC) >= 55 and 1 - AUC >= 0.057 * sqrt(ratio)`, but applies its ceiling only up to a larger class of 10,000. Above that size only the corner count applies. Step 3 found no excess outside the ceiling there, and no benefit from the hybrid. The reasoning and what the decision accepts are in [`hybrid_band.md` §4.4](../../../stats/hybrid_band.md#44-auto-routing-between-the-unfloored-and-hybrid-bands). Sections 1–7 above still score the study's recommended rule.
+
+**Step 5: the adopted rule at high AUC above a larger class of 10,000 (4 cells, about 6 CPU-hours, 300 draws each, unpaired; proposed).**
+
+- **What it tests.** Without the ceiling, the adopted rule admits 1,574 grid settings above a larger class of 10,000 where the model's best estimate exceeds 5%. They lie mostly above AUC 0.95. Step 3's outside cells reach only AUC 0.97.
+- **The cells** (`cells_validation_high_auc.csv`) are the model's worst cases at AUC 0.98–0.99. All have at least 55 minority cases past the corner, so the adopted rule sends them to the unfloored band:
+  - Student-t, 5.7 degrees of freedom, AUC 0.98, 10,000/10,000. Model 6.5%.
+  - Student-t, 4.7 degrees of freedom, AUC 0.99, 10,000/10,000. Model 9.2%.
+  - Student-t, 3.8 degrees of freedom, positives as the minority, AUC 0.98, 3,800/15,200. Model 11.4%.
+  - Student-t, 3.8 degrees of freedom, positives as the minority, AUC 0.99, 5,800/75,400. Model 22.3%.
+- **Two outcomes.**
+  - **The cells pass.** The model overstates the excess at high AUC, and the decision stands.
+  - **A cell fails.** The ceiling, or a version of it, returns above 10,000. The hybrid's effect there would then need paired cells, because step 3 found none at lower AUC.
+
+```
+uv run python stats/experiments/auto_rule_surface.py run --cells data/results/auto_rule/cells_validation_high_auc.csv
+```
+
 **Without new draws.**
 
 - **Routing on the empirical AUC, end to end.** Use the step 1–3 cells: route each draw by its empirical AUC, then score the band it reaches. This bounds the selection effect at the worst cells, not only in aggregate.

@@ -333,7 +333,7 @@ The implementation sources are [`hybrid_floor.py`](../src/studroc_paper/methods/
 
 ### 4.4 `auto` Routing Between the Unfloored and Hybrid Bands
 
-> **Note — calibrated, not yet implemented. [Empirical; model-based.]** The draws, the miss-rate model and the assurance test come from [`auto_rule_surface.py`](experiments/auto_rule_surface.py); its report is [`data/results/auto_rule/report.md`](../data/results/auto_rule/report.md). The recommended rule was chosen afterwards from that study's fitted worst-case grid (`grid.feather`). The search scored candidates by the share of safe settings they route to the unfloored band, not by raw grid share. Replicated paired cells confirm the settings it newly admits, the hybrid's benefit just past its frontier at small and moderate samples, and the unfloored band's safety on both sides of the ceiling up to 20,000 per class and beyond a larger class of 50,000 (see Evidence and Limitations).
+> **Note — calibrated, not yet implemented. [Empirical; model-based.]** The draws, the miss-rate model and the assurance test come from [`auto_rule_surface.py`](experiments/auto_rule_surface.py); its report is [`data/results/auto_rule/report.md`](../data/results/auto_rule/report.md). The recommended rule was chosen afterwards from that study's fitted worst-case grid (`grid.feather`). The search scored candidates by the share of safe settings they route to the unfloored band, not by raw grid share. Replicated paired cells confirm the settings it newly admits, the hybrid's benefit just past its frontier at small and moderate samples, and the unfloored band's safety on both sides of the ceiling up to 20,000 per class and beyond a larger class of 50,000 (see Evidence and Limitations). The rule `auto` adopts is a decision built on the two-check equivalent (see Adopted rule).
 
 A user-facing `auto` mode needs to choose between the unfloored fiducial band (`m3_floor=False`) and the hybrid using only the class counts and the AUC. Where the unfloored band is safe it is the better choice, for three reasons:
 
@@ -348,7 +348,26 @@ A user-facing `auto` mode needs to choose between the unfloored fiducial band (`
 
 The floor is still needed elsewhere. Without it, the unfloored band's miss rate exceeds 5% at moderate imbalanced sizes, reaching 6.6% at 100/900, where the hybrid stays at or below 2.5%.
 
-**Recommended rule.** Use the unfloored band when all three inequalities hold, and the hybrid otherwise. Here $`n_{\min}`$ and $`n_{\max}`$ are the smaller and larger class counts, and $`r=n_{\max}/n_{\min}`$ is the class ratio:
+**Adopted rule (decision of 29 November 2026).** `auto` uses the two-check equivalent described below, with its ceiling applied only up to a larger class of 10,000. It uses the unfloored band when
+
+```math
+n_{\min}\,(1-\mathrm{AUC}) \ge 55
+\qquad\text{and}\qquad
+\bigl(n_{\max} > 10{,}000 \;\;\text{or}\;\; 1-\mathrm{AUC} \ge 0.057\sqrt{r}\bigr),
+```
+
+and the hybrid otherwise.
+
+- **Why the two-check form.** It has the same shape as the study's recommended rule (below), with two constants instead of five, and routes nearly the same share of the safe settings: 81.3% against 81.7%.
+- **Why no ceiling above a larger class of 10,000.** In the step 3 cells just outside the ceiling, at 10,000–20,000 per class and ratios 1–9, the unfloored band missed 3.0–3.4%. The hybrid changed no cell's miss rate, and its areas matched the unfloored band's within about 1%. There the floor costs about 25 s on a cold call and buys nothing measurable.
+- **Why the corner count stays above 10,000.** The step 3 cells had 200–600 minority cases past the corner. Where $`n_{\min}(1-\mathrm{AUC})<55`$ above 10,000, the model's best estimate reaches 64%: Student-$`t`$ with 1.35 degrees of freedom at 550/10,450 and AUC 0.99. The sparse draws there miss at 4–9.5%, against 3.7% at larger corner counts.
+- **What the decision accepts.**
+  - **Below a larger class of 10,000.** The rule admits 5 grid settings that fail the 90% test. All have a minority class of 138–159, a class ratio of 19 and AUC 0.55–0.60, with σ₊/σ₋ = 5 and the negatives as the minority. Their best-estimate miss rates are 4.2–4.6%, and their posterior probabilities of exceeding 5% are 11–29%. The study's recommended rule refuses them through its floor and $`r^{1/6}`$ term.
+  - **Above a larger class of 10,000.** The rule admits 4,016 grid settings, against 2,114 for the recommended rule. The best estimate exceeds 5% at 1,574 of them. Those settings lie mostly above AUC 0.95, with Student-$`t`$ at 3.8–6 degrees of freedom as the worst case, and reach 22% at AUC 0.99 with 5,770/75,000 and the positives as the minority.
+  - **What has been replicated there.** Replicated cells above 10,000 reach only AUC 0.97, and none sits in that high-AUC region. Model-free, the 16,149 study draws the decision newly admits above 10,000 missed 3.85% (interval 3.55–4.15%). Those draws average over shapes rather than taking the worst case.
+  - **Proposed check.** The report's §8 step 5 replicates the model's worst cases at AUC 0.98–0.99.
+
+**Rule recommended by the study.** Use the unfloored band when all three inequalities hold, and the hybrid otherwise. Here $`n_{\min}`$ and $`n_{\max}`$ are the smaller and larger class counts, and $`r=n_{\max}/n_{\min}`$ is the class ratio:
 
 ```math
 n_{\min} \ge 150,
@@ -472,6 +491,7 @@ The two-check rule admits more of the grid in total, and that is not a sign of a
 - **Ceiling under imbalance.** The ceiling's $`\sqrt r`$ dependence is fitted mainly where $`n_{\max}`$ exceeds 10,000 and data are sparse. The step 3 cells found no excess just outside it, at ratios 1–9 and a larger class of 10,000–20,000. The ceiling may therefore be stricter than necessary there, especially at 19:1, where it is 0.78. Those cells had 300–500 draws each, which resolves a miss rate to about ±2 percentage points, so an excess of about 1 point is not ruled out.
 - **Hybrid at large samples.** At a larger class of 10,000–20,000 the hybrid neither fixes misses nor costs width. The one cell near 5% misses as often under both bands. Large samples need a remedy other than the floor, if any.
 - **One level only.** The rule is calibrated at $`\alpha=.05`$. In the paired cells near the frontier, every cell stays below nominal at α = 0.10 and 0.20. So do the ceiling cells. At α = 0.01, two frontier cells reach 1.0% and 1.6%, and three ceiling cells reach 1.4–1.6%, so a stricter rule may be needed at small α.
+- **Adopted rule at high AUC above $`n_{\max}=10{,}000`$.** Dropping the ceiling there rests on step 3's cells, which sit 0.02–0.05 in AUC outside it. At AUC 0.98–0.99 the model expects 7–22% misses at the worst Student-$`t`$ shapes, and no replicated cell tests it (see Adopted rule).
 - **Thinning.** At large samples the band is computed on a thinned grid of about 1,000 trim columns. In a Gaussian-limit simulation this kept the miss rate below 5% through $`n=10^6`$: 2.7%, 2.9% and 4.3% at $`n=`$ 20,000, 100,000 and $`10^6`$. The margin is shrinking, so the rule is untested beyond that size.
 
 The replicated cells that address these limitations are specified in the report's [§8](../data/results/auto_rule/report.md#8-validation-plan-for-the-frontier-shaped-rule).
