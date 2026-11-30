@@ -1,0 +1,57 @@
+{
+  "assurance": 0.9,
+  "recommended": [
+    {
+      "kind": "floor",
+      "threshold": 150,
+      "auc_exponent": 0.0,
+      "ratio_exponent": 0.0
+    },
+    {
+      "kind": "imbalance_corner",
+      "threshold": 50,
+      "auc_exponent": 1.0,
+      "ratio_exponent": 0.16666666666666666
+    },
+    {
+      "kind": "ceiling",
+      "threshold": 0.05,
+      "auc_exponent": 0.0,
+      "ratio_exponent": 0.5
+    }
+  ],
+  "previous": [
+    {
+      "kind": "floor",
+      "threshold": 250,
+      "auc_exponent": 0.0,
+      "ratio_exponent": 0.0
+    },
+    {
+      "kind": "ratio_cap",
+      "threshold": 6,
+      "auc_exponent": 0.0,
+      "ratio_exponent": 0.0
+    },
+    {
+      "kind": "corner",
+      "threshold": 3.7,
+      "auc_exponent": 2.5,
+      "ratio_exponent": 0.0
+    }
+  ],
+  "alternative": [
+    {
+      "kind": "corner",
+      "threshold": 55,
+      "auc_exponent": 1.0,
+      "ratio_exponent": 0.0
+    },
+    {
+      "kind": "ceiling",
+      "threshold": 0.057,
+      "auc_exponent": 0.0,
+      "ratio_exponent": 0.5
+    }
+  ]
+}
