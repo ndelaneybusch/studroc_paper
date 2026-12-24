@@ -1,6 +1,6 @@
 """Certified coverage of the path-tail tube over every ROC curve.
 
-Evaluates the local-box bound of ``stats/path_tail_band.md`` section 5 and a
+Evaluates the local-box bound of ``stats/path_tail.md`` section 9.3 and a
 sharper version that charges each box only for *entering* the miss region.
 
 Partition FPR into intervals ``B_i`` and TPR into intervals ``C_j``. At a true

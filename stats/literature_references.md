@@ -1129,7 +1129,7 @@ Lourie et al. (B.12) show bootstrap bands under-cover for tuning curves.
 
 ## H. Path-tail bands — literature review, 23 December 2026
 
-Read with [the path-tail specification and proofs](path_tail_band.md).
+Read with [the path-tail theory](path_tail.md).
 The closest antecedent is **melding two nonparametric quantile intervals**.
 It gives the local score calculation, including its failure to achieve the
 nominal one-sided level. A second route, interval-valued Bayesian sampling,
@@ -1197,7 +1197,7 @@ rank inequalities and completed graph for coverage, as in path-tail
 simultaneous level for the graph.
 
 **Independent numerical cross-check.** At $n=m=20,t=r=.5$, use the
-upper extremizer of [§2](path_tail_band.md). Put $v_i={20\choose i}$
+upper extremizer of [§2](path_tail.md). Put $v_i={20\choose i}$
 and $N=2^{20}$. At observed counts $d,e$ the exact numerator of
 $N^2 B_U$ is
 $$
@@ -1263,11 +1263,11 @@ of the much smaller calibrated cutoffs used in the experiments.
 |---|---|
 | §2 directional optimum | Frey and Zhang (H.1) establish sharp undercoverage for quantile melding. Use our explicit four-block argument for the ROC formulation, endpoint conventions and unequal cut levels. |
 | §3 finite staircase reduction | The witness-preserving mesh argument is given in the project. Approximation of monotone functions alone would not justify crossing a discrete rejection boundary. |
-| §4 logarithmic scale | [Moscovich, Nadler and Spiegelman (2016), Theorem 4.1](https://arxiv.org/pdf/1311.3190) give the fixed-spacing comparison order $1/(\log n\log\log n)$ for the one-sample minimum Beta tail under the uniform null. The staircase proof concerns a necessary common cutoff for a two-sample product statistic. The [denser staircase proof](path_tail_rate.md) gives an additional $\log\log h$ penalty for the common two-sample cutoff. The one-sample law does not transfer. |
-| §4 cross-cut dependence | [H. S. Witsenhausen (1975), On Sequences of Pairs of Dependent Random Variables](https://doi.org/10.1137/0128010) gives tensorization of maximal correlation. The standardized Bernoulli subset expansion is its elementary special case. |
-| §5 local boxes | B.13 supplies boundary-crossing calculations. Multiplying classwise minima uses independent samples. Summing along a worst monotone path is an additional conservative step. Exact crossing probabilities do not make the union bound sharp or floating-point code certified. |
-| §6 regular interior | Hsieh and Turnbull (A.1) and [Koopmeiners and Feng (2011), Corollaries 3.2–3.3](https://arxiv.org/pdf/1203.3014) supply empirical ROC process and covariance results under their regularity conditions. Conditional binomial smoothing and contour inversion are separate steps. |
-| §6 kink | [Fang and Santos (2019), Inference on Directionally Differentiable Functions](https://doi.org/10.1093/restud/rdy049) supply the general distinction between linear and directional derivatives. The conditional kink score in §6 is specific to this construction. |
+| §6 logarithmic scale | [Moscovich, Nadler and Spiegelman (2016), Theorem 4.1](https://arxiv.org/pdf/1311.3190) give the fixed-spacing comparison order $1/(\log n\log\log n)$ for the one-sample minimum Beta tail under the uniform null. The [worst-case theorem](path_tail.md) concerns a common cutoff for a two-sample product statistic and carries an additional $\log\log h$ penalty. The one-sample law does not transfer. |
+| §5 cross-cut dependence | [H. S. Witsenhausen (1975), On Sequences of Pairs of Dependent Random Variables](https://doi.org/10.1137/0128010) gives tensorization of maximal correlation. The decay of correlation in log odds for functions of the indicators at two cuts is its elementary special case. |
+| §9.3 local boxes | B.13 supplies boundary-crossing calculations. Multiplying classwise minima uses independent samples. Summing along a worst monotone path is an additional conservative step. Exact crossing probabilities do not make the union bound sharp or floating-point code certified. |
+| §5 regular interior | Hsieh and Turnbull (A.1) and [Koopmeiners and Feng (2011), Corollaries 3.2–3.3](https://arxiv.org/pdf/1203.3014) supply empirical ROC process and covariance results under their regularity conditions. Conditional binomial smoothing and contour inversion are separate steps. |
+| §5 kink | [Fang and Santos (2019), Inference on Directionally Differentiable Functions](https://doi.org/10.1093/restud/rdy049) supply the general distinction between linear and directional derivatives. The conditional kink score in §5 is specific to this construction. |
 | Adaptation over plausible curves | [Berger and Boos (1994), P Values Maximized Over a Confidence Set for the Nuisance Parameter](https://doi.org/10.1080/01621459.1994.10476836) is the precedent for charging a preliminary confidence-set error and maximizing over remaining uncertainty. Here the unknown shape indexes the cutoff. A search over a few fitted staircases does not certify the required extremum. |
 
 ### H.4 Consequences for calibration and claims
@@ -1281,7 +1281,7 @@ which is super-uniform even at atoms. This supplies valid directional
 pointwise p-values, and a Bonferroni benchmark on a fixed grid.
 On an ROC known to have at most $s$ jumps before one, one can check
 the original scores at the true corners as in §2. For transformed scores
-the extremum need no longer occur at those corners. [Path-tail §7](path_tail_band.md) supplies a counterexample
+the extremum need no longer occur at those corners. [Path-tail §4](path_tail.md) supplies a counterexample
 at .025 per tail, proves a sandwich inequality and repairs monotonicity
 by a least majorant. The repaired rule has a simultaneous guarantee for
 a declared bound on the number of jumps. The unrestricted problem and

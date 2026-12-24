@@ -1,7 +1,7 @@
 """Search for the staircase ROC that is hardest for the path-tail tube.
 
 Finite staircases attain the same worst-case error as all ROC curves at any
-fixed level (``stats/path_tail_band.md`` section 3), and a staircase needs
+fixed level (``stats/path_tail.md`` section 3), and a staircase needs
 checking only at its corners, so the search space is a list of jump locations
 and heights. The search minimizes the critical level by a random walk with
 common random numbers, then re-estimates it on fresh paths. The result is a

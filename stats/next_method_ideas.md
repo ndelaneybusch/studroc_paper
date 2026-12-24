@@ -1,86 +1,34 @@
 # Next ROC bands: proposals and live threads
 
-*Updated 2026-12-23, second pass. Earlier versions are in git. Measurements from
+*Updated 2026-12-23, third pass. Earlier versions are in git. Measurements from
 finished studies are in the [research record](research_record.md).*
 
-**Where we are.** One construction, the [path-tail band](path_tail_band.md), now
+**Where we are.** One construction, the [path-tail band](path_tail.md), now
 supports three different claims. They need different levels and should not be
 blurred together.
 
 | Claim | Level | Status |
 |---|---|---|
-| **Near nominal on regular curves** | From the diagonal ROC, on the local scale of §4 | Best calibrated band we have. Coverage .947–.973, .82–.88 and .55–.65 at nominal .95, .80 and .50 on the main suite's families at 50/50 and 90/10 |
-| **Covers every ROC** | From the worst staircase found | Searched, not proved. .73–.94 of M3's area on nine shapes at 50 and 150 per class. The [asymptotic constant](path_tail_constant.md) does not certify these finite levels |
+| **At least nominal for ROCs with at most 2 inflection points** | From the hardest curve found in that class, on the local scale (§3.5) | **Recommended default.** Searched, not proved. Covers .983–.996 on the main suite's families with .82–.97 of the hybrid's area |
+| **Covers every ROC** | From the worst staircase found | Searched, not proved. Needs a larger cutoff, which keeps growing with $n$. The [asymptotic constant](path_tail.md) does not certify these finite levels |
 | **Finite-sample theorem at a stated level** | A different band: a rounded class region with a local certificate (§5) | Proved up to floating-point error. .86–1.10 of M3's area at 300 per class |
 
-**Recommendation.** Develop the path-tail band with local levels as the
-replacement for the fiducial cloud, floor and router. Report the diagonal level
-as the default and the staircase level as the conservative option. Keep the new
-region band as a candidate successor to M3, not as the main line.
+**Recommendation.** Develop the path-tail band with the two-inflection level as the
+replacement for the fiducial cloud, floor and router. **The diagonal level is no
+longer recommended as a default.** Family averages near .95 hid ordinary curves
+at .88–.93 (§3.4). Keep the staircase level as the conservative option.
 
-## 1. The target
-
-Simultaneous coverage of the population ROC,
-$P_R\{L(t)\le R(t)\le U(t)\ \forall t\}\ge1-\alpha$, with coverage near
-$1-\alpha$ at every α and small width.
-
-- **Coverage depends only on $(R,n_0,n_1,\alpha)$** for a rank-based band, so any
-  named curve can be simulated exactly.
-- **Unseen mass is unavoidable.** AUC and class sizes cannot reveal it.
-- **A finite shape library can refute a rule but cannot certify it.**
-- **Smoothness alone is not a useful restriction.** Smooth increasing curves reach
-  the same worst case as staircases ([path-tail §3](path_tail_band.md)). A
-  class-restricted claim needs a quantitative bound on shape.
-
-## 2. Where the production methods stand
-
-| Method | Strength | Limitation |
-|---|---|---|
-| Fiducial, $C=1$ | Narrow on regular curves | Strict coverage tends to zero on a fixed step ROC |
-| Hybrid | No main-suite cell significantly below nominal | Limiting coverage at most one half on a fixed two-jump ROC. Covers .67–.75 at nominal .50 from 50 per class up |
-| M3 (ELL composition) | Finite-sample theorem | Wide. Covers .92–1.00 at nominal .50 |
-| Frey-optimized composition | Same theorem, tuned to a reference | Still a rectangle in the two class errors |
-
-## 3. The path-tail band
-
-### 3.1 Construction and settled theory
-
-With $p_i$ positives above the $i$-th negative and independent
-$I\sim\mathrm{Bin}(n_0,t)$, $J\sim\mathrm{Bin}(n_1,r)$,
-
-$$
- A_U(t,r)=P(J\le p_{I+1}),\qquad A_L(t,r)=P(J\ge p_I),
-$$
-
-and the band keeps every $r$ with both values at least $\ell$. It is the
-full-bracket fiducial tube with infinitely many draws. At a fixed level it has no
-cloud, completion rule or corner patch. The proofs are in
-[path-tail theory](path_tail_band.md) and the [rate note](path_tail_rate.md):
-
-- **The pointwise calculation is not new.** It is quantile melding (Fay, Proschan
-  and Brittain 2015), and its undercoverage is known (Frey and Zhang 2024). The
-  distinct part is simultaneous calibration along an unknown curve. See
-  [references §H](literature_references.md).
-- **Pointwise error is at most** $g(\ell)=\ell\{1+\ln(1/\ell)\}$ per direction, and
-  the logarithm is real at corners.
-- **With $s\ge1$ jumps before FPR 1**, the miss probability is at most
-  $(2s-1)g(\ell)+2\ell$. An earlier version of this file wrongly treated the foot
-  of the first jump as automatic.
-- **Staircases attain the unrestricted worst case at the same level.**
-- **The honest common level has order** $1/[\log h\,(\log\log h)^2]$, with
-  $h=\min(n_0,n_1)$, under polynomial imbalance. On the normal scale, the extra
-  cost over a one-sample Berk–Jones band vanishes as $h$ grows.
-
-**Theory update.** The [survival argument](path_tail_constant.md)
+**Theory update.** The [survival argument](path_tail.md)
 derives the proposed limiting constant on both scales. Dense staircases
 with proportional logit clocks attain the bound. Dense staircases that
 traverse mostly one axis at a time can have negligible risk at the same
-cutoff. The [concavity argument](path_tail_concavity.md) gives a
+cutoff. The [concavity argument](path_tail.md) gives a
 separate reason for diagonal calibration when the **population** ROC
 is concave. At five per class the largest exact diagonal cutoff for
 95% can still give coverage below 94.5% on a strictly concave curve
 arbitrarily close to the diagonal. Keep the empirical and asymptotic
-claims separate.
+claims separate. Section 3.5 checks this limit numerically and suggests that it
+extends beyond concave curves.
 
 ### 3.2 Coverage on the paper's own families
 
@@ -99,6 +47,7 @@ from the same design. Ranges are over families.
 
 The lowest cell, Weibull at 270/30, is 1.2 standard errors below nominal. The
 last column's 300-observation rows use only about 80 path-tail areas per family.
+**These are averages over each family's parameters. Read them with §3.4.**
 
 ### 3.3 The worst case
 
@@ -116,24 +65,108 @@ samples. A larger $z$ means a wider band.
 
 These are lower bounds on the true worst case. From 50 per class up, the worst
 curve is now a diagonal staircase with about $.7\sqrt h$ corners equally spaced in
-$2\arcsin\sqrt t$, evaluated without search ([rate notes §7](path_tail_rate.md)).
+$2\arcsin\sqrt t$, evaluated without search ([path-tail §9](path_tail.md)).
 The random-walk search had found 2.82, 3.01, 3.18 and 3.26 at 50, 150, 300 and
 1,000 per class. **Widths and coverages quoted at the "worst staircase" level
 elsewhere in this file used the earlier, smaller scores.**
 
 ### 3.4 Where the diagonal level fails
 
-- **Small samples and strongly unequal spreads.** At 15 per class the common level
-  covers .919–.920 for binormal curves with SD ratio 5 or 1/5, and .922 for
-  $t_{1.1}$ (20,000 paths each). At 50 per class the same SD ratios cover
-  .944–.945. The suite averages in §3.2 hide this.
-- **Staircases.** At 50 per class it covers .74 on five equal steps and .78 on twelve
-  logit steps. It carries no uniform claim.
-- **Very high AUC at large α.** Above AUC .95 it still over-covers at nominal .50,
-  by .13–.34 across the designs in §3.2. Local levels reduce this but do not
-  remove it.
-- **The local scale has not been checked on these hard smooth curves at 15 per
-  class.**
+Coverage of single curves at nominal .95, 4,000–10,000 datasets per curve. The
+model curves are 42 binormal and 20 shifted-$t$ curves. The random curves have at
+most two inflections and were drawn independently of any search.
+
+| Classes | Level | Lowest of 62 model curves | Clearly below .95 | Lowest of 40 random curves | Clearly below .95 |
+|---|---|---:|---:|---:|---:|
+| 15/15 | Diagonal, common | .916 | 21 | .840 | 36 |
+| 15/15 | Diagonal, local | .881 | 36 | .853 | 40 |
+| 50/50 | Diagonal, common | .936 | 20 | .893 | 37 |
+| 50/50 | Diagonal, local | .915 | 39 | .887 | 40 |
+| 150/150 | Diagonal, local | .924 | 8 | .908 | 38 |
+| 50/50 | **Two-inflection, local** | **.979** | 0 | **.966** | 0 |
+
+The two-inflection level left no curve clearly below .95 at 15/15, 50/50, 90/10 or
+150/150. Its lowest value was .965.
+
+Staircases are worse still: at 50 per class the diagonal level covers .74 on five
+equal steps.
+
+### 3.5 Few-inflection classes: a claim that can be stated
+
+**The class.** An ROC has at most $m$ inflection points when the likelihood ratio
+changes direction at most $m$ times as the score increases. $m=0$ is the concave
+ROC of a monotone likelihood ratio. No bound on steepness, density or tails is
+needed. In a sample of 500 parameter points from each of the suite's seven
+families, no curve had more than 2 inflections over FPR and TPR in (.001, .999).
+Dangerous staircases need many.
+
+A bound on the log-odds slope was tried first and rejected. Ordinary
+heteroscedastic curves already reach slopes of 10.
+
+**The level rises gradually with $m$.** Largest critical $z$ found at 50 per class,
+α = .05, on fresh data:
+
+| Largest $m$ | Diagonal | 0 | 1 | 2 | 3 | 4 | 6 | 9 | Any |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Local scale | 1.63 | 1.92 | 2.02 | 2.12 | 2.18 | 2.21 | 2.27 | 2.40 | 2.43 |
+| Common scale | 2.09 | 2.22 | 2.31 | 2.48 | 2.57 | 2.68 | 2.76 | 2.80 | 2.84 |
+
+This corrects an earlier claim that concave curves need only 1–3% more than the
+diagonal. On the common scale the excess is about 6%, and on the local scale 18%.
+
+**Paired results on the main suite**, α = .05. The families were not used to set
+the levels. Area is relative to the hybrid on the same datasets.
+
+| Classes | Datasets | Hybrid coverage | Two-inflection coverage | Area | Area, AUC > .95 | M3 area |
+|---|---:|---:|---:|---:|---:|---:|
+| 15/15 | 5,599 | .990 | .996 | .82 | .73 | 1.06 |
+| 50/50 | 5,599 | .986 | .989 | .88 | .73 | 1.29 |
+| 90/10 | 5,599 | .982 | .990 | .92 | .81 | 1.16 |
+| 150/150 | 2,799 | .982 | .983 | .94 | .86 | 1.42 |
+| 270/30 | 2,799 | .979 | .986 | .97 | .89 | 1.28 |
+
+It covers at least as often as the hybrid and is narrower in every design. The
+advantage shrinks as samples grow.
+
+**Does coverage converge to nominal?** For concave curves the
+[concavity note](path_tail.md) proposes a proof that the diagonal's
+cutoff is asymptotically least favourable. Coverage of the hardest stored curve
+at the diagonal's common-scale cutoff, chosen on half the data and scored on the
+other half:
+
+| Per class | 15 | 50 | 150 | 400 | 1,000 | 3,000 |
+|---|---:|---:|---:|---:|---:|---:|
+| At most 0 inflections | .916 | .936 | .935 | .949 | .951 | .950 |
+| At most 2 inflections | .785 | .874 | .905 | .930 | .942 | .943 |
+
+- **The concave row agrees with that result** and gives a sense of when it starts
+  to hold: a few hundred per class. The local scale is slower, at .940 at 3,000.
+- **The same limit holds for every fixed $m$.** [Path-tail §8 and Appendix F.6](path_tail.md)
+  extend the proof: a curve with $m$ inflections splits into $m+1$ arcs with
+  monotone slope and the argument runs on each. The second row is consistent
+  with it but has not reached .95. Corners decay only like $1/\log n$.
+- **So the extra cutoff is a finite-sample correction.** It is large at 15–50 per
+  class and should fade with $n$. The unrestricted class behaves differently: its
+  local $z$ climbs from 2.08 to 2.43, 2.67 and 2.83 at 15, 50, 300 and 1,000.
+- **What the correction is made of.** [Path-tail §8.5](path_tail.md) counts sharp
+  corners. At 50 per class the whole diagonal costs about one sharp test on the
+  local scale, a concave curve can add two more at its ends, and each inflection
+  adds about half a test. The two-inflection level then follows from the
+  diagonal's as $\beta_2\approx\alpha/(\alpha/\beta_{\rm diag}+1.9)$, which reproduces
+  the searched scores at the other four designs within .04 in $z$ at α = .05.
+  The constant differs at α = .2 and .5.
+
+**Limits of this evidence.**
+
+- The search has three slopes per arc and gives lower bounds on the class worst
+  case. The stored curves were optimized at 300 per class or below, so the last
+  two columns above may be optimistic.
+- The levels used are the searched scores, slightly above the fresh ones. They
+  exist for five designs at α = .05 only. At 50 per class, the searched
+  two-inflection scores are 1.50 at α = .2 and .88 at α = .5, against 1.12 and .65
+  for the diagonal.
+- Inflections finer than the data can resolve cannot be ruled out. The class is an
+  assumption, not something a dataset confirms.
 
 ## 4. Local levels: the main improvement
 
@@ -147,7 +180,7 @@ $$
 $$
 
 where $B_U$ is the smallest score any curve through $(t,r)$ can produce
-([path-tail §§2 and 7](path_tail_band.md)). A common level for $H$ is a
+([path-tail §§2 and 4](path_tail.md)). A common level for $H$ is a
 position-dependent level for $A$.
 
 **Width.** Area relative to M3 at α = .05. Each scale is calibrated to its own
@@ -166,7 +199,8 @@ worst staircase, or to the diagonal.
 Local levels save 7–12% at AUC .99 under worst-case calibration and cost at most
 2% elsewhere. Under diagonal calibration at 50 per class they save 18–19%.
 
-**Calibration.** On the seven families with the diagonal's local level:
+**Calibration.** Family averages with the diagonal's local level, which §3.4 shows
+are not safe curve by curve:
 
 | Classes | At .95 | At .80 | At .50 |
 |---|---|---|---|
@@ -229,7 +263,7 @@ and 4.06 at 50 and 300 per class, against 2.82 and 3.19 found by search. The
 resulting band is .88–1.24 of M3's area. A box lets the corner move after the data
 are seen, which no fixed curve can do. Closing this gap needs a new argument, not
 a finer mesh. The product of classwise tail values along the diagonal alone has
-critical $z$ = 3.50 and 3.72 at these sizes ([rate notes §7](path_tail_rate.md)),
+critical $z$ = 3.50 and 3.72 at these sizes ([path-tail §9](path_tail.md)),
 so no certificate built on that product can do better.
 
 **Next.** Look back further along the chain: a Monte Carlo version reached radius
@@ -244,8 +278,9 @@ the region vary with position, using Frey's area objective.
   of the time at 50 per class, and those with 16–30 steps pass .47–.88 at 300. So
   honest adaptation would return almost none of the width.
 - **Plug-in levels as the default.** They stay near .95 but fall to .30–.42 at
-  nominal .50 on some heavy tails. The local scale gets most of the gain with a
-  deterministic level.
+  nominal .50 on some heavy tails.
+- **The diagonal level as the default.** It undercovers ordinary curves at small and
+  moderate samples (§3.4).
 - **Smooth-truth depth, the zero-plateau repair, floor tuning and router
   refits.** Superseded unless §9 rejects the path-tail band.
 - **The Frey-optimized floor.** Its derivations remain useful for §§4–5.
@@ -266,25 +301,28 @@ close the thread.
 
 ## 9. Experiments, in order
 
-1. **Fast local-level kernel.** Path-tail §7 gives $O(n_0+n_1)$ sums per point. The
-   probe sorts every count pair and is too slow above 150 per class. Include the
-   monotone majorant, ties and strict endpoints.
-2. **Full main suite, paired**, from 10 to 10,000, all prevalences, both diagonal
-   scales, against the hybrid and M3 on the same datasets.
-   *Stop calling the diagonal level near-nominal if any cell is significantly
-   below nominal. Watch Weibull and high-AUC Student-$t$.*
-3. **Harder worst-case search on the local scale**, over sizes, ratios to 19:1 and
-   α = .05, .2, .5, from several starting points.
-   *Drop the conservative option if longer searches keep moving the level.*
-4. **Optimize the level surface** for expected area (§4). *Adopt only if it beats
+1. **Harden the two-inflection level.** Search with more slopes per arc, several
+   starts and direct optimization at 300–3,000 per class, for α = .05, .2, .5 and
+   ratios to 19:1. Fit a smooth level table in $(n_0,n_1,\alpha)$, trying the form
+   "diagonal level plus a fixed number of sharp tests" of path-tail §8.5 first.
+   *Stop if richer searches keep raising the level.*
+2. **Validate curve by curve on new shapes.** Rule fixed in advance: for every curve
+   the one-sided 99% lower limit must exceed .94, with 10,000 datasets each and
+   curves from families not used so far.
+3. **Full main suite, paired**, from 10 to 10,000, with ties and strict endpoints,
+   including the high-AUC Student-$t$ region the router accepts above 10,000.
+4. **Production kernel in Rust.** The compiled prototype evaluates a dataset at 300
+   per class in about .06 ms using 14 threads. Include the monotone majorant of
+   path-tail §7.
+5. **Theory.** Audit both limit proofs, including the extension to a fixed number
+   of inflections, especially the uniform treatment of bends. Then seek a
+   finite-sample bound for the class, which has at most a few sharp corners.
+6. **Optimize the level surface** for expected area (§4). At two-inflection levels
+   the raw scale is only 2–4% narrower than the local one up to AUC .8 and 5–16%
+   wider at .95–.99, so a surface between them has little room (path-tail §8.5). *Adopt only if it beats
    $H$ by at least 3% on held-out shapes.*
-5. **Exact region band:** position-dependent regions and longer look-back.
+7. **Exact region band:** position-dependent regions and longer look-back.
    *Stop if it cannot reach M3's width at AUC .99.*
-6. **Theory.** Independently audit the two limit proofs, especially the
-   uniform treatment of bends. Seek a finite-sample bound retaining the
-   binomial averaging window. For concave ROCs, quantify the extra error
-   from discrete calibration atoms and compare with the 1–3% critical-score
-   excess seen in the search over up to six pieces.
 
 ## 10. Directions to set aside
 
@@ -297,14 +335,18 @@ close the thread.
 
 ## 11. Decisions for the user
 
-1. **Which claim the paper makes.** Near-nominal on regular curves is narrower and
-   better calibrated. Covering every ROC costs roughly 20–55% more area and is so
-   far searched, not proved.
-2. **Whether the exact band matters enough to pursue §5** beyond M3.
+1. **Which class the paper declares.** Two inflections covers the suite's families.
+   Four would add a margin for mixtures at a slightly larger cutoff ($z$ 2.21
+   against 2.12 at 50 per class).
+2. **Whether to offer the unrestricted level as well**, as a conservative option.
+3. **Whether the exact band matters enough to pursue §5** beyond M3.
 
 ## 12. Provenance
 
-Everything is in [`path_tail_20261223/`](experiments/path_tail_20261223/).
+Section 3.5 and the table in §3.4 are in
+[`path_tail_inflection_20261223/`](experiments/path_tail_inflection_20261223/), except the
+inflection counts of the suite's families, which came from a script not kept.
+Everything else is in [`path_tail_20261223/`](experiments/path_tail_20261223/).
 
 - **Reusable scripts:** `path_tail_probe.py`, `worst_staircase.py`,
   `certified_level.py`.

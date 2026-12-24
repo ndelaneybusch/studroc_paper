@@ -28,7 +28,7 @@ Thus simultaneous coverage reduces to inversion of a single count.
 | Method | What controls the jump |
 |---|---|
 | [Fiducial](fiducial_band.md) | Both boundary contacts switch at index $D$. Strict coverage tends to zero. |
-| [Path-tail](path_tail_band.md) | Full brackets give Clopper–Pearson here. A partial jump followed by a terminal jump instead has three dependent checks. |
+| [Path-tail](path_tail.md) | Full brackets give Clopper–Pearson here. A partial jump followed by a terminal jump instead has three dependent checks. |
 | [Hybrid](hybrid_band.md) | The right mask expands around $D$. Splitting the positives into two blocks disconnects this protection from the first jump and forces limiting miss probability at least one half. |
 | [ELL](ell_band.md) | Continuum inversion gives a binomial interval at the negative local level. Positive calibration drops out. |
 | [Frey](frey_band.md) | Inversion reads just two negative bounds. Optimizing for perfect separation alone can leave this interval vacuous. |
@@ -2638,7 +2638,7 @@ Sections 12.6–12.7 supply an honest alternative with computable outer
 bounds, but leave its efficiency unresolved. The priorities below
 distinguish those results from a guarantee for the existing trim.
 
-1. **Full-bracket coverage at adaptive depth.** The [path-tail analysis](path_tail_band.md) handles the infinite-cloud fixed-level version.
+1. **Full-bracket coverage at adaptive depth.** The [path-tail analysis](path_tail.md) handles the infinite-cloud fixed-level version.
    Full bracketing removes the arbitrary within-gap completion, with
    controlled area cost (§3.1). It does not resolve calibration: conditional
    on the merged ranks, the true spacing pair does not have the law of

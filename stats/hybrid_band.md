@@ -268,7 +268,7 @@ strictly positive there. Recalibration preserves the failure and
 tightening cannot lower this edge. Independence gives the product.
 
 For example $n=100,m=60,q=w=.5,M=20{,}000$ with default cuts
-gives coverage at most .539795. The [path-tail calculation](path_tail_band.md)
+gives coverage at most .539795. The [path-tail calculation](path_tail.md)
 treats this same family and shows which three checks replace the
 forced miss.
 

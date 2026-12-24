@@ -1,16 +1,19 @@
-"""Numerical checks for the limit theory in ``stats/path_tail_rate.md``.
+"""Numerical checks for the limit theory in ``stats/path_tail.md``.
 
-Three tasks, each run as ``uv run python rate_checks.py TASK ...``:
+Four tasks, each run as ``uv run python rate_checks.py TASK ...``:
 
 * ``flux``: hitting probability of the product of two normal tails along a pair
   of independent stationary Ornstein-Uhlenbeck processes with correlation
-  ``exp(-|lag| / 2)``, against the flux formula of section 5.
+  ``exp(-|lag| / 2)``, against the survival bound of section 6.3 and the
+  flux rate of section 6.5.
 * ``floor N REPS``: critical normal score of the product envelope
   ``P_t(I >= D_t) P_t(J <= E_t)`` and its reflection along the diagonal, the
   best level any certificate built on that envelope can reach.
 * ``stairs N0 N1 REPS BATCHES K [K ...]``: critical normal scores of diagonal
   staircases whose ``K`` corners are equally spaced in the variance-stabilized
   coordinate ``2 asin(sqrt(t))``.
+* ``kink``: null law of the limiting score at an interior kink, a bivariate
+  normal orthant probability, against the kink cost of section 8.5.
 """
 
 import argparse
@@ -18,7 +21,8 @@ import argparse
 import numpy as np
 from numpy.typing import NDArray
 from scipy.integrate import quad
-from scipy.stats import binom, norm
+from scipy.special import ndtri_exp
+from scipy.stats import binom, multivariate_normal, norm
 from worst_staircase import RankPool
 
 ALPHAS = (0.05, 0.2, 0.5)
@@ -31,6 +35,50 @@ def hazard_integral(*, z: float) -> float:
         return x * np.exp(2.0 * (norm.logpdf(x) - norm.logsf(x)))
 
     return quad(integrand, -12.0, z, limit=200)[0]
+
+
+def survival_bound(*, z: float, travel: float, coordinates: int) -> float:
+    """Return the survival-lemma bound on a one-directional miss probability.
+
+    The test function is ``(1 - exp(S - L))_+`` normalized in ``L2``, where
+    ``S`` sums ``-log Q`` over the coordinates and ``L = -log Q(z)``.
+
+    Args:
+        z: Normal score of the level.
+        travel: Total logit time travelled, summed over coordinates.
+        coordinates: One for a single process, two for the product of tails.
+
+    Returns:
+        One minus the lower bound ``exp(-entropy - travel * energy)``.
+    """
+    depth = -float(norm.logsf(z))
+
+    def density(s: float) -> float:
+        return (s if coordinates == 2 else 1.0) * np.exp(-s)
+
+    def square(s: float) -> float:
+        return np.expm1(s - depth) ** 2
+
+    def hazard_square(v: float) -> float:
+        x = -ndtri_exp(-v)
+        return np.exp(2.0 * (v - x * x / 2.0)) / (2.0 * np.pi)
+
+    mass = quad(lambda s: square(s) * density(s), 0.0, depth)[0]
+    entropy = (
+        quad(
+            lambda s: square(s) * np.log(square(s) / mass) * density(s),
+            0.0,
+            depth * (1.0 - 1e-12),
+        )[0]
+        / mass
+    )
+
+    def inner(v: float) -> float:
+        weight = -np.expm1(v - depth) if coordinates == 2 else np.exp(v - depth)
+        return hazard_square(v) * weight
+
+    energy = 0.5 * np.exp(-depth) * quad(inner, 0.0, depth)[0] / mass
+    return float(-np.expm1(-entropy - travel * energy))
 
 
 def flux_check(*, span: float, mesh: float, reps: int, seed: int) -> None:
@@ -58,10 +106,13 @@ def flux_check(*, span: float, mesh: float, reps: int, seed: int) -> None:
         start = level * (1.0 - np.log(level))
         rate = 0.5 * level * hazard_integral(z=z) * 2.0 * span
         one = 0.5 * span * z * norm.pdf(z) + level
+        pair = survival_bound(z=z, travel=2.0 * span, coordinates=2)
+        solo = survival_bound(z=z, travel=span, coordinates=1)
         print(
             f"  z {z}: product {np.mean(product < np.log(level)):.4f}"
-            f" flux {1.0 - np.exp(-rate - start):.4f}"
-            f" | single {np.mean(single > z):.4f} flux {1.0 - np.exp(-one):.4f}"
+            f" bound {pair:.4f} flux {1.0 - np.exp(-rate - start):.4f}"
+            f" | single {np.mean(single > z):.4f}"
+            f" bound {solo:.4f} flux {1.0 - np.exp(-one):.4f}"
         )
 
 
@@ -125,6 +176,36 @@ def staircase_scores(
         )
 
 
+def kink_check(*, reps: int, seed: int) -> None:
+    """Print the excess miss probability at a kink in units of ``ell log(1/ell)``.
+
+    At a kink whose standardized tangent turns by ``bend``, the limiting score
+    is ``P(Z1' > U1, Z2' > U2)`` for standard normal pairs with correlation
+    ``cos(bend)``, evaluated at an independent copy ``(U1, U2)``. The single
+    tails ``Q(max(U1, U2))`` belong to the adjoining smooth pieces.
+
+    Args:
+        reps: Number of simulated pairs.
+        seed: Seed of the random generator.
+    """
+    rng = np.random.default_rng(seed)
+    for bend in (np.pi / 2, np.pi / 3, np.pi / 4):
+        rho = float(np.cos(bend))
+        first = rng.standard_normal(reps)
+        second = rho * first + np.sqrt(1.0 - rho**2) * rng.standard_normal(reps)
+        single = norm.sf(np.maximum(first, second))
+        score = single.copy()
+        near = single < 0.02
+        law = multivariate_normal(mean=[0.0, 0.0], cov=[[1.0, rho], [rho, 1.0]])
+        score[near] = law.cdf(-np.column_stack([first, second])[near])
+        cost = 1.0 - bend / np.tan(bend) if bend < np.pi / 2 else 1.0
+        cells = []
+        for level in (3e-3, 1e-3, 3e-4):
+            excess = np.mean(score < level) - np.mean(single < level)
+            cells.append(f"{level:g}: {excess / (level * -np.log(level)):.3f}")
+        print(f"bend {bend:.3f}, predicted {cost:.3f}; " + "  ".join(cells), flush=True)
+
+
 def main() -> None:
     """Run one task from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -142,11 +223,15 @@ def main() -> None:
     stairs.add_argument("reps", type=int)
     stairs.add_argument("batches", type=int)
     stairs.add_argument("corners", type=int, nargs="+")
+    kink = tasks.add_parser("kink")
+    kink.add_argument("--reps", type=int, default=400000)
     args = parser.parse_args()
     if args.task == "flux":
         flux_check(span=args.span, mesh=args.mesh, reps=args.reps, seed=3)
     elif args.task == "floor":
         product_floor(n=args.n, reps=args.reps, seed=5)
+    elif args.task == "kink":
+        kink_check(reps=args.reps, seed=1)
     else:
         staircase_scores(
             n0=args.n0,
