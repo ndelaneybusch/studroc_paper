@@ -51,7 +51,7 @@ the floor at the ends can repair that.
 
 [Path-tail theory](path_tail_band.md) gives the exact one-step law,
 sharp directional pointwise bounds, a same-level staircase reduction,
-a necessary asymptotic cutoff rate and sufficient finite-sample bounds.
+a matching worst-case rate for polynomial imbalance and finite-sample bounds.
 The probe’s “one step” jumps to .5 at .5 and to one at the endpoint.
 Only a pure jump all the way to one has the location-only experiment.
 
@@ -93,10 +93,12 @@ At a fixed level there is no cloud, completion rule, or random draw.
    $J\le p_{I+1}$, so $A_U$ is at least the product of two independent valid
    p-values, one per class. That product is below $\ell$ with probability at
    most $\ell\{1+\ln(1/\ell)\}$. The lower edge is symmetric.
-4. **Staircases have a finite-sample bound.** An ROC with $s$ jumps before
+4. **Staircases have a finite-sample bound.** An ROC with $s\ge1$ jumps before
    FPR 1, flat between them (count an initial atom), is covered with probability at least
    $1-2s\,\ell\{1+\ln(1/\ell)\}$. Monotone edges mean only the two ends of each
-   flat piece need checking, including the terminal left limit. The first zero-height lower check is automatic.
+   flat piece need checking, including the terminal left limit. The initial zero-plateau
+   foot and terminal foot each cost at most one ordinary binomial tail.
+   See [the corner count](path_tail_band.md) for the bound.
 5. **On a single jump from 0 to 1 it is Clopper–Pearson** for the jump location,
    so coverage is at least $1-2\ell$. The fiducial band's coverage there tends
    to zero.
@@ -223,12 +225,14 @@ ROC. At the staircase level tried, it was narrower than M3 in every cell above.
 - **The reduction to staircases is exact.** [§3](path_tail_band.md)
   preserves a strict failure witness for every rejected path and bounds
   the change in the rank law. The remaining issue is computational.
-  Small steps alone do not ensure benign behavior. The geometric
-  staircase in §4 forces any honest common cutoff to be at most of
-  order $1/(\log h\log\log h)$ for $h=\min(n_0,n_1)$.
+  The [common cutoff theorem](path_tail_rate.md) gives the order
+  $1/[\log h\,(\log\log h)^2]$ for $h=\min(n_0,n_1)$ and polynomial
+  imbalance. The remaining goal is an informative finite-sample constant.
 - **Shrink the gap at the source.** Look for a tail value that behaves the same
   at a corner and on a smooth stretch. That would lower the price of uniform
-  coverage, now about 1.17–1.33 in $z$.
+  coverage, now about 1.17–1.33 in $z$. [Path-tail §7](path_tail_band.md)
+  gives a monotone alternative for a declared staircase class. A raw
+  pointwise recalibration can produce disconnected acceptance sets.
 - **Adapt honestly.** Build a preliminary band at error β, take the smallest
   critical level over all curves inside it, and use that at error $\alpha-\beta$.
   This is valid if the minimization is certified. It could recover most of the

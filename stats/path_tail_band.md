@@ -7,6 +7,21 @@ experiment applies with independent random tie resolution and the
 corresponding randomized ROC. All coverage below is simultaneous in
 continuous FPR unless explicitly labeled pointwise.
 
+**Prior work.** The two tails are zero-difference comparisons of
+melded sign-test quantile brackets. At the median cut the calculation
+coincides with the [bpcp implementation](https://github.com/cran/bpcp/blob/master/R/mdiffmedian.test.R)
+of [Fay, Proschan and Brittain (2015)](https://doi.org/10.1111/biom.12231).
+[Frey and Zhang (2024)](https://doi.org/10.1080/00031305.2023.2257253)
+establish sharp one-sided undercoverage in quantile melding.
+[The literature review, §H](literature_references.md) derives the
+identity, reproduces their example and distinguishes the pointwise
+problem from simultaneous calibration along an unknown curve.
+
+**Calibration results.** The [worst-case rate proof](path_tail_rate.md)
+gives matching orders for polynomially imbalanced samples. Section 7
+shows why direct pointwise recalibration can disconnect a tube and
+derives a monotone repair for a bounded number of jumps.
+
 ## 1. Inversion and the order on paths
 
 Let $p_i$ count positives before negative $i$ in descending scores,
@@ -91,17 +106,40 @@ atoms vanish, the p-values tend to independent uniforms and the sentinel
 terms vanish. The logarithmic factor is unavoidable at an unrestricted
 corner. A smooth calibration cannot be justified by pointwise uniformity.
 
+**Calibration check.** At $n=m=20$ and $t=r=.5$ the upper
+extremizer gives directional coverage .883388 at local level .05,
+matching [Frey and Zhang](https://doi.org/10.1080/00031305.2023.2257253)
+to their reported precision. Even at level .025 this becomes only
+.926018. For a valid directional pointwise p-value use the inclusive
+CDF of $B_U$ at the observed $A_U$, since the latter dominates the
+former under the null. This transformation depends on both coordinates.
+The corner argument below applies to the original scores. See
+[literature §H.4](literature_references.md) for the distinction.
+
 **Which corners matter?** On a flat segment the upper score is
 smallest at its left end and the lower at its right limit. At a
 vertical segment the upper is smallest at the top and lower at the
 bottom. Check upper at every jump top and lower at every jump foot,
 including a terminal jump's foot at $1-$ and omitting a nonexistent
-left side at zero. The upper at $(1,1)$ and lower at height zero
-are automatic. If there are $s$ jumps before one, starting from zero
-(count an initial atom), there are at most $s$ nontrivial upper and
-$s$ nontrivial lower checks **including** the terminal foot because
-the first foot is trivial. Thus $2s g(\ell)$ still bounds the error.
-A finite FPR mesh approaching one can miss a terminal violation.
+left side at zero. The upper at $(1,1)$
+is automatic. The lower at the end of a zero plateau can fail.
+If there are $s\ge1$ jumps before one (count an initial atom),
+there are at most $s$ upper and $s+1$ lower checks. Both the first
+zero-height lower check and the terminal foot, when present, cost
+at most $\ell$ each. At the first foot $E=0$ and the lower score
+dominates $P_t(I\le D)$. At the terminal foot $D=n$ and it dominates
+$P_r(J\ge E)$. These are valid individual binomial tails.
+Omitting the first check for an initial atom and the terminal check
+when the last height is already one leaves at most $2s-1$ other
+checks. Consequently
+$$
+ P(\text{miss})\le\min\{1,(2s-1)g(\ell)+2\ell\}
+ \le 2s\,g(\ell).
+$$
+The last inequality uses $2\ell\le g(\ell)$ for $\ell\le1/e$ and
+is vacuous above that range. With no jump before one, only the
+terminal foot needs consideration. A finite FPR mesh approaching
+one can miss a terminal violation.
 
 The probe's “one step” has height .5 after .5 and a terminal jump.
 It differs from the [pure step](fiducial_band_theory.md) reaching one
@@ -215,7 +253,11 @@ shape restrictions are needed to separate worst cases.
 
 ## 4. Why logit staircases are dangerous
 
-Here is a necessary asymptotic scale for **any** common honest cutoff.
+The following fixed-spacing argument isolates the product-tail effect.
+The [denser staircase and matching sufficiency proof](path_tail_rate.md)
+sharpen this bound by another factor of $\log\log h$ and establish
+the worst-case order for polynomial imbalance. First consider the
+simpler necessary scale for **any** common honest cutoff.
 Let $h=\min(n,m)\to\infty$ and fix $0<\alpha<1$. Then
 $$
  \ell_{\rm honest}=O_\alpha(1/(\log h\,\log\log h)).
@@ -315,7 +357,8 @@ predeclared partitions is valid since each result already bounds the
 same supremum. One box recovers the global product argument with
 separate directions. Local boxes avoid pairing extrema from corners
 that cannot coexist on a monotone path, at the cost of a union bound.
-Whether this improves practical calibration needs numerical evaluation.
+The [rate proof](path_tail_rate.md) uses this local argument with
+shrinking cells. The finite-sample constants remain a separate issue.
 
 ## 6. The regular interior and the effect of a kink
 
@@ -393,3 +436,151 @@ strictly on a half-line. The upper score strictly increases under this
 coupling and the complementary lower score decreases. For a downward
 slope change the direction reverses. This gives a directional diagnostic
 even for continuous ROCs where the staircase product law does not apply.
+
+## 7. Pointwise melding calibration can disconnect the tube
+
+The [literature review, §H.4](literature_references.md) suggests using
+the sharp pointwise null CDFs in §2. For a fixed observed path, write
+$$
+ H_U(t,r)=P_{t,r}\{B_U(D,E;t,r)\le A_U(t,r)\},
+$$
+and similarly for $H_L$. In this formula only the counts $D,E$ are
+random. Both are valid directional p-values since the actual score
+dominates its extremal counterpart in the count coupling. The outer
+CDF must include ties. This also works at completed-graph points by
+generating both observed count processes from independent uniforms.
+In fact for any $R(t-)\le r\le R(t)$, the observed count at $r$ lies
+between $p_D$ and $p_{D+1}$ almost surely at a fixed $t$, as no
+negative pivot equals that fixed cut.
+
+**Counterexample at a conventional level.** Take $n=2,m=6$,
+$(p_1,p_2)=(0,5)$ and $t=.05$. The following values are rounded
+from integer binomial sums.
+
+| $r$ | $A_U$ | $H_U$ | Both recalibrated tails at least .025? |
+|---:|---:|---:|---|
+| .95 | .02766628 | .02967870 | yes |
+| .96 | .02313801 | .02419253 | no |
+| .97 | .01836766 | .02960908 | yes |
+| .98 | .01334497 | .01847760 | no |
+
+Here $H_L>.99999$ throughout the four rows. For replication, let
+$f_i=P_t(I=i)$, $c_j=P_r(J\le j)$. Then
+$A_U=f_0 c_0+f_1 c_5+f_2$. In the sum for $H_U$ the accepted
+count pairs satisfying $B_U\le A_U$ have $E\le3,5,6$ respectively
+for $D=0,1,2$ in the first two rows, changing to $E\le4,5,6$
+in the last two. The extra atom $(0,4)$ explains the reversal.
+Monotonicity in $t$ fails too. With $n=2,m=3$, path $(1,1)$
+and $r=.75$, increasing $t$ from .14 to .15 drops $H_U$ from
+.274375 to .175234375. Direct bisection of the recalibrated score
+can therefore silently discard an accepted component.
+
+### Least monotone majorant and an honest staircase band
+
+Use the following envelope of the **p-values**, before inversion:
+$$
+ H_U^+(t,r)=\sup_{s\le t,\,v\ge r} H_U(s,v),\qquad
+ H_L^+(t,r)=\sup_{s\ge t,\,v\le r} H_L(s,v).
+$$
+It is pointwise valid by domination and has the required monotonicity
+in both arguments by set inclusion. Any majorant with those
+monotonicities must dominate the indicated supremum. For the function
+$g(x)=x(1-\log x)$ with $g(0)=0$, the §2 product bound gives
+$$
+ A_\bullet\le H_\bullet\le H_\bullet^+\le g(A_\bullet).
+$$
+For the first inequality, if $E\le p_{D+1}$ then the upper
+extremizing path (zero through $D$, then $E$) is below the observed
+path, so $B_U\le A_U$. That event has probability $A_U$. Similarly
+$E\ge p_D$ puts the other extremizer above the observed path, giving
+$B_L\le A_L$ on an event of probability $A_L$. For the last inequality
+the product bound also holds with inclusive tails by continuity
+of the dominating uniform-product CDF, and $g(A_\bullet)$ is already
+monotone in the required directions.
+
+For a declared class of staircases with at most $s\ge1$ jumps before
+one (count an initial atom), set $\beta=\alpha/(2s+1)$ and retain both
+majorants at least $\beta$. Each true corner has failure probability
+at most $\beta$ by pointwise validity, and §2 counts at most $2s+1$.
+By monotonicity those checks suffice on the entire completed graph,
+even if a majorant is discontinuous. The procedure is therefore honest
+on this class. If there is no terminal jump one can use $\alpha/(2s)$.
+
+For an interval implementation take the supremum of the upper-test
+acceptance set and infimum of the lower-test acceptance set at each
+$t$. Both are nondecreasing (the first set contains zero, the second
+contains one). Since $H_\bullet^+\ge A_\bullet$ and
+$A_U+A_L\ge1$, both tests pass somewhere at each cut. Taking closed
+endpoints can only widen. Pin one at the terminal point after preserving
+the left-limit check. The supremum definition is over the continuum.
+A finite table of prefix/suffix maxima is exact for a declared finite
+lattice, but underestimates the continuum suprema in general. It
+cannot inherit this staircase guarantee without bounding the gaps.
+
+**Width comparison at a common error budget.** Writing $B_A$ for the
+original tube and $B_+$ for this procedure, the sandwich above implies
+$$
+ B_A(\beta)\subseteq B_+(\beta)\subseteq B_A(g^{-1}(\beta)).
+$$
+The left band has no such general staircase guarantee at this level.
+The right band pays the worst pointwise cost at every corner. This
+comparison uses the same $\beta$ for every check, separately from the
+sharper accounting of §2.
+
+**Exact gain on separation.** On the path with all positives first,
+$A_U=1$ and $A_L=z+(1-z)r^m$ with $z=(1-t)^n$. For interior $t,r$,
+$B_L$ attains its minimum $A_L$ exactly when $D=0$ or $E=m$.
+Thus $H_L=A_L$ there, with equality also by direct evaluation on the
+boundary. This function already has the right monotonicity, so
+$H_L^+=A_L$. The new lower edge is the [sharp separated-path
+frontier](frey_band.md) at $\beta$, whereas the comparison raw band
+uses $g^{-1}(\beta)$. At $\alpha=.05,s=1$, the initial zero strip
+shrinks from approximately $-\log(g^{-1}(.05/3))/n$ to
+$\log(60)/n$ for large $n$. The improvement comes from charging the
+actual pointwise null law in a region where the uniform product bound
+is loose. It does not establish improvement over an optimally calibrated
+common cutoff, nor honesty for arbitrary ROCs.
+
+### Certified outer evaluation of the majorant
+
+A finite table can give a safe approximation by bounding whole cells.
+For the upper test take a closed cell $C=[a,b]\times[c,d]$ and set
+$$
+ M_U(C)=P_{b,c}\{ B_U(D,E;a,d)\le A_U(b,c)\}.
+$$
+The three pairs of arguments are intentional. For fixed counts the
+extremal score is the raw score of a fixed path, hence is minimized
+at $(a,d)$. The observed score is maximized at $(b,c)$. The resulting
+event is increasing in $D$ and decreasing in $E$ because raising $D$
+or lowering $E$ lowers the extremizing path. Binomial coupling therefore
+maximizes its probability at $(b,c)$. This proves $H_U\le M_U(C)$
+throughout the cell. By reversal use
+$$
+ M_L(C)=P_{a,d}\{ B_L(D,E;b,c)\le A_L(a,d)\}.
+$$
+These are ordinary sums over count pairs. In the upper sum the
+qualifying $E$ values form a prefix for each $D$, with a nondecreasing
+last index as $D$ grows. Advance a single pointer and use binomial
+CDFs. The lower sum uses suffixes. Thus each cell costs $O(n+m)$
+given the marginal tables, including evaluation of both raw scores.
+
+For each query take the maximum over cells meeting its order rectangle
+in the majorant definition. On a rectangular mesh use a prefix maximum
+in one axis and a suffix maximum in the other, reversing for the other
+test. Clip each maximum from above at $g(A_\bullet)$ evaluated at the
+query. These are monotone upper bounds on $H_\bullet^+$, so inversion
+preserves the guarantee and the width sandwich. At a grid boundary
+include every touching cell. In floating point one needs outward
+probability enclosures and must include undecided comparisons for a
+rigorous certificate.
+
+**Convergence.** Under nested subdivision the bounds decrease. Each
+child tightens the event and moves the probability law in the less
+favorable direction for inclusion. For fixed query and vanishing mesh
+choose maximizing cells and pass to a subsequence approaching a point
+of the compact query rectangle. Every count pair included infinitely
+often must satisfy the inclusive inequality at the limit by continuity.
+The finite sum and continuous binomial masses then give limsup at
+most the exact majorant. This proves pointwise convergence including
+ties. It does not assert a uniform rate or endpoint convergence on
+a flat acceptance boundary.

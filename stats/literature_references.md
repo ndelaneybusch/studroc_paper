@@ -1,4 +1,7 @@
-# Literature References for the Studentized Bootstrap Envelope ROC Band
+# Literature references for ROC confidence bands
+
+For path-tail antecedents and calibration see **§H** below, especially
+the equivalence to quantile melding and the coverage calculation in §H.1.
 
 Annotated bibliography assembled for publication. It covers (A) the prior art
 on confidence bands for ROC curves and (B) the statistical techniques the
@@ -487,17 +490,17 @@ and the optimal ROC, not uncertainty about a fixed scorer's curve.
 
 ### A.19 Shi, Wang & Ma (2026) — finite-sample bands for trade-off functions
 
-> Shi, Wang and Ma (2026). arXiv:2605.10774. **[verify title, author first
-> names; abstract only read]**
-
-Simultaneous bands for the trade-off (ROC) curve between two distributions by
-test inversion with non-asymptotic guarantees, under the restriction that
-rejection regions come from a class of finite VC dimension, together with a
-statement that uniform inference over unrestricted nonparametric classes is
-impossible and matching lower bounds under monotone likelihood ratio. This is
-the newest neighbour of the exact composition band and a possible source for
-an optimality-gap discussion. Read in full before the related-work section is
-written; its estimand and constants are not yet known to this project.
+Kaining Shi, Qiaosen Wang and Cong Ma (2026).
+[When Are Trade-Off Functions Testable from Finite Samples?](https://arxiv.org/abs/2605.10774).
+[Sections 3–4 and Corollary 4.1](https://arxiv.org/pdf/2605.10774)
+study the **optimal** type-I/type-II frontier. Their finite-VC result
+assumes the optimal likelihood-ratio rejection regions are attainable
+in a prescribed class. Under monotone likelihood ratio these can be
+half-lines, connecting the frontier to a threshold ROC after converting
+power to type-II error and matching direction and randomization.
+The general impossibility result does not preclude distribution-free
+bands for the ROC of a fixed score. In that problem only a prescribed
+threshold family is evaluated, regardless of its optimality.
 
 ### A.20 Goldman & Kaplan (2018) — two-sample Dirichlet bands for testing
 
@@ -910,7 +913,9 @@ bootstrap, the nearest resampling relative.
 | Fiducial band: nearest resampling and fiducial antecedents | Gu, Ghosal & Roy 2008 (A.7); Cui & Hannig 2019; Myllymäki et al. 2017 (B.14) |
 | Shipped simultaneous ROC bands | nsROC (A.9–A.11); `EL` (A.16); Stata `rocplot, confband` (A.17) |
 | Mainstream software gives pointwise bands only | §G |
-| Finite-sample ROC bands under a VC restriction; impossibility | Shi, Wang & Ma 2026 (A.19) |
+| Optimal trade-off frontier under VC attainability | Shi, Wang & Ma 2026 (A.19) |
+| Path-tail scores and sharp pointwise undercoverage | Fay, Proschan & Brittain 2015 and bpcp, Frey & Zhang 2024 (H.1) |
+| Full spacing brackets and simultaneous path-tail calibration | Tindemans & Strbac 2017 (H.2), result-by-result attribution in H.3 |
 
 ---
 
@@ -954,8 +959,8 @@ prior art that changes the framing:
   (A.14).
 - Goldman & Kaplan 2018 (A.20) use two-sample Beta-quantile bands at a common
   local level, for testing only.
-- Shi, Wang & Ma 2026 (A.19) claim finite-sample trade-off-function bands
-  under a VC restriction; unread beyond the abstract.
+- Shi, Wang & Ma 2026 (A.19) give finite-sample bands for the optimal
+  frontier under VC attainability. See A.19 for the estimand distinction.
 - For the fiducial band, the Bayesian bootstrap ROC (A.7) is close prior art.
 
 **Limits of the search.** Web search over titles and abstracts, plus full
@@ -966,7 +971,8 @@ search agents, not re-read by the authors; details marked **[verify]** were
 not confirmed at all. Before claiming novelty in print, check the citing
 literature of Campbell 1994 and Owen 1995 (Google Scholar "cited by") for an
 ROC or two-sample application, and the full texts of Hilgers 1991, Gu &
-Ghosal 2008, and Shi, Wang & Ma 2026.
+Ghosal 2008. The later path-tail review checked the relevant sections
+of Shi, Wang & Ma 2026 (A.19).
 
 ---
 
@@ -1028,8 +1034,8 @@ adjacent-estimand contemporary, not a benchmark competitor.
   online 2016 (A.10).
 - Read in full: Gu, Ghosal & Roy 2008 and Gu & Ghosal 2008 (are their bands
   simultaneous; how do the weights differ from n + 1 spacings), Switzer 1976
-  (confirm the score-scale versus ROC-scale argument of A.14), Shi, Wang & Ma
-  2026 (A.19), and Jensen et al. 2000 (which quantile defines the critical
+  (confirm the score-scale versus ROC-scale argument of A.14), Frey & Zhang
+  2024 (quantile melding, H.1), and Jensen et al. 2000 (which quantile defines the critical
   value, A.11).
 - Validate the nsROC DEK implementation against Demidenko's reported coverage
   before using it as a baseline (A.10).
@@ -1118,3 +1124,189 @@ Christodoulou et al. (MICCAI 2024, arXiv:2409.17763) found intervals in 0.5%
 of 221 MICCAI 2023 segmentation papers; Agarwal et al. (NeurIPS 2021,
 `rliable`) popularised pointwise bootstrap bands on performance profiles;
 Lourie et al. (B.12) show bootstrap bands under-cover for tuning curves.
+
+---
+
+## H. Path-tail bands — literature review, 23 December 2026
+
+Read with [the path-tail specification and proofs](path_tail_band.md).
+The closest antecedent is **melding two nonparametric quantile intervals**.
+It gives the local score calculation, including its failure to achieve the
+nominal one-sided level. A second route, interval-valued Bayesian sampling,
+gives the gap brackets. The remaining research question is how to calibrate
+the resulting family of comparisons simultaneously along an unknown ROC.
+
+### H.1 The same calculation in the two-sample literature
+
+- Michael P. Fay, Michael A. Proschan and Erica Brittain (2015).
+  [Combining one-sample confidence procedures for inference in the two-sample case](https://doi.org/10.1111/biom.12231).
+  *Biometrics* 71, 146–156. Introduces the melding framework. For the
+  difference of medians see the [open article](https://pmc.ncbi.nlm.nih.gov/articles/PMC4852749/)
+  and [bpcp implementation](https://github.com/cran/bpcp/blob/master/R/mdiffmedian.test.R).
+  The identity below is checked against the [R source](https://raw.githubusercontent.com/cran/bpcp/master/R/mdiffmedian.test.R),
+  including the infinite sentinels, direction and weak inequalities.
+- Jesse Frey and Yimin Zhang (2024, online 2023).
+  [Melded Confidence Intervals Do Not Provide Guaranteed Coverage](https://doi.org/10.1080/00031305.2023.2257253).
+  *The American Statistician* 78(3), 273–279. **Essential citation.**
+  The publisher abstract reports a sharp one-sided lower coverage bound
+  for differences of population quantiles, distributions approaching it,
+  and the median example below. Full text was unavailable in this search.
+  The scope of their quantile indices and details of their extremizers
+  still need comparison before claiming a new pointwise theorem.
+  This is a different paper from Frey's one-sample width optimization
+  (B.12). [Fay, Mateja and Grieco (2026), discussion following Eq. (8)](https://arxiv.org/pdf/2607.28929)
+  also acknowledge the failure of the general validity conjecture.
+- Matthew A. Arvanitis (2022).
+  [Small-sample solution to the two-sample problem for quantiles using melded random confidence intervals](https://research.fs.usda.gov/download/treesearch/64105.pdf).
+  USDA Forest Products Laboratory, FPL–RP–713. Equations (3.6)–(3.9)
+  use randomized limits with weights involving adjacent tail differences.
+  These differ from the ordinary binomial index masses below. Treat as
+  a related variant. Neither its stated coverage aim nor the counterexample
+  for ordinary melding settles validity for those different weights.
+
+**Derivation of the equivalence.** Negate scores so their ascending
+order is the project's descending score order. Let $x_i$ be ordered
+negatives and $y_j$ ordered positives on that scale, with minus and
+plus infinity at indices zero and sample size plus one. Assume no
+ties. At proposed probabilities $(t,r)$ let independent auxiliary
+indices $I,J$ be binomial with parameters $(n,t),(m,r)$. A sign-test
+quantile bracket for each sample has random endpoints
+$[x_I,x_{I+1}]$ and $[y_J,y_{J+1}]$. Melding for positive minus
+negative quantile uses opposite endpoints. At null difference zero,
+$$
+ \begin{aligned}
+ P(y_J-x_{I+1}\le0)&=P(J\le p_{I+1})=A_U,\\
+ P(y_{J+1}-x_I\ge0)&=P(J\ge p_I)=A_L.
+ \end{aligned}
+$$
+Here $p_i$ counts positives preceding negative $i$, with the usual
+sentinels. In the R code pass the transformed negatives first. With
+$t=r=1/2$ the two quantities are exactly the internal pvalL and pvalU.
+The package doubles their minimum for its two-sided test, capping at
+one. The general $(t,r)$ calculation replaces the two half-probabilities
+separately. The package itself implements medians. This algebraic identity
+does not require the two population quantiles to be uniquely defined.
+
+For strictly increasing CDFs around the operating threshold, equality
+of the two score quantiles is the equation for a point on the ROC.
+With gaps, a vertical ROC segment corresponds to a range of attainable
+positive probabilities at one negative probability. Picking one
+generalized inverse in each class can discard endpoints. Use the
+rank inequalities and completed graph for coverage, as in path-tail
+§§1–2. A pointwise test of zero difference cannot by itself supply a
+simultaneous level for the graph.
+
+**Independent numerical cross-check.** At $n=m=20,t=r=.5$, use the
+upper extremizer of [§2](path_tail_band.md). Put $v_i={20\choose i}$
+and $N=2^{20}$. At observed counts $d,e$ the exact numerator of
+$N^2 B_U$ is
+$$
+ C_{de}=\sum_{i<d}v_i+
+ \left(\sum_{d\le i<20}v_i\right)\left(\sum_{j\le e}v_j\right)+N .
+$$
+The first term requires fresh $J=0$, the last allows every $J$.
+Sum $v_dv_e$ over $C_{de}<\ell N^2$ to obtain the miss numerator.
+
+| Local tail $\ell$ | Miss numerator over $2^{40}$ | Worst directional coverage |
+|---:|---:|---:|
+| .05 | 128216733520 | .8833875602 |
+| .025 | 81343800400 | .9260182445 |
+
+The first row reproduces the published 88.3% to its reported precision.
+The second is our calculation. At .025 per tail **even the two-sided
+pointwise coverage can be at most .926019** on that example, since one
+direction already fails that often. The full-curve guarantee cannot
+be better. This is neither the exact two-sided infimum nor an evaluation
+of the much smaller calibrated cutoffs used in the experiments.
+
+### H.2 The bracket and the ROC-specific antecedents
+
+- Simon H. Tindemans and Goran Strbac (2017).
+  [Robust estimation of risks from small samples](https://doi.org/10.1098/rsta.2016.0299).
+  [Preprint, Eq. (38)](https://arxiv.org/pdf/1311.5052).
+  Bayesian interval sampling assigns uniform Dirichlet weights to all
+  $n+1$ gaps, retaining the two extremes of within-gap mass placement.
+  For a given probability the inverse bracket is the pair of observations
+  adjacent to its index among the cumulative weights. The cumulative
+  weights are sorted uniforms, hence the index is binomial. This gives
+  a second derivation of H.1 using two independent probability boxes.
+  The prior interpretation, support assumptions and inferential target
+  differ. It is strong prior art for the bracket itself. Compare the
+  one-sample fiducial construction in B.14 and the observed-point weights
+  of the Bayesian bootstrap in A.7.
+- Yijian Huang, Isaac Parakati, Dattatraya H. Patil and Martin G. Sanda
+  (2023). [Interval estimation for operating characteristic of continuous biomarkers with controlled sensitivity or specificity](https://doi.org/10.5705/ss.202021.0020).
+  *Statistica Sinica* 33, 193–214.
+  [Equations (2.1)–(2.3)](https://www3.stat.sinica.edu.tw/statistica/oldpdf/A33n109.pdf)
+  compute a pointwise bootstrap law by mixing over observed thresholds.
+  The other sample is resampled at its empirical probability at that
+  threshold. Path-tail evaluates the binomial law at the proposed
+  population ordinate $r$. Both avoid simulating an entire bootstrap
+  for one cut. Their probability experiments differ. See also Dugas
+  and Gadoury (A.18).
+- Xiaoguang Wang, Lixin Song, Leyuan Sun and Hang Gao (2019).
+  [Nonparametric estimation of the ROC curve based on the Bernstein polynomial](https://doi.org/10.1016/j.jspi.2019.02.004).
+  *Journal of Statistical Planning and Inference* 203, 39–56. Relevant
+  to the smoothing interpretation. Path-tail applies a tensor-product
+  Bernstein operator to two **binary arrays** $1\{j\le p_{i+1}\}$ and
+  $1\{j\ge p_i\}$, then inverts contours. Smoothing the empirical
+  ROC ordinate directly targets a point estimate.
+- See A.12 for operating-point rectangles, A.14 for inversion of
+  rank tests on the score scale, A.19 for the optimal testing frontier
+  and A.20 for calibration under equality of distributions. The last
+  distinction is critical. Exact permutation calibration on the diagonal
+  describes exchangeable labels. Other ROCs change the law of the path.
+
+### H.3 Which results support which parts of the theory?
+
+| Path-tail result | Antecedent and boundary of the citation |
+|---|---|
+| §2 directional optimum | Frey and Zhang (H.1) establish sharp undercoverage for quantile melding. Use our explicit four-block argument for the ROC formulation, endpoint conventions and unequal cut levels. |
+| §3 finite staircase reduction | The witness-preserving mesh argument is given in the project. Approximation of monotone functions alone would not justify crossing a discrete rejection boundary. |
+| §4 logarithmic scale | [Moscovich, Nadler and Spiegelman (2016), Theorem 4.1](https://arxiv.org/pdf/1311.3190) give the fixed-spacing comparison order $1/(\log n\log\log n)$ for the one-sample minimum Beta tail under the uniform null. The staircase proof concerns a necessary common cutoff for a two-sample product statistic. The [denser staircase proof](path_tail_rate.md) gives an additional $\log\log h$ penalty for the common two-sample cutoff. The one-sample law does not transfer. |
+| §4 cross-cut dependence | [H. S. Witsenhausen (1975), On Sequences of Pairs of Dependent Random Variables](https://doi.org/10.1137/0128010) gives tensorization of maximal correlation. The standardized Bernoulli subset expansion is its elementary special case. |
+| §5 local boxes | B.13 supplies boundary-crossing calculations. Multiplying classwise minima uses independent samples. Summing along a worst monotone path is an additional conservative step. Exact crossing probabilities do not make the union bound sharp or floating-point code certified. |
+| §6 regular interior | Hsieh and Turnbull (A.1) and [Koopmeiners and Feng (2011), Corollaries 3.2–3.3](https://arxiv.org/pdf/1203.3014) supply empirical ROC process and covariance results under their regularity conditions. Conditional binomial smoothing and contour inversion are separate steps. |
+| §6 kink | [Fang and Santos (2019), Inference on Directionally Differentiable Functions](https://doi.org/10.1093/restud/rdy049) supply the general distinction between linear and directional derivatives. The conditional kink score in §6 is specific to this construction. |
+| Adaptation over plausible curves | [Berger and Boos (1994), P Values Maximized Over a Confidence Set for the Nuisance Parameter](https://doi.org/10.1080/01621459.1994.10476836) is the precedent for charging a preliminary confidence-set error and maximizing over remaining uncertainty. Here the unknown shape indexes the cutoff. A search over a few fitted staircases does not certify the required extremum. |
+
+### H.4 Consequences for calibration and claims
+
+**A direct benchmark for local recalibration.** At a candidate point,
+transform the observed upper score $a$ to
+$G_U(a;t,r)=P_{t,r}(B_U\le a)$ using the finite sum in §2, and analogously
+for the lower score. The CDF uses an inclusive comparison. Under the
+null $A_U\ge B_U$ in the count coupling, so $G_U(A_U)\ge G_U(B_U)$,
+which is super-uniform even at atoms. This supplies valid directional
+pointwise p-values, and a Bonferroni benchmark on a fixed grid.
+On an ROC known to have at most $s$ jumps before one, one can check
+the original scores at the true corners as in §2. For transformed scores
+the extremum need no longer occur at those corners. [Path-tail §7](path_tail_band.md) supplies a counterexample
+at .025 per tail, proves a sandwich inequality and repairs monotonicity
+by a least majorant. The repaired rule has a simultaneous guarantee for
+a declared bound on the number of jumps. The unrestricted problem and
+efficient evaluation of the continuum majorant remain distinct issues.
+
+**Suggested positioning.** Present the construction as simultaneous
+ROC-coordinate inversion of a family of melded sign-test quantile
+comparisons, also obtainable by projecting full spacing brackets.
+Credit the pointwise failure and the gap representation explicitly.
+The strongest candidates for a distinct contribution are the joint
+rank-path calibration problem, the same-level staircase reduction,
+the necessary cutoff construction, and any demonstrably useful
+finite-sample simultaneous calibration. Avoid priority claims for
+the local formula, the independent spacing law or the one-sample
+extreme-value scale.
+
+**Search scope.** Searched journal and repository records, arXiv
+full-text search, R source and the existing bibliography under ROC,
+P–P and ordinal-dominance bands, fixed sensitivity or specificity,
+exact bootstrap, Bernstein estimation, random probability boxes,
+fiducial inference, sign tests, melding, quantile differences, exact
+Berk–Jones and trade-off functions. I found no source in this search
+establishing the same full ROC-coordinate inversion with a common
+worst-case calibration. This is a search finding, not proof of novelty.
+The main outstanding check is the full Frey–Zhang article, especially
+its finite-sample formula, scope in the two quantile levels and
+least-favourable constructions. The published abstract and a numerical
+match cannot establish identity of every theorem.
