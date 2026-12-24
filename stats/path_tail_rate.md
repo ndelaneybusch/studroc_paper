@@ -23,9 +23,17 @@ Those with $\ell D(N)\to0$ have worst-case coverage tending to one.
 
 This concerns the unsampled continuum band and the unrestricted class.
 The extremizing sequence may change with sample size. The theorem gives
-neither a limiting constant nor a table for small samples. It leaves a
-gap for super-polynomial imbalance. No claim about necessity for a
-coarser grid, a fixed smooth ROC, or a data-dependent cutoff follows.
+neither a limiting constant nor a table for small samples. No claim
+about necessity for a coarser grid, a fixed smooth ROC, or a
+data-dependent cutoff follows.
+
+**Extensions below.** Section 4 closes the imbalance gap: for
+$\log N\le h^{1/50}$ the order is
+$1/[\log N\,\log\log N\,\log\log h]$. Section 5 identifies the limit
+object and conjectures the constant, $\ell^*D(h)\to-\log(1-\alpha)/4$
+at equal sizes. Section 6 treats smooth curves. Section 7 shows that
+sample sizes below about $10^6$ are in a different, resolution-limited
+regime, and reports staircases worse than any found by search.
 
 **Where the extra logarithm comes from.** The pointwise melding failure
 has size $\ell\log(1/\ell)$ at a well-separated corner. There are order
@@ -58,12 +66,13 @@ On $[0,\ell/k]$ any upper crossing below one requires an observation,
 with probability at most $\ell$. On $[1-\ell/k,1]$ the tail is at least
 $(1-\ell/k)^k\ge1-\ell$. Between each pair of nearby splits take
 logit mesh at most $L^{-4}$, costing $O(L^5)$ intervals. For a cell
-$[a,b]$ on the left, except with probability $\exp(-cL^4)$ the count
-at $b$ is at most $2L^4$, by binomial concentration. For any integer
-$j\le2L^4$ the probability mass at $b$ is at most $e^2$ times that at
-$t\in[a,b]$, since the log-mass derivative in logit coordinates is
-$j-kt$. Thus if a crossing occurs, the tail at $b$ evaluated at $D_b$
-is at most $e^2 u+\exp(-cL^4)$, by truncating the fresh count too.
+$[a,b]$ on the left and any integer $j\le2L^4$, the probability mass
+at $b$ is at most $e^2$ times that at $t\in[a,b]$, since the log-mass
+derivative in logit coordinates is $j-kt$. A fresh count at $b$ exceeds
+$2L^4$ with probability at most $\exp(-cL^4)$, by binomial
+concentration. If a crossing occurs at $t$ then $D_b\ge D_t$, so the
+tail at $b$ evaluated at $D_b$ is at most $e^2 u+\exp(-cL^4)$. No
+bound on the observed count is needed.
 On the right $j-kt\le k(1-t)\le L^4$ for every $j$ and no truncation
 is needed. Super-uniformity at $b$ proves the bound. Choose reflected
 meshes so that reversing one-sided limits gives the other direction.
@@ -167,6 +176,9 @@ between the preceding and following observed negative counts (use
 zero and $n$ at the ends). If $I\ge D_i$ the next negative has exactly
 $E_i$ positives above it. Otherwise its count is below the fresh $J$.
 This proves the claim without assuming independence across cuts.
+The argument uses the gaps only through separation of neighbouring
+counts by many standard deviations. Sections 4 and 7 exploit this:
+corners need not be $1/b$ apart in log odds to keep their products.
 
 **Step 2. Couple the counts to a stationary Gaussian sequence.** Define
 $$
@@ -286,3 +298,287 @@ by only $(\log b+O_\alpha(1))/\sqrt{2b}$, tending to zero. Similar
 normal scores can conceal a diverging ratio of admissible tail
 probabilities. This comparison concerns asymptotic scales, not a
 substitution rule for a particular diagonal calibration.
+
+## 4. Imbalance: where each logarithm comes from
+
+Call the class of size $N$ long and the other short. Put
+$b=\log\log N$ and $a=\log\log h$.
+
+**Theorem 2.** For fixed $0<\alpha<1$, as $h\to\infty$ with
+$\log N\le h^{1/50}$,
+$$
+ \frac{c_\alpha}{\log N\,\log\log N\,\log\log h}
+ \le\ell^*_{n,m}(\alpha)\le
+ \frac{C_\alpha}{\log N\,\log\log N\,\log\log h}.
+$$
+If $\log N\le(\log h)^K$ the two iterated logarithms are comparable and
+the order is $1/D(N)$. Thus the first theorem's lower bound is the
+sharp one under quasi-polynomial imbalance. Beyond that neither
+$1/D(N)$ nor $1/D(h)$ is correct. The exponent $1/50$ is what the
+coupling below tolerates and is not optimized. For $\log N$ above a
+power of $h$ the short class cannot separate enough corners and the
+order is open. With $h=1$ the level $\alpha/2$ is honest for every $N$
+by §1 of the band notes.
+
+**Reading.** The factor $\log N\log\log N$ counts independent
+excursions of the long class: $\log\log N$ per unit of log odds. The
+last factor counts the dyadic scales over which a small product can be
+split between the classes. It is capped by how extreme the short
+class's tail value can become along one path, about $e^{-a}$.
+
+### 4.1 Sufficiency by grouping rows
+
+Let $K$ be the number of boxes a monotone graph can visit and $K_s$
+the partition size of the short class in the local lemma, so
+$K=O(L\log N+L^5)$ and $K_s=O(L\log h+L^5)$. Group the visited boxes
+by their short-class cell $C$. The graph meets $K_C$ consecutive cells
+of the long class there, with $\sum_C K_C\le K$. Let $M_C$ be the
+minimum of their infima. By the lemma and a union,
+$P(M_C<u)\le\min(1,CK_Cu)$ for $u\ge\ell$, and $M_C$ is independent
+of $Y_C$. Group $Y_C$ below $K_C\ell$ and in dyadic bins above it,
+as in §1, up to $1/K_C$ on the other factor. This gives
+$$
+ P(M_CY_C<\ell)\le CK_C\ell\,[1+\log^+(1/(K_C\ell))].
+$$
+The right side is concave and increasing in $K_C$. Jensen's inequality
+over at most $K_s$ rows, and the two directions, yield
+$$
+ W_{n,m}(\ell)\le C\ell K\,[1+\log^+(K_s/(K\ell))].
+$$
+At comparable sizes this is the bound of §1. Take
+$\ell=a_0/(b\,a\log N)$ with $a_0$ small. Then $L\le b+3\log b$,
+$K\ell\le Ca_0/a$ and the logarithm is at most
+$\log K_s+\log(a/a_0)\le C'a+\log(1/a_0)$, using
+$\log L\le\log\log\log N+1\le a$ under the size condition. The bound
+becomes $Ca_0[C'+\log(1/a_0)/a]$, which is small with $a_0$.
+
+### 4.2 Obstruction along the long axis
+
+Use $s=\lfloor b\log N/2\rfloor+1$ corners. On the long axis their
+logits are $-\tfrac12\log N+i/b$. On the short axis they are
+$-\tfrac12\log h+i\gamma/b$ with $\gamma=\log h/\log N$. Jump to the
+$i$-th height at the $i$-th location and to one at one. The proof of
+§2 changes as follows. Write $S_i$ for the short-class coordinate of
+the Gaussian pair $G_i$.
+
+*Steps 1 and 2.* Relative gaps on the short axis are $\gamma/b$.
+Concentration to a small multiple of that scale fails with probability
+at most $s\exp(-c\gamma^2\sqrt h/b^2)\to0$. In the coupling the short
+class has $\rho=e^{-\gamma/(2b)}$ and conditional variances at least
+$c\gamma\sqrt h/b$. The accumulated error is
+$O(s\,e^{10b}(\gamma\sqrt h/b)^{-1/2})$, which vanishes when
+$(\log N)^{12}\ll h^{1/4}$.
+
+*Step 3.* Put $a'=\min(a,z/2)$. Let $F_i$ require both coordinates
+positive, $S_i^2/2\in[a'/4,a']$ and $\|G_i\|^2/2\in[z,z+1]$.
+Given $S_i=y$ the other coordinate must lie in a shell of half-square
+$w=z-y^2/2\ge z/2$, with probability of exact order
+$e^{-w}/\sqrt w$. Integrating over $y$,
+$$
+ p=P(F_i)\asymp e^{-z}\sqrt{a'/z},\qquad
+ T_i\le Ce^{-z}/\sqrt{za'}\ \text{on}\ F_i .
+$$
+Hence a level $\ell=C'e^{-z}/\sqrt{za'}$ has $p\asymp\ell a'$. At
+equal sizes $a'=z/2$ and this is the sector event of §2. Choose $z$
+with $sp=A$, so that $\ell\asymp A/(s\,a')\asymp A/(b\,a\log N)$.
+
+*Step 4.* Let $r,r'$ be the lag correlations of the long and short
+coordinates, so $r\le r'$.
+
+- **Radial deficit.** Given $G_i\in F_i$, the conditional mean of
+  $G_j$ has squared length at most $2z+2-(1-r^2)z$, since the long
+  coordinate of $G_i$ has square at least $z$. Its conditional
+  covariance is at most $(1-r^2)$ times the identity. Reaching radius
+  $\sqrt{2z}$ needs a displacement of at least
+  $[(1-r^2)z-2]/(2\sqrt{2z})$. Hence
+  $P(F_iF_j)\le p\exp(-(1-r^2)z/64)$ when $(1-r^2)z\ge4$. Lags below
+  $b$ sum to $Cp$. The $O(b\log z)$ lags with $r>z^{-2}$ beyond them
+  add $o(p)$. This holds for every $r'\ge r$ and can replace the first
+  two cases of §2.
+- **Both far**, $r\le z^{-2}$ and $r'\le a'^{-2}$. The density ratio
+  bound of §2 on each coordinate gives $(1+o(1))p^2$.
+- **Long far, short near.** Bound the long pair by its density ratio
+  and apply Cauchy–Schwarz to the short pair. With $\pi(y)$ the
+  conditional probability above,
+  $E[\pi(S)^2;S^2/2\le a']\le Ce^{-2z}e^{a'}/(z\sqrt{a'})$, which is
+  $Cp^2e^{a'}a'^{-3/2}$. There are at most $8sb\log a'/\gamma$ such
+  ordered pairs. Their total is
+  $(sp)^2\,O(\log a'\,e^{a'}a'^{-3/2}/\log h)=o((sp)^2)$ because
+  $e^{a'}\le\log h$.
+
+Thus $EB^2\le C\,EB+(1+o(1))(EB)^2$ and the conclusion of §2 follows
+with the new level. The last case is the reason for truncating the
+short coordinate. Without it the count $B$ clumps on a few large
+values of the short class's tail and the second moment diverges.
+
+## 5. The limit object and a conjectured constant
+
+**Limit object.** In the Gaussian range the standardized count
+processes of the two classes converge, in log-odds time
+$\tau_1=\operatorname{logit}t$ and $\tau_2=\operatorname{logit}r$, to
+independent stationary Ornstein–Uhlenbeck processes $X,Y$ with
+correlation $e^{-|\text{lag}|/2}$. Step 1 of §2 keeps the product
+at any corner whose neighbours are several count standard deviations
+away. Staircases can therefore be far finer than the $1/b$ spacing of
+§2. The worst case is governed by a continuum functional along a
+monotone path $\lambda\mapsto(\tau_1,\tau_2)$:
+$$
+ \inf_\lambda\bar\Phi(X(\tau_1(\lambda)))\,\bar\Phi(Y(\tau_2(\lambda))).
+$$
+
+**Flux formula.** Each process solves $dX=-\tfrac12X\,d\tau+dW$. At
+high levels, excursions of a stationary reversible diffusion into a
+set begin at the rate of the outward drift flux through its boundary.
+Let $h_\Phi=\varphi/\bar\Phi$ be the normal hazard and
+$z_\ell=\Phi^{-1}(1-\ell)$. On the boundary
+$\bar\Phi(x)\bar\Phi(y)=\ell$ the normal is proportional to
+$(h_\Phi(x),h_\Phi(y))$ and
+$\varphi(x)\varphi(y)/h_\Phi(y)=\ell h_\Phi(x)$. Parametrizing by
+$x$ and then by $y$ for the two drift components,
+$$
+ \text{rate}=\frac{\ell}{2}\,\Psi(z_\ell)\,(\dot\tau_1+\dot\tau_2),
+ \qquad
+ \Psi(u)=\int_{-\infty}^{u}x\,h_\Phi(x)^2\,dx=\frac{u^4}{4}+u^2+O(\log u).
+$$
+For one process the same calculation gives $z\varphi(z)/2$ per unit
+time. That is the Pickands constant behind the Darling–Erdős and
+[Jaeschke (1979)](https://doi.org/10.1214/aos/1176344558) limits, and
+it gives the one-sample equal-local-level cutoff
+$-\log(1-\alpha)/(4\log n\log\log n)$ per side.
+
+**Three consequences.**
+
+1. *Shape does not matter.* The rate depends on the path only through
+   total log-odds travel on the two axes, $2\log n+2\log m$ in the
+   Gaussian range. Every fine staircase with separated corners is
+   asymptotically as bad as every other. The end zones add
+   $O(\ell L^6)$ by §1.
+2. *Conjectured constant.* Upper and lower excursions need opposite
+   signs and are asymptotically independent. If excursions are
+   asymptotically Poisson, uniformly over paths, then under polynomial
+   imbalance
+   $$
+    W_{n,m}(\ell)=1-\exp\{-2\ell\,\Psi(z_\ell)\log(nm)\,(1+o(1))\},
+   $$
+   so $\ell^*L^2\log(nm)\to-\tfrac12\log(1-\alpha)$. At equal sizes
+   $\ell^*D(h)\to-\tfrac14\log(1-\alpha)$. This is not proved. Under
+   stronger imbalance the excursions clump as in §4.2 and the
+   Poisson form fails.
+3. *The price of uniformity is one factor $\log\log h$.* On the
+   diagonal at equal sizes the score is a single normal tail of one
+   such process over time $2\log h$, with one-sample cutoff as above.
+   The ratio of the two cutoffs is $z_\ell^2/(2\Psi(z_\ell))\sim1/L$.
+
+**Check.** [`rate_checks.py flux`](experiments/path_tail_20261223/rate_checks.py)
+simulates both processes for time 12 each on a mesh of $2.5\times10^{-4}$
+(6,000 pairs). The formula includes the probability $g(\ell)$ of starting
+inside the set.
+
+| $z_\ell$ | Product, simulated | Product, formula | One process, simulated | One process, formula |
+|---:|---:|---:|---:|---:|
+| 3.0 | .310 | .364 | .070 | .078 |
+| 3.4 | .135 | .161 | .027 | .025 |
+| 3.8 | .049 | .055 | .007 | .007 |
+| 4.2 | .015 | .015 | .002 | .002 |
+
+Agreement improves with the level, as a first-order rate should.
+
+## 6. Smooth curves in the same limit
+
+On a regular curve the limiting score is a normal tail of the
+unit-variance mixture $vX+wY$ of §6 of the band notes. Its local
+correlation is $1-\tfrac12(v^2d\tau_1+w^2d\tau_2)$. By the
+one-process flux, the expected number of excursions per direction is
+$\tfrac12z\varphi(z)\,I(R)$ with
+$$
+ I(R)=\int v^2\,d\tau_1+w^2\,d\tau_2 .
+$$
+This is a variance-weighted mean of the two log-odds speeds. For the
+diagonal at equal sizes $I=2\log h$.
+
+- **A staircase beats every smooth curve twice.** It collects the sum
+  of the two speeds where a smooth curve collects their weighted
+  mean, and its product boundary carries $\Psi(z)$ in place of
+  $z^2/2$.
+- **Early climbers are easier.** A curve that rises while $t$ is
+  still extreme has its variance on the positive class while the
+  negative log odds do most of the travelling. The weight then sits
+  on the slow coordinate and $I$ falls. This matches the lower
+  critical scores at high AUC, 2.31 against 2.58 for binormal .99
+  and the diagonal at 300 per class.
+- **Is the diagonal least favourable among regular curves?** A case
+  analysis by quadrant of the logit plane suggests that no regular
+  curve exceeds $2\log h$ to first order at equal sizes, and that many
+  tie. This is unproved and is an asymptotic statement only.
+
+**These asymptotics are far away.** The score averages the path over
+the fresh count's window, of log-odds width $1/\sigma_t$ with
+$\sigma_t^2=nt(1-t)$. Excursions have width about $1/z^2$. The limit
+above needs $\sigma_t\gg z^2$, so $nt(1-t)$ in the thousands. At 300
+per class the formula predicts a diagonal score of 3.38 against the
+observed 2.58. At practical sizes smooth curves are easy mainly
+because of this averaging. A separated corner switches it off, since
+there the score is an exact product of tails at one location.
+
+## 7. Practical sizes are resolution-limited
+
+**Mechanism.** At a staircase corner
+$A_U=\sum_kP(D_k\le I<D_{k+1})\,P(J\le E_k)$ exactly. The term from
+the corner below is at most $P(J\le E_{i-1})$, about
+$\bar\Phi(y+c)$ when corners are $c$ count standard deviations apart
+and the positive class stands at normal score $y$. It is negligible
+beside $\bar\Phi(x)\bar\Phi(y)$ once $c$ is about 4 at the levels of
+interest. A staircase therefore holds about $\pi\sqrt h/c$ product
+corners, the length of the axis in the variance-stabilized coordinate
+$2\arcsin\sqrt t$. The limit of §5 needs enough of them to fill every
+excursion width, of order $L\log h$ corners. The two counts meet
+around $h=10^6$, to an order of magnitude. Below that the number of
+separable corners, not the excursion density, sets the worst case.
+
+**Experiment.** [`rate_checks.py stairs`](experiments/path_tail_20261223/rate_checks.py)
+evaluates diagonal staircases with $K$ corners equally spaced in
+$2\arcsin\sqrt t$, with no search. Critical normal scores at
+$\alpha=.05$ ([output](experiments/path_tail_20261223/rate_checks.txt);
+standard errors about .02 to .03):
+
+| Classes | Diagonal | Random-walk search | Spaced corners, best $K$ | $K/\sqrt h$ | Product envelope |
+|---|---:|---:|---:|---:|---:|
+| 15/15 | 1.63 | 2.41 | 2.41 at 3 | .77 | |
+| 50/50 | 2.09 | 2.82 | 2.84 at 5 | .71 | 3.50 |
+| 150/150 | 2.44 | 3.01 | 3.08 at 9 | .73 | |
+| 300/300 | 2.58 | 3.18 | 3.25 at 13 | .75 | 3.72 |
+| 1,000/1,000 | 2.71 | 3.26 | 3.40 at 22 | .70 | 3.83 |
+| 270/30 | 2.29 | 2.84 | 2.85 at 5 | .91 | |
+
+The search column is the fresh-sample score in
+`worst_staircases.jsonl`. The last column is the critical score of
+$\inf_tP_t(I\ge D_t)P_t(J\le E_t)$ and its reflection along the
+diagonal (`rate_checks.py floor`).
+
+**Reading.**
+
+- **A one-parameter family matches or beats the search at every
+  size.** The margin grows with $h$, to .14 at 1,000 per class. The
+  best corner count is $.70$ to $.77\sqrt h$ at equal sizes, a spacing
+  of four to five standard deviations. The optimum is flat. Spacings
+  between arcsine and logit gave scores within .05 of these. Use
+  this family to seed any further search and the level table.
+- **The worst case is still rising faster than the limit suggests.**
+  A Bonferroni count $2Kg(\ell)$ over the corners overstates the risk
+  by a factor 2.5 to 3. Equivalently $\alpha/(\sqrt hg(\ell^*))$ lies
+  between .45 and .6 from 50 to 1,000 per class. If that persists the
+  score reaches about 3.6 at 3,000 and 3.75 at 10,000 per class, on
+  its way to the limit formula's 4.2 to 4.3 near $10^6$. This is an
+  extrapolation from four sizes.
+- **Product envelopes cannot close the gap.** Any certificate that
+  bounds the score by a product of classwise tail values at the same
+  point must protect the last column. That is .4 to .65 above the
+  worst staircase found. The box certificate of the band notes §5
+  cannot do better at any mesh. A sharper certificate has to use the
+  averaging of §6, which the product discards.
+- **A candidate envelope that keeps the averaging.** For any two true
+  points, $A_U(t,r)\ge P_t(I\ge D_{t'})\,P_r(J\le E_{r'})$, because
+  $I\ge D_{t'}$ puts the next negative beyond $t'$. Maximizing over
+  the witness $(t',r')$ lets a smooth stretch trade one factor
+  against the other. On a separated staircase the maximum is attained
+  at the corner itself, so nothing is lost there.

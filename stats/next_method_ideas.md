@@ -97,14 +97,18 @@ samples. A larger $z$ means a wider band.
 | Classes | Diagonal | Worst staircase found |
 |---|---:|---:|
 | 15/15 | 1.63 | 2.41 |
-| 50/50 | 2.09 | 2.82 |
-| 150/150 | 2.44 | 3.02 |
-| 300/300 | 2.58 | 3.19 |
-| 1,000/1,000 | 2.71–2.76 | 3.33 |
-| 270/30 | 2.29 | 2.84 |
+| 50/50 | 2.09 | 2.84 |
+| 150/150 | 2.44 | 3.08 |
+| 300/300 | 2.58 | 3.25 |
+| 1,000/1,000 | 2.71–2.76 | 3.40 |
+| 270/30 | 2.29 | 2.85 |
 
-These are lower bounds on the true worst case. The 1,000-per-class search had few
-evaluations and did not beat a fixed staircase, so that value is the least secure.
+These are lower bounds on the true worst case. From 50 per class up, the worst
+curve is now a diagonal staircase with about $.7\sqrt h$ corners equally spaced in
+$2\arcsin\sqrt t$, evaluated without search ([rate notes §7](path_tail_rate.md)).
+The random-walk search had found 2.82, 3.01, 3.18 and 3.26 at 50, 150, 300 and
+1,000 per class. **Widths and coverages quoted at the "worst staircase" level
+elsewhere in this file used the earlier, smaller scores.**
 
 ### 3.4 Where the diagonal level fails
 
@@ -213,7 +217,9 @@ coverage is still about 1.000, so it does not solve calibration.
 and 4.06 at 50 and 300 per class, against 2.82 and 3.19 found by search. The
 resulting band is .88–1.24 of M3's area. A box lets the corner move after the data
 are seen, which no fixed curve can do. Closing this gap needs a new argument, not
-a finer mesh.
+a finer mesh. The product of classwise tail values along the diagonal alone has
+critical $z$ = 3.50 and 3.72 at these sizes ([rate notes §7](path_tail_rate.md)),
+so no certificate built on that product can do better.
 
 **Next.** Look back further along the chain: a Monte Carlo version reached radius
 3.42 at 50 per class with estimated error .045 from 2.2 million samples. Then let

@@ -18,7 +18,10 @@ identity, reproduces their example and distinguishes the pointwise
 problem from simultaneous calibration along an unknown curve.
 
 **Calibration results.** The [worst-case rate proof](path_tail_rate.md)
-gives matching orders for polynomially imbalanced samples. Section 7
+gives matching orders for polynomially imbalanced samples. Its later
+sections extend the order to stronger imbalance, conjecture the
+constant, and show that practical sizes are limited by the number of
+separable corners, about $.7\sqrt h$. Section 7
 shows why direct pointwise recalibration can disconnect a tube and
 derives a monotone repair for a bounded number of jumps.
 
