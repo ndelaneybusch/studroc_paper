@@ -916,6 +916,13 @@ bootstrap, the nearest resampling relative.
 | Optimal trade-off frontier under VC attainability | Shi, Wang & Ma 2026 (A.19) |
 | Path-tail scores and sharp pointwise undercoverage | Fay, Proschan & Brittain 2015 and bpcp, Frey & Zhang 2024 (H.1) |
 | Full spacing brackets and simultaneous path-tail calibration | Tindemans & Strbac 2017 (H.2), result-by-result attribution in H.3 |
+| Simulated critical values need control between searched curves | Zhao 2026; Yang, Thompson & Sklar 2022 (H.5) |
+| Fixed-order testing of nested levels; no charge for panel size | Angelopoulos et al. 2021; Berger 1982 (H.5) |
+| Lower bound on the expected area of any valid rank band | Pratt 1961; Schafer & Stark 2009; Elliott, Müller & Watson 2015 (H.5), extended in path-tail §9.6 |
+| Tightening a band by a declared shape | Hengartner & Stark 1995; Davies, Kovac & Meise 2009; Walther et al. 2022 (H.5) |
+| Data can contradict a bound on inflections but not confirm it | Donoho 1988 by analogy (H.5); direct argument in path-tail §9.7 |
+| Estimation under a concave ROC | Dykstra et al. 1995; Lloyd 2002; Westling et al. 2023; Hu et al. 2023 (H.6) |
+| Tests of a concave ROC | Carolan & Tebbs 2005; Beare & Moon 2015; Beare & Shi 2019; Fang 2019 (H.6) |
 
 ---
 
@@ -1037,6 +1044,12 @@ adjacent-estimand contemporary, not a benchmark competitor.
   (confirm the score-scale versus ROC-scale argument of A.14), Frey & Zhang
   2024 (quantile melding, H.1), and Jensen et al. 2000 (which quantile defines the critical
   value, A.11).
+- Read in full before citing beyond the abstract: Lloyd 2002, Carolan & Tebbs
+  2005, Dümbgen 2003, Donoho 1988, Berger 1982, Dykstra, Kochar & Robertson 1995,
+  and Amod & Lombard 2017 (does their ordinal dominance band use concavity?).
+- "No band for a concave ROC was found" (H.6) rests on one day's search. Run a
+  citing-literature check on Westling et al. 2023 and Hu et al. 2023 before any
+  priority claim.
 - Validate the nsROC DEK implementation against Demidenko's reported coverage
   before using it as a baseline (A.10).
 - Do not copy the reference list of Bertail et al. 2008 for "ROC confidence
@@ -1310,3 +1323,260 @@ The main outstanding check is the full Frey–Zhang article, especially
 its finite-sample formula, scope in the two quantile levels and
 least-favourable constructions. The published abstract and a numerical
 match cannot establish identity of every theorem.
+
+### H.5 Calibration, optimal size and shape restriction — second search, 24 December 2026
+
+Read against the [wave plan](../workstreams/pathtail/README.md). Relevant
+sections were read in the full text unless marked. Whole papers and proofs
+were not checked.
+
+**Honest calibration by simulation**
+
+- Ruiqi Zhao (2026).
+  [Naive and honest critical values for simulation-based tests with nuisance parameters](https://arxiv.org/abs/2612.03703).
+  Preprint, 2 December 2026. Smoothing simulated quantiles over a nuisance
+  space and then maximizing can be nearly valid on average and still give too
+  small a critical value with high probability. The failure is worst when the
+  least favourable point is on the boundary. On its benchmark this happened
+  with probability .21 to 1. Section 2 and Proposition 5 show that a finite
+  simulation budget certifies nothing without quantitative control between
+  evaluated points. Theorem 6 gives a certified tree search that splits the
+  error over depth and not over cells, given a known modulus. Open problem 5
+  suggests monotonicity in the nuisance as a source of partial certification.
+  [Path-tail §§9.4–5](path_tail.md#95-calibrating-on-a-finite-panel)
+  give a version for a fixed split tree with ordered graph brackets.
+  Adaptive node selection is allowed. Adaptive split locations require
+  further work.
+- James Yang, T. Ben Thompson and Michael Sklar (2022).
+  [Guarantees for comprehensive simulation assessment of statistical methods](https://arxiv.org/abs/2212.10042)
+  Extends simulated error rates to nearby parameters
+  by a tilt bound. For a unit normal shift, the bound multiplies a .05 miss
+  rate by 1.13, 1.27 and 1.60 at displacements .05, .1 and .2 standard
+  deviations (our calculation from their normal formula). Displacement is
+  joint over all parameters, so it does not rescue a cover of curves with 6–12
+  slopes. Their example has four parameters and used 7.34 trillion simulations.
+  A tilt controls a fixed event as the law varies. Our miss event also
+  changes with truth. One must first dominate it by a fixed event, for
+  example a directional miss against the opposite bracket endpoint.
+- Anastasios Angelopoulos, Stephen Bates, Emmanuel Candès, Michael Jordan and
+  Lihua Lei (2021).
+  [Learn then Test](https://arxiv.org/abs/2110.01052). Algorithm 1 and
+  Proposition 3: testing nested levels in a fixed order needs no multiplicity
+  charge across levels. Across curves, a level is wrong only if it is wrong for
+  the hardest curve, so intersection–union testing
+  ([Berger 1982](https://doi.org/10.1080/00401706.1982.10487790), not read)
+  needs no charge either for a single frozen all-pass decision.
+  Separate design-level cutoffs still need a table-wide budget. See
+  [§9.5](path_tail.md#95-calibrating-on-a-finite-panel) for the proof with atoms.
+- Amanda Glazer and Philip Stark (2026).
+  [Fast conservative Monte Carlo confidence sets](https://arxiv.org/abs/2405.05238)
+  (abstract only). One simulated sample can test every null value. Relevant if
+  exact inversion with curve-specific levels is reopened.
+
+**How narrow can any valid band be?**
+
+- John Pratt (1961), as stated in Chad Schafer and Philip Stark (2009),
+  [Constructing confidence regions of optimal expected size](https://www.stat.berkeley.edu/~stark/Preprints/schaferStark09.pdf),
+  Equation (5) and Lemma 1. Expected size is the integral of the probability of
+  including false values, so inverting likelihood-ratio tests minimizes it.
+- Graham Elliott, Ulrich Müller and Mark Watson (2015).
+  [Nearly optimal tests when a nuisance parameter is present under the null hypothesis](https://doi.org/10.3982/ECTA10535)
+  ([2014 manuscript, Lemma 1 checked](https://www.princeton.edu/~mwatson/papers/Elliott_Mueller_Watson_NuisanceParameter_2014.pdf)).
+  Lemma 1: **any** mixture over the null gives a valid upper bound on the power
+  of every level-α test. Section 3 computes a mixture whose bound is nearly
+  attained. The mixture need not be the true least favourable one.
+- *Our extension to bands, not in either paper.* Take curves $R_k$, weights
+  $\lambda_k\ge0$ and a truth with path law $h$. For any rank-based interval band $C$ that covers
+  every $R_k$ with probability at least $1-\alpha$,
+$$
+ E_h|C|\ \ge\ (1-\alpha)\sum_k\lambda_k+\sum_p\min_S
+ \Big\{h(p)\,{\rm span}(S)-\sum_{k\in S}\lambda_kP_k(p)\Big\},
+$$
+  where $S$ runs over subsets of the curves, including the empty set with span
+  zero, and span is the area between their pointwise minimum and maximum. This
+  is weak duality: subtract $\lambda_k$ times each coverage surplus and note
+  that a band containing $S$ has at least its span. Every $\lambda$ gives a
+  valid bound. A small panel may give a weak one.
+  [§9.6](path_tail.md#96-a-lower-bound-on-expected-band-area) proves
+  tightness for randomized finite-panel rules and gives a minimum-cut
+  algorithm. The lower bound is .15156815 for one five-curve mixture
+  at 15/15. The observation model matters if a band uses score spacings.
+
+**Shape restriction of a finished band**
+
+- P. L. Davies, A. Kovac and M. Meise (2009).
+  [Nonparametric regression, confidence regions and regularization](https://arxiv.org/abs/0711.0690),
+  §5.2. Honest bounds are the pointwise extremes, by linear programming, of the
+  shape-class members inside a confidence region. Guenther Walther and coauthors
+  (2022), [Confidence bands for a log-concave density](https://arxiv.org/abs/2011.03668),
+  §2, do the same for densities and credit Hengartner and Stark, Dümbgen, and
+  Davies and Kovac. Coverage cannot fall, because a truth in the class and in
+  the band is among the curves optimized over.
+- *Measured for path-tail.* [Audited step areas](../workstreams/pathtail/audit_probe.txt)
+  from [the replay](../workstreams/pathtail/audit_probe.py) with equal-variance
+  binormal truth. Entries give the ratio of mean area after concavity
+  projection to mean area at the same concave cutoff before projection.
+  Both edges use outward steps. Paired standard errors are in parentheses.
+
+| Per class | AUC .80 | AUC .95 | AUC .99 | Datasets per AUC |
+|---:|---:|---:|---:|---:|
+| 15 | .7831 (.0044) | .7795 (.0039) | .7005 (.0031) | 200 |
+| 50 | .8975 (.0022) | .8467 (.0027) | .7240 (.0038) | 200 |
+| 150 | .9333 (.0029) | .9045 (.0027) | .7828 (.0055) | 60 |
+
+  The one-turn check at 15/15 used the two-turn cutoff and five
+  datasets per AUC. Its three estimated mean savings ranged from
+  zero to .13%. This gives no general ceiling. The earlier blocked
+  optimization relaxed the constraints and could understate savings.
+  [§9.7](path_tail.md#97-what-a-concave-declaration-buys) derives the
+  sharp concave lower curve, the extra area saved by interpolation,
+  and conditions for lower-knot gains to shrink.
+
+- David Donoho (1988).
+  [One-sided inference about functionals of a density](https://doi.org/10.1214/aos/1176351045)
+  (read through later papers that cite it). Data can bound the number of modes
+  from below, never from above. The analogous reading here is that data cannot
+  confirm a limit on ROC inflections but can contradict one. If no concave curve
+  fits inside the concave-level band, concavity is rejected at that band's error
+  rate, provided the band actually controls it. Section 9.7 proves
+  nonconfirmation directly by a rank coupling. It also bounds the
+  frequency of a continuum concavity switch under one-turn validity.
+
+**Checked and not useful for this wave**
+
+- [Shi and Ma (2025)](https://arxiv.org/abs/2503.12045)
+  and [arXiv:2612.15603](https://arxiv.org/abs/2612.15603) give finite-sample
+  bands for the optimal trade-off function. The second needs sample splitting.
+  A.19 uses a DKW shift in its monotone case. None targets the ROC of a fixed
+  score with calibrated width.
+- Chris Lloyd and Paul Kabaila (2010),
+  [letter on Buehler limits](https://arxiv.org/abs/1211.3594). For a fixed
+  ordering of the data, Buehler's method gives the smallest one-sided limit.
+  Efficient versions can fail to be nested across levels. Our local score is a
+  maximized p-value at a point, so its acceptance sets are nested in the cutoff.
+- Prepivoting reduces asymptotic level error (abstracts only). It does not give
+  the uniform validity needed here, and plug-in levels already failed our tests.
+
+**Still missing.** No free full text of Frey and Zhang (2024) was found. A
+library copy is needed before claiming the pointwise law of path-tail §2.
+
+### H.6 Concave ROC curves: estimators, bands and tests — search of 24 December 2026
+
+Question: is there a standard or optimal confidence band for an ROC known to
+be concave, and does the shape gain of §H.5 last as samples grow? Papers were
+read in the relevant sections unless marked.
+
+**No confidence band for a concave ROC was found.** The closest paper names it
+as future work. This is a search result, not proof that none exists.
+
+| Paper | What it gives | Interval or band? |
+|---|---|---|
+| [Hu, Yuan, Yu and Li (2023)](https://arxiv.org/abs/2205.00505), *Statistics in Medicine* | Smooth ROC estimate under likelihood-ratio order, by Bernstein polynomials and empirical likelihood. Consistency only | Bootstrap percentile intervals for summary measures. Discussion: limit laws are open, and with them "we can construct the confidence bands/intervals for … ROC(·)" |
+| [Westling, Downes and Small (2023)](https://arxiv.org/abs/1904.12321), *Statistica Sinica* 33, 573–591 | Maximum likelihood under the order, for general distributions | Pointwise asymptotic intervals for the **density ratio**. No ROC interval and no band |
+| Dykstra, Kochar and Robertson (1995), *JASA* 90, 1034–1040 (through Westling) | Maximum likelihood in the discrete case | Not checked |
+| [Lloyd (2002)](https://doi.org/10.1016/S0167-7152(02)00212-2) (abstract only) | Maximum likelihood for the ROC, computed by pooling adjacent violators | None in the abstract |
+| Amod and Lombard (2017), *South African Statistical Journal* (listing only) | Semiparametric simultaneous bands for an ordinal dominance curve | A band, but no concavity condition is mentioned |
+
+*Correction to the usual statement.* The likelihood estimate and "the concave
+majorant of the empirical curve" are not always the same object. Westling's
+estimator maximizes over a strictly larger set than Dykstra's, and the two can
+differ. The slope of Westling's estimate does come from the greatest convex
+minorant of the empirical ordinal dominance curve.
+
+**When does the shape gain fade?**
+
+- Westling, Theorem 4: if both densities are continuous on a bounded interval,
+  the density ratio is strictly monotone and the reference density is bounded
+  away from zero, the constrained and empirical distribution functions differ by
+  $o_P(n^{-1/2})$. A band has width of order $n^{-1/2}$, so for the *estimate*
+  the constraint is second order.
+- [Durot and Lopuhaä (2014)](https://arxiv.org/abs/1308.0417), Theorem 2.2,
+  give the rate $(\log n/n)^{2/3}$ for a class of one-sample estimators with
+  slope and curvature bounded away from zero and infinity. No two-sample
+  version was found. Relative to a band the gain would fall only like
+  $n^{-1/6}$, up to logarithms, which is very slow.
+- [Fang (2019)](https://arxiv.org/abs/1906.10305), Theorem 2.1, drops bounded
+  support in the one-sample case. The rate then depends on how fast a curvature
+  ratio vanishes in the tail. For $\tau\ge1/2$ the rate bound no longer
+  implies first-order equivalence. [Equation (2.2)](https://arxiv.org/pdf/1906.10305)
+  shows the scaled upper bound diverges. The actual error may be smaller.
+- *Our extension, not in these papers.* The majorant map has derivative equal to
+  the identity at a strictly concave curve
+  ([Beare and Fang 2017](https://doi.org/10.1214/17-EJS1349), cited through
+  Westling and Fang). If the lower edge satisfies
+  $\sqrt n(L-R)\to$ a continuous limit uniformly, raising $L$ to its majorant
+  also moves it by $o_P(n^{-1/2})$. This is conditional on a global
+  process limit, unverified for the actual band. A local limit alone
+  leaves chords from the ends uncontrolled.
+  [Path-tail §9.7](path_tail.md#97-what-a-concave-declaration-buys)
+  proves an interior result for both edges using global consistency
+  and local equicontinuity of scaled errors under strict concavity.
+  Linear stretches and endpoint regions need separate treatment.
+
+*Measured* ([script](../workstreams/pathtail/audit_probe.py),
+[output](../workstreams/pathtail/fade_probe.txt)): share of step area removed by
+the concave restriction, equal-variance binormal truths, fixed cutoff $z=2.19$.
+Standard errors in parentheses. 60 datasets per row, 16 at 1,500.
+
+| AUC | Per class | Whole curve | FPR < .1 | FPR .1–.9 | FPR ≥ .9 |
+|---:|---:|---:|---:|---:|---:|
+| .80 | 150 | .067 (.003) | .093 | .050 | .51 |
+| .80 | 500 | .040 (.001) | .054 | .031 | .37 |
+| .80 | 1,500 | .030 (.002) | .036 | .025 | .23 |
+| .95 | 150 | .105 (.003) | .118 | .066 | .82 |
+| .95 | 500 | .067 (.002) | .067 | .048 | .76 |
+| .95 | 1,500 | .044 (.002) | .046 | .033 | .67 |
+| .99 | 150 | .239 (.006) | .206 | .225 | .91 |
+| .99 | 500 | .174 (.004) | .141 | .178 | .90 |
+| .99 | 1,500 | .120 (.004) | .094 | .125 | .88 |
+
+The gain falls in every region. It drops below 5% by 500 per class at AUC .80
+and by 1,500 at .95, and is still 12% at .99. The large share at high FPR sits
+where the band has little area. Three sizes do not establish a rate. The table
+covers strictly concave truths only. On straight stretches, including the
+polygons produced by ties, theory allows a gain that does not fade. Low AUC and
+tied scores are untested and are planned as contrasts in the wave.
+
+**Tests of concavity have little power against mild violations.**
+
+- [Carolan and Tebbs (2005)](https://doi.org/10.1093/biomet/92.1.159) (abstract
+  only) and Beare and Moon (2015), *Econometric Theory* 31, 471–492
+  ([2014 draft read](https://www.cirje.e.u-tokyo.ac.jp/research/workshops/emf/paper2014/emf0618.pdf))
+  use the distance between the empirical curve and its majorant. Rejection rates
+  at nominal .05, $L^2$ distance, exact critical values, 10,000 replications:
+
+| Curve | 20/20 | 50/50 | 200/500 | 500/500 |
+|---|---:|---:|---:|---:|
+| Grossly nonconcave (their #5, #6) | .75, .57 | .98, .87 | 1.00, 1.00 | 1.00, 1.00 |
+| Mildly nonconcave (their #7, #8) | .11, .07 | .17, .11 | .77, .67 | .95, .93 |
+| Strictly or partly concave (#2–#4) | ≤ .001 | .000 | .000 | .000 |
+
+- The test almost never rejects on concave curves other than the diagonal, which
+  is why it is weak nearby. The $L^\infty$ version over-rejects on one concave
+  curve, .60 at 500/500, so it is not valid as it stands.
+- [Beare and Shi (2019)](https://mpra.ub.uni-muenchen.de/74772/) gain substantial
+  power at 200 per class by estimating where the curve is straight. Fang (2019),
+  Theorem 3.2, shows the limit: at $n^{-1/2}$ distance from a strictly concave
+  curve, local power is zero for his test.
+- None of these papers tests our problem cases, such as binormal curves with
+  unequal spread, whose violation is a small hook at one end.
+
+**Shape-restricted bands elsewhere**
+
+- Hengartner and Stark (1995), through
+  [Stark's lecture notes](https://www.stat.berkeley.edu/~stark/Teach/S210b/Notes/Lec8/lec8.pdf),
+  Equations (5)–(9): intersect a confidence set with the shape class and take
+  extremes. This is the projection we measured, applied to densities.
+- Dümbgen (2003) (abstract only) and
+  [Datta, Mukherjee and Sen (2024)](https://arxiv.org/abs/2401.12753) (abstract
+  and introduction) prove asymptotic optimality in regression settings, by building the
+  shape into multiscale tests. They do not project a finished band. No two-sample
+  version was found.
+
+**Log-concave densities and a concave ROC are different assumptions.** Neither
+implies the other. *Log-concave without concave:* normal scores with unequal
+variances have a density ratio that turns once. *Concave without log-concave:*
+take a mixture $f$ of two well-separated unit-variance normals with equal
+weights for negatives and a positive density proportional to $e^{\theta x}f(x)$
+with $\theta>0$. The ratio is monotone, while $f$ is not log-concave.
+Hsieh and Turnbull (1996) impose neither (A.1).
