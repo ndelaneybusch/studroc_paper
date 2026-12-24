@@ -1,0 +1,14 @@
+50/50, 2000 datasets, z0=1.92, z2=2.12
+truth | two-turn | concave level | routed | concave arm taken | median largest excursion outside the routed band, when it misses
+binormal .8 (concave control)  | 0.993 | 0.985 | 0.985 | 1.000 | 0.0161
+dent at 0.1, depth 0.1         | 0.992 | 0.983 | 0.983 | 1.000 | 0.0170
+dent at 0.1, depth 0.2         | 0.980 | 0.963 | 0.919 | 1.000 | 0.0219
+dent at 0.1, depth 0.3         | 0.976 | 0.962 | 0.696 | 1.000 | 0.0339
+dent at 0.4, depth 0.05        | 0.991 | 0.982 | 0.981 | 1.000 | 0.0177
+dent at 0.4, depth 0.1         | 0.982 | 0.967 | 0.923 | 1.000 | 0.0163
+dent at 0.4, depth 0.15        | 0.973 | 0.958 | 0.143 | 1.000 | 0.0358
+binormal .8, SD ratio 0.5      | 0.989 | 0.976 | 0.001 | 0.999 | 0.0188
+binormal .8, SD ratio 2.0      | 0.991 | 0.983 | 0.000 | 0.999 | 0.0121
+binormal .8, SD ratio 3.0      | 0.989 | 0.985 | 0.024 | 0.973 | 0.0480
+t2 shift, AUC about .9         | 0.986 | 0.977 | 0.189 | 1.000 | 0.0024
+cpu_s=16.5
