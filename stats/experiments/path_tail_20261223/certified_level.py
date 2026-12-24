@@ -176,7 +176,9 @@ def main() -> None:
             )
             scores = {a: round(float(norm.isf(x)), 3) for a, x in levels.items()}
             kind = "entry" if entries else "union"
-            print(f"{args.n0}/{args.n1} cells {cells:3d} {kind}: z {scores}", flush=True)
+            print(
+                f"{args.n0}/{args.n1} cells {cells:3d} {kind}: z {scores}", flush=True
+            )
             records.append(
                 {"n0": args.n0, "n1": args.n1, "cells": cells, "kind": kind}
                 | {"levels": levels}

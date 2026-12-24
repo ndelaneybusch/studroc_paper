@@ -1,344 +1,296 @@
 # Next ROC bands: proposals and live threads
 
-*Rewritten 2026-12-23. Earlier versions, including the September ideation
-screen and the M3 design notes, are in git (last at `3321d0a`). Measurements
-from finished studies are in the [research record](research_record.md).*
+*Updated 2026-12-23, second pass. Earlier versions are in git. Measurements from
+finished studies are in the [research record](research_record.md).*
 
-**Recommendation.** Develop the **path-tail band** (§3) as the candidate to
-replace the fiducial cloud, its corner allowances, the exact floor, and the
-`auto` router. It is the full-bracket fiducial tube computed in closed form.
-In a first probe:
+**Where we are.** One construction, the [path-tail band](path_tail_band.md), now
+supports three different claims. They need different levels and should not be
+blurred together.
 
-- With a level calibrated on the diagonal ROC, it was 14–38% narrower than the
-  hybrid on smooth and heavy-tailed curves at 50 per class. At 300 per class it
-  ranged from 14% narrower to 5% wider.
-- It covered a step ROC on which the hybrid covers .59–.66 at nominal .95.
-- Its level can be calibrated from the data without the collapse that ended
-  every earlier calibration attempt, though not perfectly at α = .5.
+| Claim | Level | Status |
+|---|---|---|
+| **Near nominal on regular curves** | From the diagonal ROC, on the local scale of §4 | Best calibrated band we have. Coverage .947–.973, .82–.88 and .55–.65 at nominal .95, .80 and .50 on the main suite's families at 50/50 and 90/10 |
+| **Covers every ROC** | From the worst staircase found | Searched, not proved. .73–.94 of M3's area on nine shapes at 50 and 150 per class. The [rate theorem](path_tail_rate.md) gives the order of the honest level, not its constant |
+| **Finite-sample theorem at a stated level** | A different band: a rounded class region with a local certificate (§5) | Proved up to floating-point error. .86–1.10 of M3's area at 300 per class |
 
-This rests on 13 shapes and class sizes up to 300 for widths. It has no
-unrestricted coverage theorem at a useful level. Section 9 gives the
-experiments that would confirm or kill it.
+**Recommendation.** Develop the path-tail band with local levels as the
+replacement for the fiducial cloud, floor and router. Report the diagonal level
+as the default and the staircase level as the conservative option. Keep the new
+region band as a candidate successor to M3, not as the main line.
 
 ## 1. The target
 
 Simultaneous coverage of the population ROC,
 $P_R\{L(t)\le R(t)\le U(t)\ \forall t\}\ge1-\alpha$, with coverage near
-$1-\alpha$ at every α, small width, and no sensitivity to score distribution.
+$1-\alpha$ at every α and small width.
 
-Three facts constrain every proposal:
-
-- **Coverage depends only on $(R,n_0,n_1,\alpha)$** for a rank-based band, so it
-  can be simulated exactly for any named curve.
-- **Unseen mass is unavoidable.** Mass at the $1/n$ scale goes unobserved with
-  probability bounded away from zero, and AUC and class sizes cannot reveal it.
+- **Coverage depends only on $(R,n_0,n_1,\alpha)$** for a rank-based band, so any
+  named curve can be simulated exactly.
+- **Unseen mass is unavoidable.** AUC and class sizes cannot reveal it.
 - **A finite shape library can refute a rule but cannot certify it.**
+- **Smoothness alone is not a useful restriction.** Smooth increasing curves reach
+  the same worst case as staircases ([path-tail §3](path_tail_band.md)). A
+  class-restricted claim needs a quantitative bound on shape.
 
-## 2. Where the current methods stand
+## 2. Where the production methods stand
 
 | Method | Strength | Limitation |
 |---|---|---|
-| Fiducial, $C=1$ | Narrow; combines the two class errors directly | Guesses where unseen mass sits inside a gap. Coverage falls to .11–.66 on steps and slivers, and to about .5 on some heavy-tailed high-AUC curves |
-| Hybrid | Repairs the end gaps; no main-suite cell significantly below nominal | Does not protect interior jumps. Wide at small $n$ and high AUC. Still covers .72 at nominal .50 |
-| M3 (ELL composition) | Finite-sample theorem | Protects two whole CDFs. 1.2–1.5 times the hybrid's width at 300 per class; covers .92–1.00 at nominal .50 |
-| Frey-optimized composition | Same theorem, narrower where the reference says | Still a composition, so it keeps most of M3's slack |
+| Fiducial, $C=1$ | Narrow on regular curves | Strict coverage tends to zero on a fixed step ROC |
+| Hybrid | No main-suite cell significantly below nominal | Limiting coverage at most one half on a fixed two-jump ROC. Covers .67–.75 at nominal .50 from 50 per class up |
+| M3 (ELL composition) | Finite-sample theorem | Wide. Covers .92–1.00 at nominal .50 |
+| Frey-optimized composition | Same theorem, tuned to a reference | Still a rectangle in the two class errors |
 
-[`hybrid_band.md` §3.4](hybrid_band.md) now gives a fixed two-jump ROC on which
-the default hybrid's limiting coverage is at most one half. No adjustment to
-the floor at the ends can repair that.
+## 3. The path-tail band
 
-## 3. Lead proposal: the path-tail band
+### 3.1 Construction and settled theory
 
-[Path-tail theory](path_tail_band.md) gives the exact one-step law,
-sharp directional pointwise bounds, a same-level staircase reduction,
-a matching worst-case rate for polynomial imbalance and finite-sample bounds.
-The probe’s “one step” jumps to .5 at .5 and to one at the endpoint.
-Only a pure jump all the way to one has the location-only experiment.
-
-### 3.1 Construction
-
-Let $p_i$ be the number of positives ranked above the $i$-th negative, with
-$p_0=0$ and $p_{n_0+1}=n_1$. For a candidate point $(t,r)$ take independent
-$I\sim\mathrm{Bin}(n_0,t)$ and $J\sim\mathrm{Bin}(n_1,r)$, and define
+With $p_i$ positives above the $i$-th negative and independent
+$I\sim\mathrm{Bin}(n_0,t)$, $J\sim\mathrm{Bin}(n_1,r)$,
 
 $$
- A_U(t,r)=P(J\le p_{I+1}),\qquad A_L(t,r)=P(J\ge p_I).
+ A_U(t,r)=P(J\le p_{I+1}),\qquad A_L(t,r)=P(J\ge p_I),
 $$
 
-Report every $r$ with both values at least a local level $\ell$:
+and the band keeps every $r$ with both values at least $\ell$. It is the
+full-bracket fiducial tube with infinitely many draws. At a fixed level it has no
+cloud, completion rule or corner patch. The proofs are in
+[path-tail theory](path_tail_band.md) and the [rate note](path_tail_rate.md):
+
+- **The pointwise calculation is not new.** It is quantile melding (Fay, Proschan
+  and Brittain 2015), and its undercoverage is known (Frey and Zhang 2024). The
+  distinct part is simultaneous calibration along an unknown curve. See
+  [references §H](literature_references.md).
+- **Pointwise error is at most** $g(\ell)=\ell\{1+\ln(1/\ell)\}$ per direction, and
+  the logarithm is real at corners.
+- **With $s\ge1$ jumps before FPR 1**, the miss probability is at most
+  $(2s-1)g(\ell)+2\ell$. An earlier version of this file wrongly treated the foot
+  of the first jump as automatic.
+- **Staircases attain the unrestricted worst case at the same level.**
+- **The honest common level has order** $1/[\log h\,(\log\log h)^2]$, with
+  $h=\min(n_0,n_1)$, under polynomial imbalance. On the normal scale, the extra
+  cost over a one-sample Berk–Jones band vanishes as $h$ grows.
+
+### 3.2 Coverage on the paper's own families
+
+Seven families, about 1,200 datasets per family and design, one dataset per
+Latin-hypercube point. The level comes from the diagonal ROC and depends only on
+$(n_0,n_1,\alpha)$. Hybrid values are from the stored runs, on different datasets
+from the same design. Ranges are over families.
+
+| Classes (neg/pos) | Coverage at .95 | At .80 | At .50 | Hybrid at .95 / .80 / .50 | Area ÷ hybrid at .95 |
+|---|---|---|---|---|---:|
+| 15/15 | .957–.969 | .85–.88 | .64–.67 | .99 / .94–.97 / .82–.90 | .64 |
+| 50/50 | .961–.975 | .85–.88 | .61–.66 | .98–.99 / .90–.92 / .71–.74 | .77 |
+| 90/10 | .951–.971 | .84–.88 | .62–.69 | .98–.99 / .90–.92 / .73–.75 | — |
+| 150/150 | .957–.973 | .83–.88 | .56–.68 | .98–.99 / .89–.92 / .68–.72 | .87 |
+| 270/30 | .942–.970 | .84–.86 | .58–.66 | .98 / .89–.91 / .67–.71 | .88 |
+
+The lowest cell, Weibull at 270/30, is 1.2 standard errors below nominal. The
+last column's 300-observation rows use only about 80 path-tail areas per family.
+
+### 3.3 The worst case
+
+Searched critical scores $z=\Phi^{-1}(1-\ell)$ at α = .05, re-estimated on fresh
+samples. A larger $z$ means a wider band.
+
+| Classes | Diagonal | Worst staircase found |
+|---|---:|---:|
+| 15/15 | 1.63 | 2.41 |
+| 50/50 | 2.09 | 2.82 |
+| 150/150 | 2.44 | 3.02 |
+| 300/300 | 2.58 | 3.19 |
+| 1,000/1,000 | 2.71–2.76 | 3.33 |
+| 270/30 | 2.29 | 2.84 |
+
+These are lower bounds on the true worst case. The 1,000-per-class search had few
+evaluations and did not beat a fixed staircase, so that value is the least secure.
+
+### 3.4 Where the diagonal level fails
+
+- **Small samples and strongly unequal spreads.** At 15 per class the common level
+  covers .919–.920 for binormal curves with SD ratio 5 or 1/5, and .922 for
+  $t_{1.1}$ (20,000 paths each). At 50 per class the same SD ratios cover
+  .944–.945. The suite averages in §3.2 hide this.
+- **Staircases.** At 50 per class it covers .74 on five equal steps and .78 on twelve
+  logit steps. It carries no uniform claim.
+- **Very high AUC at large α.** Above AUC .95 it still over-covers at nominal .50,
+  by .13–.34 across the designs in §3.2. Local levels reduce this but do not
+  remove it.
+- **The local scale has not been checked on these hard smooth curves at 15 per
+  class.**
+
+## 4. Local levels: the main improvement
+
+**Idea.** Near the ends only one class matters, so the logarithmic corner penalty
+disappears there. A common level still charges it everywhere, which is why the
+staircase-calibrated band was wide at high AUC. Replace each tail value by its
+sharp pointwise null probability,
 
 $$
- U(t)=\sup\{r:A_U(t,r)\ge\ell\},\qquad L(t)=\inf\{r:A_L(t,r)\ge\ell\}.
+ H_U(t,r)=P_{t,r}(B_U\le A_U),
 $$
 
-**Intuition.** If $r$ really is $R(t)$, then $(I,J)$ is a fresh copy of the
-point where the observed rank path crosses the cut at $t$. The band rejects $r$
-when such a copy would almost never land on or below the path (for $U$), or on
-or above it (for $L$).
+where $B_U$ is the smallest score any curve through $(t,r)$ can produce
+([path-tail §§2 and 7](path_tail_band.md)). A common level for $H$ is a
+position-dependent level for $A$.
 
-Both edges are monotone in $t$, defined at every real $t$, and nested in $\ell$.
-At a fixed level there is no cloud, completion rule, or random draw.
+**Width.** Area relative to M3 at α = .05. Each scale is calibrated to its own
+worst staircase, or to the diagonal.
 
-### 3.2 What is exact
-
-1. **It is the full-bracket fiducial tube** of
-   [theory §3.1](fiducial_band_theory.md) with infinitely many draws. A
-   simulation with 400,000 draws matched the closed form to .002 on 32 values.
-2. **The corner allowances are built in.** $U(t)=1$ exactly when
-   $P(p_{I+1}=n_1)\ge\ell$, and $L(t)=0$ exactly when $P(p_I=0)\ge\ell$.
-3. **Pointwise error is bounded for every ROC.** At fixed $t$ each edge misses
-   with probability at most $\ell\{1+\ln(1/\ell)\}$.
-   *Proof.* Let $(I_0,J_0)$ be the true counts at the cut, so
-   $p_{I_0}\le J_0\le p_{I_0+1}$. Then $\{I\ge I_0,J\le J_0\}$ implies
-   $J\le p_{I+1}$, so $A_U$ is at least the product of two independent valid
-   p-values, one per class. That product is below $\ell$ with probability at
-   most $\ell\{1+\ln(1/\ell)\}$. The lower edge is symmetric.
-4. **Staircases have a finite-sample bound.** An ROC with $s\ge1$ jumps before
-   FPR 1, flat between them (count an initial atom), is covered with probability at least
-   $1-2s\,\ell\{1+\ln(1/\ell)\}$. Monotone edges mean only the two ends of each
-   flat piece need checking, including the terminal left limit. The initial zero-plateau
-   foot and terminal foot each cost at most one ordinary binomial tail.
-   See [the corner count](path_tail_band.md) for the bound.
-5. **On a single jump from 0 to 1 it is Clopper–Pearson** for the jump location,
-   so coverage is at least $1-2\ell$. The fiducial band's coverage there tends
-   to zero.
-6. **On the separated path** its lower edge is
-   $[(\ell-z)/(1-z)]^{1/n_1}$ with $z=(1-t)^{n_0}$, and zero when $z\ge\ell$.
-   This is the sharp frontier of [`frey_band.md`](frey_band.md) with $\ell$ in
-   place of $\alpha$.
-7. **It connects to the rank likelihood.** $A_U+A_L-1$ is the one-cut bound
-   $H_\lambda(t,r)$ of theory §12.6.
-
-### 3.3 Choosing the level
-
-A curve $R$ is covered exactly when
-$T_R=\inf_t\min\{A_U(t,R(t)),A_L(t,R(t))\}\ge\ell$. So each curve has a
-critical level $\ell_\alpha(R)$, the α-quantile of $T_R$ under its own rank
-law, and simulating it needs no band.
-
-| Rule | Level | Intended claim |
-|---|---|---|
-| **Diagonal** | $\ell_\alpha$ of $R(t)=t$; a function of $(n_0,n_1,\alpha)$ only | Near-nominal or conservative on smooth curves |
-| **Plug-in** | $\ell_\alpha$ of the band's own centre, the curve where $A_U=A_L$ | Close to nominal across α |
-| **Worst case** | $\inf_R\ell_\alpha(R)$, sought over staircases | Uniform coverage, if the infimum can be bounded |
-
-**The critical level varies little across smooth curves.** Critical normal
-scores $z=\Phi^{-1}(1-\ell)$ at α = .05 (lower $z$ means a narrower band):
-
-| Classes | Diagonal | Other smooth curves | Worst staircase found |
-|---|---:|---:|---:|
-| 50/50 | 2.09 | 1.72–2.13 | 2.79 |
-| 300/300 | 2.58 | 2.20–2.56 | 3.19 |
-| 1,000/1,000 | 2.71–2.76 | 2.51–2.78 | 3.33 |
-| 3,000/3,000 | 2.95 | 2.60–2.91 | 3.46 |
-
-The staircases at 50 and 300 per class come from an adversarial search. Those at
-1,000 and 3,000 are only the worst of a few fixed ones, so the true worst case
-there may be stricter.
-
-Staircases are worse because at a corner the tail value behaves like the
-product in fact 3, which is anti-conservative by up to $1+\ln(1/\ell)$.
-
-**Why plug-in calibration survives here (hypothesis).** Earlier plug-in methods
-took the band's *spread* from the data, so it shrank when the data were
-misleading. Here the spread is evaluated at the candidate $r$, and the plug-in
-sets only a slowly varying cutoff.
-
-### 3.4 First measurements
-
-Area relative to the hybrid, with coverage in parentheses, at α = .05. Same
-datasets for every arm; production bands use 20,000 draws. Coverage in these two
-tables is checked on the native grid.
-
-**50 per class, 300 replicates** (coverage SE about .013 near .95)
-
-| True ROC | Hybrid | M3 | Diagonal level | Plug-in level | Staircase level |
+| True ROC | 50/50 worst: common | 50/50 worst: local | 150/150 worst: common | 150/150 worst: local | 50/50 diagonal: local |
 |---|---:|---:|---:|---:|---:|
-| Diagonal | 1 (.997) | 1.38 (1.000) | .84 (.967) | .85 (.977) | .98 (.997) |
-| Binormal .8 | 1 (.987) | 1.36 (1.000) | .82 (.977) | .81 (.973) | .97 (.997) |
-| Binormal .95 | 1 (.973) | 1.22 (1.000) | .73 (.980) | .68 (.963) | .91 (1.000) |
-| Binormal .99 | 1 (.987) | 1.04 (1.000) | .62 (.990) | .51 (.980) | .82 (1.000) |
-| $t_2$ .99 | 1 (.993) | 1.07 (1.000) | .67 (.993) | .53 (.960) | .89 (1.000) |
-| One step | 1 (.587) | 1.26 (1.000) | .88 (.960) | .95 (.977) | 1.05 (.990) |
-| Five equal steps | 1 (.440) | 1.31 (1.000) | .84 (.843) | .90 (.917) | .99 (.977) |
+| Diagonal | .76 | .77 | .74 | .76 | .62 |
+| Binormal .8 | .76 | .77 | .75 | .76 | .60 |
+| Binormal .95 | .79 | .75 | .78 | .76 | .54 |
+| Binormal .99 | .83 | .73 | .83 | .74 | .47 |
+| $t_2$ .95 | .84 | .82 | .86 | .86 | .60 |
+| $t_2$ .99 | .86 | .77 | .89 | .82 | .50 |
+| One step | .89 | .89 | .92 | .94 | .69 |
 
-**300 per class, 100 replicates** (coverage SE about .02 near .95)
+Local levels save 7–12% at AUC .99 under worst-case calibration and cost at most
+2% elsewhere. Under diagonal calibration at 50 per class they save 18–19%.
 
-| True ROC | Hybrid | M3 | Diagonal level | Plug-in level | Staircase level |
-|---|---:|---:|---:|---:|---:|
-| Diagonal | 1 (1.00) | 1.49 (1.00) | .89 (.98) | .91 (.99) | 1.06 (1.00) |
-| Binormal .95 | 1 (.98) | 1.43 (1.00) | .90 (.96) | .86 (.93) | 1.09 (.99) |
-| Binormal .99 | 1 (.97) | 1.29 (1.00) | .86 (.99) | .73 (.94) | 1.05 (1.00) |
-| Heteroscedastic (SD ratio 3) .8 | 1 (.97) | 1.43 (1.00) | .95 (.94) | .95 (.94) | 1.13 (1.00) |
-| $t_2$ .99 | 1 (.98) | 1.45 (1.00) | 1.05 (.98) | .84 (.97) | 1.30 (1.00) |
-| One step | 1 (.66) | 1.28 (1.00) | .99 (.98) | .94 (.98) | 1.19 (1.00) |
-| Five equal steps | 1 (.56) | 1.21 (1.00) | .89 (.91) | .98 (.94) | 1.06 (.99) |
+**Calibration.** On the seven families with the diagonal's local level:
 
-The staircase column uses the 12-step logit staircase's level ($z$ = 2.63 and
-3.13), which is slightly less strict than the worst found. Path-tail edges are
-rounded outward to a coarse table, so their widths are slightly overstated.
+| Classes | At .95 | At .80 | At .50 |
+|---|---|---|---|
+| 50/50 | .947–.963 | .82–.86 | .55–.61 |
+| 90/10 | .953–.973 | .84–.88 | .57–.65 |
 
-**Across α.** Plug-in coverage over seven smooth or heavy-tailed curves at
-50/50, 180/20, and 300/300 (250–400 replicates per cell):
+**What is not settled:**
 
-| Nominal | Range over 21 cells |
-|---:|---:|
-| .95 | .935–.972 |
-| .80 | .740–.858 |
-| .50 | .302–.548 |
+- The worst-case search was shorter: $z$ = 2.43 at 50 and 2.55 at 150 per class.
+  It checked corners and segment midpoints, though the extremum of $H$ can lie
+  elsewhere.
+- $H$ is not monotone and its acceptance set can be disconnected. The probe
+  reported the outer hull. A production version should use the monotone majorant
+  of path-tail §7 and be recalibrated with it.
+- $H$ is one choice of level surface. Choosing the surface to minimize expected
+  ROC area under a worst-case constraint is Frey's idea applied to this band, and
+  is the natural next step.
 
-These use a finite mesh augmented by interior jump checks. The probe omits the exact terminal left limit. The five lowest values at .50 are all
-Student-$t$ with 1.1 or 2 degrees of freedom.
+## 5. A narrower band with a theorem
 
-### 3.5 Known weaknesses
+**Idea.** A composition band over a rounded region of the two class errors covers
+at a cut if the errors *at that cut* lie in the region. Theory §12.1a calibrated
+such regions with each class's maximum over the whole curve. That is where its
+"about 20%" ceiling comes from, and the ceiling does not bind a local argument.
 
-- **The diagonal is not always the worst smooth curve.** At 15 per class its
-  level covers .919–.920 on heteroscedastic curves with SD ratio 5 or 1/5, and
-  .922 on $t_{1.1}$ (20,000 replicates each).
-- **Neither the diagonal nor the plug-in level protects all staircases.** On five
-  equal steps at 50 per class they cover .84 and .92 on the native grid, but .74
-  and .80 when checked at every FPR.
-- **At α = .5 the plug-in level undercovers heavy tails.**
-- **The staircase level is wide at high AUC for larger $n$:** 1.05–1.30 times the
-  hybrid at 300 per class.
-- **Misses lean to the upper edge at high AUC** at the critical level.
-- **Untested:** widths beyond 300 per class, class ratios beyond 9:1, ties, and
-  the main suite.
+**Certificate.** Split both axes into cells. A monotone ROC visits a right/up chain
+of boxes. Charge each box only for *entering* the miss region:
 
-### 3.6 What it would replace
+$$
+ P(\text{miss})\le P(E_1)+\sum_k P(E_{k+1}\cap E_k^c).
+$$
 
-If it holds up, one deterministic formula and a level table replace the draw
-budget, within-gap completion, trim grid, Clopper–Pearson allowance, floor
-region, recalibration, closure, and router. **Pause tuning of those parts,
-including the optimized floor, until §9 steps 1–3 are done.**
+Consecutive boxes share a factor, so every term is a one-class crossing
+probability. A dynamic program takes the worst chain. This improves on the box
+union bound in path-tail §5 at every partition tried.
 
-## 4. Turning the worst-case level into a theorem
+| Quantity at α = .05 | 50/50 | 300/300 |
+|---|---:|---:|
+| Quarter-disc radius, local certificate | 3.51 | 3.75 |
+| M3 in the same units: classes equal / one class dominant | 4.53 / 3.20 | 4.80 / 3.40 |
+| Floor for any certificate of this kind, from the diagonal curve alone | 3.18 | 3.37 |
 
-This is the most valuable theory target. A bound
-$\inf_R\ell_\alpha(R)\ge\ell^*$ would make the path-tail band honest for every
-ROC. At the staircase level tried, it was narrower than M3 in every cell above.
+**Area relative to M3**, quarter disc and the flatter $\ell_3$ region:
 
-- **The global product bound is weak.** Bounding $T_R$ below by the product of the
-  two class minima is distribution-free, but certifies only about 28% coverage
-  at 50 per class and 32% at 300 per class at the staircase-type levels tried.
-  At balanced sizes that route needs $z$ of 4.1–4.4.
-- **The reduction to staircases is exact.** [§3](path_tail_band.md)
-  preserves a strict failure witness for every rejected path and bounds
-  the change in the rank law. The remaining issue is computational.
-  The [common cutoff theorem](path_tail_rate.md) gives the order
-  $1/[\log h\,(\log\log h)^2]$ for $h=\min(n_0,n_1)$ and polynomial
-  imbalance. The remaining goal is an informative finite-sample constant.
-- **Shrink the gap at the source.** Look for a tail value that behaves the same
-  at a corner and on a smooth stretch. That would lower the price of uniform
-  coverage, now about 1.17–1.33 in $z$. [Path-tail §7](path_tail_band.md)
-  gives a monotone alternative for a declared staircase class. A raw
-  pointwise recalibration can produce disconnected acceptance sets.
-- **Adapt honestly.** Build a preliminary band at error β, take the smallest
-  critical level over all curves inside it, and use that at error $\alpha-\beta$.
-  This is valid if the minimization is certified. It could recover most of the
-  plug-in's gain on data that rule out bad staircases.
-- **A declared concave class may be much easier.** A search over concave curves
-  with up to six pieces found critical $z$ only 1–3% above the diagonal's. A
-  proof that the diagonal is nearly least favourable would give a simple
-  class-restricted theorem. Heteroscedastic and shifted-$t$ curves are outside
-  this class.
+| True ROC | 50/50 disc | 50/50 $\ell_3$ | 300/300 disc | 300/300 $\ell_3$ |
+|---|---:|---:|---:|---:|
+| Diagonal | .92 | .94 | .86 | .89 |
+| Binormal .95 | .99 | .99 | .94 | .94 |
+| Binormal .99 | 1.07 | 1.05 | 1.05 | 1.00 |
+| $t_2$ .99 | 1.11 | 1.08 | 1.09 | 1.03 |
+| One step | 1.06 | 1.04 | 1.10 | 1.05 |
 
-## 5. Frey optimization: improve the exact band
+**Reading.** This is a real exact improvement on smooth curves at larger samples,
+and a loss on heavy tails and steps. At α = .5 and 50 per class it is mostly wider
+than M3. Realized
+coverage is still about 1.000, so it does not solve calibration.
 
-Frey's convexity result is sound and useful, but its best use is the
-**standalone exact band**, not the hybrid's floor.
+**Limits of the same certificate for the path-tail band.** It certifies $z$ = 3.82
+and 4.06 at 50 and 300 per class, against 2.82 and 3.19 found by search. The
+resulting band is .88–1.24 of M3's area. A box lets the corner move after the data
+are seen, which no fixed curve can do. Closing this gap needs a new argument, not
+a finer mesh.
 
-- **Exact band: keep going.** Optimizing class bounds for expected ROC area
-  narrowed ELL by 5–14% at AUC .8–.95, at about equal width on the diagonal.
-  The theorem is untouched if the bounds are fixed in advance and their joint
-  coverage is certified. This is the ROPT arm of the
-  [state-of-the-art plan](sota_plan.md).
-- **Floor: pause.** The optimized floor narrowed the hybrid by 6–12% at totals up
-  to 300. At 50 per class the path-tail band gained more at the diagonal level, and
-  it also handles a single interior jump. Resume only if §9 rejects it.
-- **A limit to remember.** Under the Gaussian width approximation, no region of
-  the kind in theory §12.1a gets closer than about 20% to the fiducial tube.
-- **Do not train on separated data alone.** That optimum is nearly useless on
-  neighbouring paths ([`frey_band.md`](frey_band.md)).
+**Next.** Look back further along the chain: a Monte Carlo version reached radius
+3.42 at 50 per class with estimated error .045 from 2.2 million samples. Then let
+the region vary with position, using Frey's area objective.
 
-## 6. If the path-tail band fails: the fiducial fallback
+## 6. Ideas these results closed
 
-Two ideas remain worth testing, in this order:
-
-1. **Smooth-truth depth on the unfloored columns.** The cloud's centre is a
-   smoothed empirical ROC, so the truth sits deeper than a draw and the band
-   over-covers. Setting the depth from smoothed draws put interior misses near
-   nominal at 8–24% less width on three shapes (theory §6.6). It removes slack
-   that currently hides exterior misses.
-2. **The zero-plateau repair** in [`hybrid_band.md` §3.4](hybrid_band.md). It fixes
-   the lower edge before the first positive, not later jumps.
+- **Honest data-driven levels.** The plan was to take the worst level over the
+  curves the data leave plausible. When the truth is the diagonal, dangerous
+  staircases remain plausible: a logit-spaced one with 8 steps passes its own exact 5% test .88
+  of the time at 50 per class, and those with 16–30 steps pass .47–.88 at 300. So
+  honest adaptation would return almost none of the width.
+- **Plug-in levels as the default.** They stay near .95 but fall to .30–.42 at
+  nominal .50 on some heavy tails. The local scale gets most of the gain with a
+  deterministic level.
+- **Smooth-truth depth, the zero-plateau repair, floor tuning and router
+  refits.** Superseded unless §9 rejects the path-tail band.
+- **The Frey-optimized floor.** Its derivations remain useful for §§4–5.
 
 ## 7. Rank-likelihood e-values: a second exact route
 
-For any fixed probability model $q$ on label paths,
-$\{R:P_R(\Lambda)>\alpha q(\Lambda)\}$ is an exact confidence set. The
-predictive penalty is small with a binormal mixture, about 1 nat. The obstacle
-is a certified outer projection: coarse versions were wider than M3.
-
-**Parked.** The path-tail statistic can be projected exactly at a common level,
-which is the step this route lacks. Fact 7 suggests using the likelihood to
-rule out bad staircases in the adaptive scheme of §4.
+For a fixed probability model $q$ on label paths,
+$\{R:P_R(\Lambda)>\alpha q(\Lambda)\}$ is an exact confidence set. The predictive
+penalty is about 1 nat with a binormal mixture. The obstacle is a certified outer
+projection, and coarse versions were wider than M3. **Parked.**
 
 ## 8. Exact inversion with curve-specific levels
 
-$\{R:T_R\ge\ell_\alpha(R)\}$ is an exact confidence set at every α, because each
-named curve is tested at its own level. The path-tail band at a common level is
-its simplest outer version. The open problem is computing the envelope of this
-set tightly over all monotone curves. Start at 10–20 per class, and compare its
-width with the plug-in and staircase levels. That shows how much honest
-adaptation could gain before anyone builds a large search.
+$\{R:T_R\ge\ell_\alpha(R)\}$ is exact at every α. The result in §6 suggests its
+envelope would be close to the staircase-level band, because the dangerous curves
+are rarely rejected. Compute it at 10–20 per class only to confirm that, then
+close the thread.
 
 ## 9. Experiments, in order
 
-Each step can stop the project.
-
-1. **Search hard for the worst curve.** Optimize over staircases, jumps at the
-   ends, and mixed smooth and stepped curves, at 15–3,000 per class, ratios to
-   19:1, and α = .05, .2, .5. Confirm on fresh seeds.
-   *Stop the uniform claim if the critical level keeps falling as the search
-   grows.*
-2. **Pair it with the existing bands on the main suite.** Regenerate datasets from
-   their seeds and add the three levels as arms. Include the red-team cells and
-   the high-AUC Student-$t$ region that the router accepts above 10,000.
-   *Drop the diagonal level as a default if any main-suite cell is significantly
-   below nominal.*
-3. **Stress the plug-in level.** Use many cells with few replicates across shape,
-   size, and ratio, then fit the coverage surface. Compare the plain rule with
-   one capped at the diagonal's level.
-   *Do not ship it as calibrated if α = .5 failures extend beyond heavy tails.*
-4. **Build the production version.** Rust kernel, windowed binomial sums, strict
-   endpoint handling, randomized ties, and a level table with exact provenance.
-   The scratch C kernel computed one band at 50 per class in about 0.15 ms.
-5. **Attempt the theorem** (§4), starting with the reduction to staircases.
-
-Report strict whole-curve coverage, each direction separately, area of the
-conservative step extension, and paired ratios to the hybrid and M3.
+1. **Fast local-level kernel.** Path-tail §7 gives $O(n_0+n_1)$ sums per point. The
+   probe sorts every count pair and is too slow above 150 per class. Include the
+   monotone majorant, ties and strict endpoints.
+2. **Full main suite, paired**, from 10 to 10,000, all prevalences, both diagonal
+   scales, against the hybrid and M3 on the same datasets.
+   *Stop calling the diagonal level near-nominal if any cell is significantly
+   below nominal. Watch Weibull and high-AUC Student-$t$.*
+3. **Harder worst-case search on the local scale**, over sizes, ratios to 19:1 and
+   α = .05, .2, .5, from several starting points.
+   *Drop the conservative option if longer searches keep moving the level.*
+4. **Optimize the level surface** for expected area (§4). *Adopt only if it beats
+   $H$ by at least 3% on held-out shapes.*
+5. **Exact region band:** position-dependent regions and longer look-back.
+   *Stop if it cannot reach M3's width at AUC .99.*
+6. **Theory:** a finite-sample constant for the staircase level, and a proof that
+   the diagonal is nearly least favourable for concave ROCs. A search with up to
+   six pieces found critical scores only 1–3% above the diagonal's.
 
 ## 10. Directions to set aside
 
-- **A fixed trim exponent or library-fitted level map for the cloud.** Fixed
-  $C>1$ fails as $n$ grows.
-- **Moving the hybrid's cut points.** Remaining misses are mostly interior.
-- **Router rules in AUC and class sizes as safety certificates.** They describe
-  the shapes they were fitted on.
-- **Rounded or joint class regions for M3.** They gain 4–8% on balanced smooth
-  curves and lose 2–8% on heavy tails.
+- **A fixed trim exponent or library-fitted level map for the cloud.**
+- **Router rules in AUC and class sizes as safety certificates.**
 - **Choosing an exact band from the evaluation data.** It voids the theorem.
 - **Automatic concavification.** It changes the estimand.
 - **Label permutation for a general ROC null.** It is valid only on the diagonal.
+- **Rounded class regions calibrated by global maxima.** Use the local certificate.
 
-## 11. Provenance
+## 11. Decisions for the user
 
-[`path_tail_probe.py`](experiments/path_tail_20261223/path_tail_probe.py) and the
-text files beside it reproduce the identity check, the critical levels up to
-1,000 per class, the plug-in coverages, and both width tables.
+1. **Which claim the paper makes.** Near-nominal on regular curves is narrower and
+   better calibrated. Covering every ROC costs roughly 20–55% more area and is so
+   far searched, not proved.
+2. **Whether the exact band matters enough to pursue §5** beyond M3.
 
-These numbers came from scratch scripts that were **not kept**, and should be
-regenerated in §9 step 1: the worst-staircase and concave searches, the
-1,000-per-class staircase, the 3,000-per-class row, the 28% and 32% certificates, and the kernel timing. The
-3,000-per-class row used 800 replicates.
+## 12. Provenance
+
+Everything is in [`path_tail_20261223/`](experiments/path_tail_20261223/).
+
+- **Reusable scripts:** `path_tail_probe.py`, `worst_staircase.py`,
+  `certified_level.py`.
+- **Exploratory scripts:** `exploratory/`, with outputs in `exploratory/results/`.
+  They are scratch quality and do not follow the repository's code style. They
+  cover the region band, local levels, the main-suite check and the limits in §6.
+- **Not kept:** the concave search and the 3.33 at 1,000 per class, which came from
+  a fixed 30-step staircase.

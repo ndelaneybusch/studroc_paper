@@ -134,6 +134,8 @@ def check_points(*, shape: Shape, n0: int, n1: int, size: int = 120) -> NDArray:
     grid = grid[grid < 1.0]
     rows = [np.column_stack([grid, np.clip(shape.roc(grid), 0.0, 1.0)])]
     rows += [np.array([[t, left], [t, value]]) for t, left, value in shape.jumps]
+    # Left limit at FPR one, where every fresh negative counts.
+    rows += [np.array([[1.0, float(shape.roc(np.array([1.0 - 1e-12]))[0])]])]
     return np.concatenate(rows)
 
 
