@@ -56,8 +56,8 @@ The method constructs simultaneous confidence bands by:
 
 The method is a **hybrid** of three distinct uncertainty quantification
 strategies: a bootstrap envelope in the interior of the ROC curve, a
-parametric (binomial) correction at the TPR plateau, and an exact
-order-statistic bound at the steep low-FPR corner. Understanding its behavior
+parametric (binomial) correction at the TPR plateau, and a Beta–Wilson
+adjustment at the steep low-FPR corner. Understanding its behavior
 requires analyzing each component and their interaction.
 
 ---
@@ -215,7 +215,7 @@ region (the first few grid points of a steep curve) become disjoint: the floor
 keeps firing at the TPR plateau, where it is no longer needed, while the
 fragile first-k points fall outside every Wilson-referenced criterion.
 
-### 3.4 The Beta order-statistic floor: an exact bound on the channel the others cannot see
+### 3.4 The Beta order-statistic floor: exact horizontal pivot and approximate vertical limit
 
 The Wilson corrections measure *vertical* (binomial TPR) uncertainty. At the
 first grid points of a steep curve the dominant uncertainty is *horizontal* —
@@ -227,23 +227,16 @@ problem: for continuous scores, the true FPR exceedance at the j-th largest
 negative score is F̄(X₍ⱼ₎) ~ Beta(j, n₀+1−j), regardless of the score
 distribution (probability integral transform).
 
-The construction: let q_j be the (1−α_e) upper Beta quantile, with
-α_e = α/(2J) Bonferroni over the 2J one-sided events (J = 25). On the event
-{F̄(X₍ⱼ₎) ≤ q_j}, monotonicity of the true ROC gives, for every evaluation
-point t ≥ q_j: R_true(t) ≥ G(X₍ⱼ₎) ≥ WilsonLower(R̂(j/n₀)). The lower band
-at t is floored by the bound from the largest j with q_j ≤ t — a
-backward-looking anchor at a smaller-FPR operating point whose true FPR
-provably (whp) sits at or below t. Below q₁ (≈ 6.9/n₀ at α_e = 0.001) the
-floor is vacuous: no distribution-free lower bound exists there, and the
-band honestly reports ~0 rather than the unsupportable claims that produced
-the pre-floor violations.
+The implementation uses J = min(25, n₀), sets α_e = α/(2J), and
+reads the positive fraction strictly above the j-th negative at the
+largest j whose upper Beta quantile is at most t. The horizontal
+failures together cost at most α/2. The vertical Wilson limits are
+approximate. [The method specification](nonparam_envelope.md) derives
+their exact worst-case error and gives a counterexample to the nominal
+allocation. Below q₁ this particular rule returns zero.
 
-Theoretical properties worth noting:
-
-1. **Exactness where asymptotics fail.** The Beta law is finite-sample and
-   assumption-free (beyond continuity), so the floor's guarantee holds at
-   precisely the moving boundary points t = k/n₀ where the empirical-process
-   and bootstrap-consistency arguments break down.
+1. **Scope of exactness.** The Beta pivot remains valid at moving
+   boundary points. The combined floor has no such proof.
 2. **One-sided by construction.** It widens only the lower arm at the steep
    corner — the measured deficit — rather than symmetrically inflating the
    band.
@@ -397,8 +390,8 @@ the 0–10% FPR region violation rate rises 0.8% → 15.1% from n = 30 to
 n = 10,000 while the median violation magnitude falls ~5pp → ~0.5pp.
 
 The Beta order-statistic floor (§3.4) targets exactly this zone: all three
-effects are manifestations of extreme-order-statistic geometry, which the
-floor bounds exactly rather than approximately.
+effects are manifestations of extreme-order-statistic geometry, for which the
+horizontal Beta pivot is exact. The vertical limit remains approximate.
 
 ### 5.3 Violation magnitudes are small on average — with a high-AUC caveat
 
@@ -593,7 +586,7 @@ Not suitable without distributional verification.
 The integrated Beta order-statistic floor (§3.4) repairs this regime: on the
 problem-domain strata, coverage rises to 0.95–0.99 and the >5pp violation
 rate drops to zero (§5.4). The price is paid where it is owed — the lower
-band is vacuous below FPR ≈ 7/n₀ (no distribution-free bound exists there)
+band is vacuous below FPR ≈ 7/n₀
 and weakened up to FPR ≈ 43/n₀ — plus a mild overshoot of nominal pending
 joint alpha calibration. The misses that remain even with the floor (2–5% of
 cases at n = 10,000) live at interior grid points k ≈ 50–500 and are the
@@ -610,10 +603,10 @@ n = 300 / 1,000 / 10,000, with a worst stored miss of 0.668 of TPR.
 With the floor integrated, the conditional summary collapses to a simpler
 one: violations that remain are tiny and interior (median worst point at
 k ≈ 100–220), the catastrophic high-AUC low-FPR misses are eliminated
-(0% > 5pp on the problem domains), and the method's honest limitation is
-informativeness rather than validity — it declines to certify a lower bound
-below FPR ≈ 7/n₀, because no nonparametric method can. Applications needing
-guarantees at lower FPR must size n₀ accordingly. Remaining qualifications:
+(0% > 5pp on the problem domains), and this rule declines to certify a positive lower bound below FPR
+≈ 7/n₀. That cutoff depends on the allocation. For instance, using
+only the first negative with horizontal error .025 puts the cutoff
+near 3.69/n₀. Remaining qualifications:
 the floored band has been validated on the problem-domain strata (4 DGP
 families, n ∈ {1000, 10000}); the full 7-DGP suite evaluation and folding
 the floor's alpha into the band's overall budget are outstanding.

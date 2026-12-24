@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We present a distribution-free simultaneous confidence band (SCB) for the **true population** ROC curve with a finite-sample coverage theorem. For each class, the true survival probabilities at the class's own order statistics are distributed exactly as uniform order statistics, whatever the score distribution. The method bounds every order statistic by the $`\gamma`$ and $`1-\gamma`$ quantiles of its own Beta law, using one local level $`\gamma`$ for all order statistics of a class (equal local levels, ELL). It calibrates $`\gamma`$ by an exact non-crossing probability computed by dynamic programming, with no Monte Carlo. It then composes the two class bands into an ROC band through monotonicity and the observed merged ranks. For every pair of continuous score distributions and every pair of sample sizes, the band contains the entire true ROC with probability at least $`1-\alpha`$, and each one-sided miss has probability at most $`1-\sqrt{1-\alpha}`$. The band is deterministic given the ranks and costs one sort and $`O(N)`$ index gathers per dataset after a cached calibration. It tightens in the class tails, where the constant margin of the Kolmogorov–Smirnov (KS) band is most wasteful. In a simulation suite over seven score families its mean area is 0.63–0.99 times the KS area in every cell. Its price is conservatism, which grows with $`\alpha`$: its 50% band covers 0.95–0.99 on average, and 0.93 in its least conservative cell.
+We present a distribution-free simultaneous confidence band (SCB) for the **true population** ROC curve with a finite-sample coverage theorem. For each class, the true survival probabilities at the class's own order statistics are distributed exactly as uniform order statistics, for continuous score distributions. The method bounds every order statistic by the $`\gamma`$ and $`1-\gamma`$ quantiles of its own Beta law, using one local level $`\gamma`$ for all order statistics of a class (equal local levels, ELL). It calibrates $`\gamma`$ by an exact non-crossing probability computed by dynamic programming, with no Monte Carlo. It then composes the two class bands into an ROC band through monotonicity and the observed merged ranks. For every pair of continuous score distributions and every pair of sample sizes, the band contains the entire true ROC with probability at least $`1-\alpha`$, and each one-sided miss has probability at most $`1-\sqrt{1-\alpha}`$. The band is deterministic given the ranks and costs one sort and $`O(N)`$ index gathers per dataset after a cached calibration. It tightens in the class tails, where the constant margin of the Kolmogorov–Smirnov (KS) band is most wasteful. In a simulation suite over seven score families its mean area is 0.63–0.99 times the KS area in every cell. Its price is conservatism, which grows with $`\alpha`$: its 50% band covers 0.95–0.99 on average, and 0.93 in its least conservative cell.
 
 The ELL band is the exact reference method of this project and the corner floor of the fiducial hybrid. The code calls it `m3`. The fiducial band it floors is specified in [`fiducial_band.md`](fiducial_band.md), and their combination in [`hybrid_band.md`](hybrid_band.md). Proofs and related constructions are in [`fiducial_band_theory.md`](fiducial_band_theory.md) (cited below as "theory"), especially §§9 and 12.
 
@@ -148,7 +148,31 @@ U(t) = \begin{cases} b^+_{1,\; p_{i_U(t)} + 1}, & \text{if } i_U(t) \text{ exist
 
 In words: $`i_U(t)`$ is the highest-ranked negative whose true FPR is certified to be at least $`t`$, so the operating threshold for FPR $`t`$ lies at or above it, and the true TPR there is at most the certified upper bound for the next positive below it. $`i_L(t)`$ is the lowest-ranked negative whose true FPR is certified to be below $`t`$, so the threshold lies at or below it, and the true TPR is at least the certified lower bound for the last positive above it. Both edges are index gathers on precomputed arrays.
 
-**Equivalently** (theory §12.1), the band is the pointwise outer envelope of the ROC curves of *all* pairs of monotone class CDFs consistent with the two class bands and the observed ranks. It is also the hull of the full monotone-completion brackets of every spacing pair in an auxiliary set fixed before the labels are seen, a product of two order-statistic rectangles (theory Prop. 12g). The fiducial band uses the same brackets but lets the labels choose the set; that difference is what removes its guarantee.
+**Equivalently** (theory §12.1), the band is the pointwise outer envelope of the ROC curves of *all* pairs of monotone class CDFs consistent with the two class bands and the observed ranks. It is also the hull of the full monotone-completion brackets of every spacing pair in an auxiliary set fixed before the labels are seen, a product of two order-statistic rectangles (theory Prop. 12g). The fiducial algorithm selects a depth from the labels and cloud and uses specific interpolants inside the brackets. Even retaining every finite-cloud interpolant can miss a true plateau.
+
+**Exact coverage on a single jump.** In the [common experiment](fiducial_band_theory.md)
+write $l_i=b^-_{0,i},h_i=b^+_{0,i}$ and $l_0=0,h_{n+1}=1$.
+Conditional on $D=d$, $p_i=0$ up to $d$ and $m$ thereafter.
+Thus $U(t)=1$ precisely beyond $l_d$ for $t>0$, and $L(t)>0$
+precisely beyond $h_{d+1}$ for $t<1$. For the continuum band,
+$$
+ P(\text{cover})=\sum_{d=0}^n {n\choose d}q^d(1-q)^{n-d}
+ 1\{l_d<q\le h_{d+1}\}\ \ge\ 1-2\gamma_0 .
+$$
+Indeed $l_d$ solves $P_{l_d}(D\ge d)=\gamma_0$ for $d>0$,
+and $h_{d+1}$ solves $P_{h_{d+1}}(D\le d)=\gamma_0$ for $d<n$.
+The rejected counts form two tails of at most that mass each.
+The strict left inequality follows from the upper gather at equality.
+On the native grid replace the two tests by
+$l_d<\lceil nq\rceil/n$ and $(\lceil nq\rceil-1)/n\le h_{d+1}$.
+
+This isolates the cost of simultaneous calibration. At 100 per class
+and nominal 95%, the table gives a coverage lower bound near 99.90%.
+Increasing the positive sample cannot resolve jump location at fixed
+negative calibration. For [Frey bounds](frey_band.md) with interior
+positive bounds the same count formula holds, but the two tail budgets
+can vary by count. If positive bounds hit zero or one the formula is
+still sufficient and can understate coverage.
 
 ### 2.7 Boundary Handling
 

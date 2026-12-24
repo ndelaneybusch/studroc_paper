@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We present a nonparametric method for constructing simultaneous confidence bands (SCB) for the **true population** ROC curve from the rank structure of the two-sample problem. Under the transform $`s \mapsto 1 - F(s)`$, with $`F`$ the negative-class CDF, the negatives become uniform and the positives acquire CDF exactly $`R`$, so the merged class labels in score order carry everything the data say about the ROC. Each class's CDF evaluated at its own order statistics has the exact law of uniform order statistics, $`\text{Dirichlet}(1, \ldots, 1)`$ spacings, at every sample size. The method draws a cloud of fiducial ROC curves from independent spacing vectors for the two classes, trims it by minimum pointwise rank depth so that every grid point uses the same nominal local rank level, returns the pointwise order-statistic tube at that depth, and widens the two degenerate corners with binomial allowances. The band is rank-invariant, adapts to local variance, needs no bootstrap, density, or slope estimate, and has one tuning input, the Monte Carlo budget. A regular-interior version is asymptotically calibrated under the conditions of Theorem 1. It has **no unrestricted finite-sample coverage guarantee**: a left-corner construction bounds the infimum of coverage by $`1 - (1 - 1/n_0)^{n_0}`$ for $`n_0 \ge 2`$, tending to $`1 - e^{-1}`$. A right-corner construction gives another exact coverage inequality and much smaller measured coverage for tiny TPR misses; a zero-coverage asymptotic limit is not established here. We locate the mechanism in the completion of the two end gaps. In the paper's main simulation suite (seven score families, 6,000 parameter draws each, $`n`$ = 10 to 10,000, three levels) it covers above nominal in every cell at balanced prevalence, at about half the area of the Kolmogorov–Smirnov band; under class imbalance a few heteroscedastic cells fall below nominal.
+We present a nonparametric method for constructing simultaneous confidence bands (SCB) for the **true population** ROC curve from the rank structure of the two-sample problem. Under the transform $`s \mapsto 1 - F(s)`$, with $`F`$ the negative-class CDF, the negatives become uniform and the positives acquire CDF exactly $`R`$, so the merged class labels in score order form a maximal invariant for strictly increasing score transformations. Each class's CDF evaluated at its own order statistics has the exact law of uniform order statistics, $`\text{Dirichlet}(1, \ldots, 1)`$ spacings, at every sample size. The method draws a cloud of fiducial ROC curves from independent spacing vectors for the two classes, trims it by minimum pointwise rank depth so that every grid point uses the same nominal local rank level, returns the pointwise order-statistic tube at that depth, and widens the two degenerate corners with binomial allowances. The band is rank-invariant, adapts to local variance, needs no bootstrap, density, or slope estimate, and has one tuning input, the Monte Carlo budget. A regular-interior version is asymptotically calibrated under the conditions of Theorem 1. For a fixed step ROC strict simultaneous coverage tends to **zero** for every sequence of finite cloud sizes. A vanishing unseen positive component can also force coverage toward zero (theory Corollary 9c.1). In the paper's main simulation suite (seven score families, 6,000 parameter draws each, $`n`$ = 10 to 10,000, three levels) it covers above nominal in every cell at balanced prevalence, at about half the area of the Kolmogorov–Smirnov band; under class imbalance a few heteroscedastic cells fall below nominal.
 
 This document specifies the unfloored band. The exact composition band that serves as its corner floor is specified in [`ell_band.md`](ell_band.md), and their combination in [`hybrid_band.md`](hybrid_band.md). Proofs and the full mechanism analysis are in [`fiducial_band_theory.md`](fiducial_band_theory.md) (cited below as "theory"); measurements outside the main suite are in [`research_record.md`](research_record.md).
 
@@ -204,6 +204,38 @@ The steps are verified at the level of a proof outline. A full appendix would sp
 
 ---
 
+**Exact step law.** In the [common experiment](fiducial_band_theory.md),
+put $r=\lceil nq\rceil$. At every interior column every finite-cloud
+order statistic lies strictly between zero and one almost surely.
+The allowances therefore give $L_k=0$ iff $k<D$ and $U_k=1$ iff
+$k\ge D$. The last interior zero of the truth must precede
+$D$ and its first interior one must be at or after $D$. Hence for $n\ge2$
+$$
+ P(\text{cover})=P\{D\in I_r\},\qquad
+ I_r=\begin{cases}
+ \{0,1\}&r=1,\\
+ \{r\}&1<r<n,\\
+ \{n-1,n\}&r=n .
+ \end{cases}
+$$
+The exceptions come from endpoint pins. For fixed interior $q$,
+Stirling gives $[2\pi nq(1-q)]^{-1/2}(1+o(1))$. At $q=.5,n=50$
+this predicts .1123, explaining the measured .108 below. Neither more
+draws nor changing depth can fix the support of the returned tube.
+
+The same upper bound up to $o(1)$ holds along **smooth** alternatives.
+Take $q$ halfway between adjacent columns near a fixed interior point.
+Replace the jump by a smooth CDF transition of width $o(1/n)$ centered
+at $q$. With uniform negatives, draw transformed positives in that
+transition. Except with probability at most $n$ times its width no
+negative falls inside, so coupling preserves all labels and grid truths.
+One can even mix in a uniform positive component of weight $\eta$ for
+strictly positive slope. At fixed sizes the coupling costs at most
+$m\eta$, and every strictly positive violation persists for sufficiently
+small $\eta$ by grid convergence with shared cloud randomness.
+Bounded convergence permits a diagonal choice. Derivatives need not
+remain uniformly bounded along this sequence.
+
 **Proposition 2 (Missing-mass counterexamples and worst-case coverage bounds).** *[Exact bounds for the mathematical construction; scaling and checks below are empirical. Theory Prop. 9c.]* Fix $`n_0 \ge 2`$, $`n_1 \ge 1`$, $`\alpha \in (0,1)`$, $`M \ge 100`$, and $`C > 0`$.
 
 *(a) Left corner.* For every $`\epsilon \in (1/n_0, 1)`$ there is a pair of continuous score distributions under which the band's coverage is at most $`1 - (1-\epsilon)^{n_0}`$. Hence
@@ -224,7 +256,7 @@ The steps are verified at the level of a proof outline. A full appendix would sp
 
 Part (a) does not involve $`\alpha`$, $`M`$, or $`C`$. It rules out uniform nominal coverage whenever $`\alpha < (1-1/n_0)^{n_0}`$; it does not prove failure at every significance level for each fixed sample size. The infimum bound follows by taking $`\epsilon \downarrow 1/n_0`$ and need not be attained by one fixed construction. The requirement $`n_0 \ge 2`$ makes this range nonempty and puts $`t_1`$ in the interior. Mass below $`1/n_0`$ cannot be used in (a), because $`L = 0`$ on $`[0, t_1)`$ by the pin and the left-extension of §2.2. Part (b) depends on the level and budget through the law of $`\Delta`$.
 
-**Right-corner scaling and its limits. [Empirical.]** At $`\alpha = .05`$ and $`M = 20{,}000`$, 20 clouds at each size gave $`n_0 n_1\Delta`$ in 12.5–14.1 at 100 per class and 12.6–13.6 at 1,000 per class. These measurements suggest a $`1/(n_0 n_1)`$ deficit scale over the tested range. With $`\pi=c/(n_0 n_1)`$, the unseen-feature probability is approximately $`e^{-c/n_0}`$, but a zero limit for the coverage bound also requires $`P_*(n_0n_1\Delta<c)\to1`$. The measured ranges do not establish that convergence for fixed $`c`$, or uniformity over levels and budgets. Theory Prop. 9c distinguishes the exact inequality from a possible asymptotic proof route. Floating-point quantization and the simulation tolerance must also be distinguished from strict mathematical coverage for vanishing misses.
+**Right-corner scaling and its limits. [Empirical.]** At $`\alpha = .05`$ and $`M = 20{,}000`$, 20 clouds at each size gave $`n_0 n_1\Delta`$ in 12.5–14.1 at 100 per class and 12.6–13.6 at 1,000 per class. These measurements suggest a $`1/(n_0 n_1)`$ deficit scale over the tested range. With $`\pi=c/(n_0 n_1)`$, the unseen-feature probability is approximately $`e^{-c/n_0}`$, but a zero limit for the coverage bound also requires $`P_*(n_0n_1\Delta<c)\to1`$. The measured ranges do not establish that convergence for fixed $`c`$, or uniformity over levels and budgets. Theory Prop. 9c distinguishes the exact inequality from the growing-sliver proof in Corollary 9c.1. Floating-point quantization and the simulation tolerance must also be distinguished from strict mathematical coverage for vanishing misses.
 
 The two misses differ by orders of magnitude in size. In (a) the band claims a TPR of .17–.21 at $`t_1`$ where the truth is zero (measured at $`\alpha = .05`$; the approximation $`\hat{k}_0 / \{n_1 \log(1/\ell)\}`$ of theory eq. 7.2 gives $`0.14`$ at $`\ell = 10^{-3}`$). In the measured case (b) at 1,000 per class, the sliver mass is $`\pi = 4 \times 10^{-5}`$; on the separated path the lower-edge exceedance at $`t_{n_0-1}`$ is $`(\pi-\Delta)_+`$. Part (a) is the left-corner instance of the missing-mass lower bounds (theory Cor. 9b). Part (b) is the randomized-band version of the companion upper bound on $`L(t)`$ on the separated path (theory Lemma 9 and Cor. 9a).
 
@@ -293,7 +325,7 @@ Before grid sampling, pointwise order statistics of the continuous fiducial poly
 
 | Property | Finite Sample | Asymptotic |
 |----------|---------------|------------|
-| Population coverage, unrestricted continuous class | No unrestricted guarantee. For $`n_0\ge2`$, infimum $`\le 1-(1-1/n_0)^{n_0}`$; the right-corner inequality gives smaller measured coverage in the tested cells (Prop. 2) | No uniform full-curve calibration from the interior theorem; the left-corner infimum bound tends to $`1-e^{-1}`$. A zero-coverage right-corner limit is not established |
+| Population coverage, unrestricted continuous class | No unrestricted guarantee. For $`n_0\ge2`$, infimum $`\le 1-(1-1/n_0)^{n_0}`$; the right-corner inequality gives smaller measured coverage in the tested cells (Prop. 2) | No uniform full-curve calibration from the interior theorem; the left-corner infimum bound tends to $`1-e^{-1}`$. Coverage tends to zero on a fixed step and for the slivers of Corollary 9c.1 |
 | Population coverage, main simulation suite | $`\ge`$ nominal in every cell at 50% prevalence; 1 of 126 cell–level combinations below nominal at 30% and 5 at 10% (§3.7) | — |
 | Interior calibration | Conservative on the tested interiors; a cutoff surplus of order $`n^{-1/4}`$ is a second-order heuristic (§3.2) | $`\to 1 - \alpha`$ on a regular interior under interior trimming and growing $`M`$ (Thm. 1) |
 | Directional balance | Balanced on benign shapes; lower-edge misses dominate on convex corners | Near-balanced, sharp bounds (Prop. 3) |

@@ -2,6 +2,8 @@
 
 **Status:** derivations worked through and checked numerically at small class sizes (§3). Two probes have run (§3 and §6). The derivation and validation work of §§8–9 has not been started.
 
+See [Frey ROC bands](frey_band.md) for the specification, sharp separation benchmarks and a global optimization certificate.
+
 ## Summary
 
 Frey (2008) showed that, for one sample, the set of order-statistic bands with exact coverage at least a given level is convex, so the band minimizing any linear width objective is a global optimum that can be computed. We use this in two ways.
@@ -143,7 +145,7 @@ All are nonnegative. For a reference with high AUC many of them are essentially 
 ```
 
 - **The constraint is jointly convex**, since each $`\log H_c`$ is concave (§1.2). The class split of [`ell_band.md` §2.5](ell_band.md#25-class-split) is therefore a variable of the joint problem. Plain alternation does not optimize it: with one class held fixed and the product constraint active, the other class cannot lower its own coverage, so no budget moves between classes. Both probes fixed the class targets. Optimizing the split needs an outer search over it with the class problems inside, or a joint update.
-- **The objective is bilinear, not convex.** With one class fixed, the other class's problem is exactly §1.4 and has a global solution. Alternating between the classes decreases the objective monotonically and stops at a point that neither class can improve alone. That point need not be the joint global minimum.
+- **The objective is bilinear, not convex.** With one class fixed, the other class's problem is exactly §1.4 and has a global solution. Exact alternating solves give nonincreasing objective values, which converge by boundedness. A fixed point is coordinatewise optimal. Convergence of the iterates or finite termination does not follow. That point need not be the joint global minimum.
 - **Other objectives.** Area on $`[0, \tau]`$ or a weighted area $`\int \omega(t)(U - L)\,dt`$ stays linear in the positive-class bounds but is not linear in the negative-class bounds (they enter through $`\Omega(l^0_i)`$ with $`\Omega' = \omega`$). The feasible set is still convex, but the negative-class step loses its global guarantee, and the objective can be nonsmooth (a weight function with jumps, or a sum over grid points, has kinks where a bound crosses a breakpoint).
 
 ### 2.5 Validity

@@ -14,7 +14,30 @@ The envelope bootstrap computes simultaneous confidence bands by:
 
 ## 2. Grid Strategies
 
-With step interpolation, the ROC value at any $t$ between grid points $t_j$ and $t_{j+1}$ equals the value at $t_j$. This is exact for step functions.
+Zero-order hold is exact when every jump is represented. The $D/K$
+term below is a surrogate. Two monotone staircases can each make a
+unit jump at different native points inside the same coarse cell.
+Their sampled distance is zero and their sup distance is one.
+Even without ties a whole positive block can occupy one negative gap.
+
+**A deterministic certificate for raw KS.** For monotone curves $f,g$
+on a cell $[a,b]$ the absolute difference is at most
+$\max(f(b)-g(a),g(b)-f(a))$. The largest sampled difference is a
+lower bound on the full maximum. Refine only cells whose upper bound
+exceeds that lower bound plus the desired tolerance. For studentization
+divide the cell bound by a certified positive lower bound on the local
+denominator, refining to native points if it vanishes. If each draw's
+statistic has an interval, the retained set is fixed whenever all
+retained upper bounds lie strictly below all excluded lower bounds.
+Otherwise a small statistic error can reorder curves and change the
+envelope discontinuously.
+
+The allocation in §§3–5 optimizes a proxy. Its normal quantile coefficient
+would require a standard normal statistic. For an iid continuous statistic
+with positive continuous density at the target quantile the corresponding
+coefficient divides by that density instead. A supremum, shared estimated
+studentizer, atoms and taking the envelope all need separate justification.
+Neither the proxy nor its minimizing allocation bounds coverage loss.
 
 | Strategy | Grid $\mathcal{T}$ | Discretization Error $\delta_K$ |
 |----------|-------------------|--------------------------------|
@@ -385,4 +408,4 @@ def construct_grid(method: str, K: int, n0: int) -> np.ndarray:
 
 **Guarantees with step interpolation:**
 - Full grid: exact KS statistics, coverage = nominal
-- Uniform grid: $O(D/K)$ discretization error, slight coverage loss
+- Uniform grid: modeled cost $D/K$, no uniform coverage-loss bound

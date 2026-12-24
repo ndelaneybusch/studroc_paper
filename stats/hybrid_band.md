@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We combine the rank-space fiducial ROC band with the exact equal-local-levels (ELL) composition band. The fiducial band supplies local adaptation and relatively small width; the ELL band supplies protection against the endpoint-completion failures that dominate the fiducial band's observed under-coverage. The method selects a left prefix and an expanded right saturated run, recomputes the fiducial trim depth on the remaining production trim columns, takes the pointwise hull with ELL on the selected region, and tightens the result to a monotone band. The region is fixed before recalibration, and all fiducial operations use one cloud. The resulting band contains its recalibrated fiducial parent, is nested inside the corresponding hybrid without recalibration, and covers a monotone truth exactly when the unclosed hull does. Its whole-curve miss probability is at most the ELL level plus the parent's exterior miss probability. The exterior term has no distribution-free bound, so the hybrid has **no established unrestricted finite-sample coverage guarantee**. Tightening preserves this whole-band inequality but does not preserve ELL containment or an ELL-only miss bound within the selected region. In the main simulation suite, the default hybrid has no cell significantly below nominal at any of the three tested levels or prevalences, with mean area about 0.59–0.68 times KS at the 95% level.
+We combine the rank-space fiducial ROC band with the exact equal-local-levels (ELL) composition band. The fiducial band supplies local adaptation and relatively small width; the ELL band supplies protection against the endpoint-completion failures that dominate the fiducial band's observed under-coverage. The method selects a left prefix and an expanded right saturated run, recomputes the fiducial trim depth on the remaining production trim columns, takes the pointwise hull with ELL on the selected region, and tightens the result to a monotone band. The region is fixed before recalibration, and all fiducial operations use one cloud. The resulting band contains its recalibrated fiducial parent, is nested inside the corresponding hybrid without recalibration, and covers a monotone truth exactly when the unclosed hull does. Its whole-curve miss probability is at most the ELL level plus the parent's exterior miss probability. For a fixed two-jump ROC, the default hybrid has limiting upper coverage at most one half (§3.4). Tightening preserves this whole-band inequality but does not preserve ELL containment or an ELL-only miss bound within the selected region. In the main simulation suite, the default hybrid has no cell significantly below nominal at any of the three tested levels or prevalences, with mean area about 0.59–0.68 times KS at the 95% level.
 
 This document specifies the production hybrid, called `fiducial_hybrid` in the simulation suite and enabled by `m3_floor=True` or `M3Floor()` in the fiducial API. Its components are specified in [`fiducial_band.md`](fiducial_band.md) and [`ell_band.md`](ell_band.md); the code calls ELL `m3`. We use those specifications for cloud generation, rank depth, corner allowances, and ELL calibration rather than repeating them. [`fiducial_band_theory.md`](fiducial_band_theory.md), especially §§8 and 10, is cited below as “theory.”
 
@@ -240,7 +240,57 @@ P_R\{V(B_F;A^c)\cap E\}\le\alpha_I
 q_R(B_H)\le\alpha_M+\delta_{\mathrm{cut}}+\alpha_I.
 ```
 
-The exterior bound remains open. The default adaptive left criterion does not by itself supply a declared $`\delta_{\mathrm{cut}}`$. The exact right-boundary certificate controls a location, not the band's height or all missing features. The tail-height certificates in theory §10.3 and smooth-truth depth in §6.6 are possible ingredients for separately calibrated methods, not operations performed by this hybrid.
+**Exterior obstruction for the default hybrid.** Write $n=n_0,m=n_1$.
+Use the [step experiment](fiducial_band_theory.md) with a fraction $w$
+of positives in the gap and the remaining $1-w$ strictly below both
+negative blocks, $0<w<1$. All component distributions are continuous.
+The truth is zero before $q$, then $w$ until the terminal jump to one.
+The AUC is $w(1-q)$, which can be arbitrarily close to one.
+
+Put $k=\lceil nq\rceil-1$. For the exact cut rules assume
+$$
+ 1\le k<n,\quad M e^{-(k-1)}\le\epsilon,\qquad
+ k<n-\lceil n(1-\delta^{1/n})\rceil .
+$$
+Then in exact arithmetic the whole-curve coverage satisfies
+$$
+ P(\text{cover})\le
+ 1-[1-w^m-(1-w)^m]P\{\operatorname{Bin}(n,q)\le k\}.
+$$
+
+Indeed, when both positive blocks occur, $K=0$, so the second cut
+inequality excludes $k$ from the right mask. At index $k-1$ the
+left criterion is at most the probability of one or more successes,
+bounded by $M e^{-(k-1)}$ regardless of the selected depth. Thus $k$
+is exterior. If at most $k$ negatives occupy the high block then
+$\hat k_k>0$, so the lower allowance is inactive. Every draw is
+strictly positive there. Recalibration preserves the failure and
+tightening cannot lower this edge. Independence gives the product.
+
+For example $n=100,m=60,q=w=.5,M=20{,}000$ with default cuts
+gives coverage at most .539795. The [path-tail calculation](path_tail_band.md)
+treats this same family and shows which three checks replace the
+forced miss.
+
+For fixed $q,w,\epsilon,\delta$ and $\log M=o(n)$ both cut conditions
+eventually hold. As both classes grow, the binomial CLT gives
+$\limsup P(\text{cover})\le1/2$. This rules out unrestricted nominal
+coverage above one half even with an arbitrarily conservative floor.
+The argument requires strict coverage and tightening. Widening closure
+can change the exterior. A second interior jump also works by inserting
+a third negative block below the low positives and leaving nonzero
+negative-class mass between the jumps. Then $k_R/n$ converges to the
+second jump by binomial consistency, so the same limit follows.
+
+**A targeted repair for the zero plateau.** Conditional on the positive
+sample, the count $D$ of negatives above the highest positive is
+binomial with parameter $A(Y_{\max})$. This parameter is at least the
+left endpoint of the support of $A(Y)$ almost surely. Zeroing the lower
+edge through the one-sided upper binomial confidence limit for this
+parameter protects *all* zero-truth columns with error at most the
+chosen tail level. Apply it to the parent before the hull so tightening
+cannot import a positive value from earlier columns. This proposed
+change leaves the positive-height exterior problem open.
 
 ### 3.5 Width and Structural Properties
 

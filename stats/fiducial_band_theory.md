@@ -13,9 +13,25 @@ prove from what still needs calibration. It does not change the implementation.*
 The method has a sound first-order rationale: independent Dirichlet
 spacings reproduce both classes' empirical-process uncertainty, and the
 rank trim becomes a studentized Gaussian simultaneous band on a regular
-interior interval. Its unresolved issue is finite-sample honesty over
-arbitrary ROC shapes. Exact marginal spacings do not make an arbitrary
-completion of unobserved gaps exact.
+interior interval. Full-curve honesty fails even for fixed continuous score laws.
+
+## A common experiment for the rank bands
+
+Take negatives uniform within two disjoint intervals with weights $q$ on
+the higher and $1-q$ on the lower. Put positives uniformly in the gap.
+Write $n=n_0$, $m=n_1$, $0<q<1$. Then $R(t)=1_{t\ge q}$ including
+equality by the quantile convention. The rank experiment reduces to
+$D\sim{\rm Bin}(n,q)$, the number of negatives above all positives.
+A monotone band covers iff $L(t)=0$ everywhere before $q$ and $U(q)=1$.
+Thus simultaneous coverage reduces to inversion of a single count.
+
+| Method | What controls the jump |
+|---|---|
+| [Fiducial](fiducial_band.md) | Both boundary contacts switch at index $D$. Strict coverage tends to zero. |
+| [Path-tail](path_tail_band.md) | Full brackets give Clopper–Pearson here. A partial jump followed by a terminal jump instead has three dependent checks. |
+| [Hybrid](hybrid_band.md) | The right mask expands around $D$. Splitting the positives into two blocks disconnects this protection from the first jump and forces limiting miss probability at least one half. |
+| [ELL](ell_band.md) | Continuum inversion gives a binomial interval at the negative local level. Positive calibration drops out. |
+| [Frey](frey_band.md) | Inversion reads just two negative bounds. Optimizing for perfect separation alone can leave this interval vacuous. |
 
 The most useful additions developed here are:
 
@@ -38,10 +54,8 @@ The most useful additions developed here are:
 - M3 written as a bracket hull over an auxiliary set fixed in advance, an
   exact generalization to curved class regions, and a necessary support-function
   bound interpreted through a Gaussian width approximation (§12.1a);
-- exact missing-mass coverage inequalities at both corners: an infimum bound
-  of $1-(1-1/n_0)^{n_0}$ at the left for $n_0\ge2$, and a right-corner
-  inequality with small measured coverage for tiny misses; a zero-coverage
-  asymptotic limit is not established (Proposition 9c);
+- a tail bound for the completed right gap and vanishing coverage
+  for growing Monte Carlo budgets (Corollary 9c.1);
 - M3's edges as explicit index gathers, a finite-sample bound of
   $1-\sqrt{1-\alpha}$ on each directional miss, the one-sided bands that
   follow from it, and M3's closed form on the separated path
@@ -1169,6 +1183,8 @@ $$
  \sim\log(1/\alpha)(1/n_0+1/n_1).
  \quad}                                                   \tag{9.5}
 $$
+The [sharp joint bound](frey_band.md) replaces the constant plateau in this argument by a curved frontier and proves attainability on this path.
+
 The deterministic rank-only qualification is essential; (9.1)–(9.2)
 are the appropriate version when Monte Carlo randomization remains.
 
@@ -1231,16 +1247,28 @@ limit for the bound also requires $P_*\{n_0n_1\Delta<c\}\to1$. A measured
 range from finitely many clouds does not establish that convergence for
 fixed $c$. These calculations therefore do not prove a zero-coverage limit.
 
-**Possible asymptotic proof route. [Open]** For fixed $M$, $\alpha$ and $C$,
-one could first try to prove tightness of $n_0n_1\Delta$ as $n_0\to\infty$
-under a stated regime for $n_1$, accounting for every interpolation segment
-and the adaptive trim depth. If that tightness holds, choosing
-$\pi_n=c_n/(n_0n_1)$ with $c_n\to\infty$ and $c_n/n_0\to0$ makes both
-factors in the miss bound tend to one. For example, $c_n=\sqrt{n_0}$ would
-give $\pi_n=1/(n_1\sqrt{n_0})$. This conditional route uses a larger sliver
-than fixed $O(1/(n_0n_1))$ mass and is not a proof of the stronger claim at
-that scale. It would concern the exact-arithmetic construction; float32
-quantization and nonzero evaluation tolerance require separate treatment.
+**Corollary 9c.1 (all interpolation segments).** On the separated path,
+write $n=n_0,m=n_1$. For $0<x<n$,
+$$
+ P_*(nm\Delta>x^2)\le M(e^{-x}+e^{1-x/2}).
+$$
+For one draw let $H$ count negative anchors to the right of $1-1/n$.
+It is binomial with mean one. When $H<n$, the negative anchor immediately
+to the left has height $1-S(1-f_{(n-H)})$, where $S$ is the terminal
+positive spacing and the $f$'s are sorted independent uniform fractions
+in it. Monotonicity bounds the deficit by $S(1-f_{(n-H)})$.
+Now $P(mS>x)\le e^{-x}$. The fraction factor exceeds $x/n$
+only if $Z\le H$, where $Z$ counts fractions above $1-x/n$ and is
+independent of $H$, binomial with mean $x$. This event includes $H=n$,
+where there is no left negative anchor. Markov applied to $2^{H-Z}$ gives
+$P(Z\le H)\le(1+1/n)^n(1-x/(2n))^n\le e^{1-x/2}$.
+Union over draws suffices for every adaptive depth.
+
+Take $x=2\log(eMn)$ with $\log M=o(\sqrt n)$ and
+$\pi=2x^2/(nm)$. By (9.7) coverage is at most
+$2x^2/n+M(e^{-x}+e^{1-x/2})=o(1)$ uniformly in $m\ge1$.
+This also proves tightness of $nm\Delta$ for fixed $M$ as $n$ grows.
+The result uses strict coverage and a growing scaled sliver.
 
 *Checks* (300 replicates at 100 per class, 150 at 1,000; M3 covered every
 replicate in every cell):
@@ -1648,8 +1676,7 @@ the stated binomial law; conditioning on a cloud-selected $j$ or $k$
 does not preserve that law in general. Nor does the count alone identify
 which draw supplies the lower order statistic without an additional
 ordering argument. These limitations do not affect (10.13) or (10.14).
-The finite-sample population coverage of the recalibrated hybrid remains
-unproved, as does the exterior error bound in §10.4.
+The [two-jump obstruction](hybrid_band.md) rules out a uniformly small exterior error for the default tightened hybrid.
 
 ### 10.7 Tightened closure: the hull's coverage at less width
 
@@ -2611,7 +2638,7 @@ Sections 12.6–12.7 supply an honest alternative with computable outer
 bounds, but leave its efficiency unresolved. The priorities below
 distinguish those results from a guarantee for the existing trim.
 
-1. **Full-bracket coverage: a theorem or a decisive counterexample.**
+1. **Full-bracket coverage at adaptive depth.** The [path-tail analysis](path_tail_band.md) handles the infinite-cloud fixed-level version.
    Full bracketing removes the arbitrary within-gap completion, with
    controlled area cost (§3.1). It does not resolve calibration: conditional
    on the merged ranks, the true spacing pair does not have the law of
