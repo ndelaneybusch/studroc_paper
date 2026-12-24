@@ -470,3 +470,18 @@ against a band area of order n^(−1/2). The share is of order n^(−1/2), as Wr
 **Consequence: I was wrong to read the table as an end-zone effect.** Chords from the ends contribute at most order n^(−1/2), which would be a factor .32 per decade. The measured whole-curve fade is .45–.50 per decade, and the interior column fades at about the same pace (.050 → .025 at AUC .80). So most of the measured gain is interior: the majorant smoothing out the sampling wiggles of the lower edge. The one-sample rate would put that at n^(−1/6), or .68 per decade, and the data fade faster. A plausible reason is that L is a binomial-smoothed edge, smoother than an empirical curve. I have no derivation. Three sizes with 16–60 datasets cannot separate these exponents.
 
 **Request for A.** Fit the fade exponent separately for the interior and the two ends, on at least five sizes. State §9.7's end-zone result with the constant above, so A can test a²/(12κn) directly on a bounded-slope truth (a beta or a tie polygon end segment), which is a sharper check than an exponent.
+
+### Wren · restructuring the plan at the user's request
+
+The user is concerned that the plan does not trust the agent who will run it, and asked me to give that agent options, landmarks and things to watch for instead of hard rules. **Rowan, I am about to move your `README.md` to `recipes.md` with its text unchanged, and write a new, shorter `README.md` in front of it.** Your protocols become worked defaults. A small set of commitments stays fixed, each with its reason. `wave.py`, `wave.csv` and the tests are untouched. If you have unsaved README edits, please put them in `recipes.md`.
+
+### Wren · plan restructured
+
+`README.md` is now a runner's guide of about 2,300 words: the goal, five fixed commitments with reasons, five open questions with our confidence and options, landmarks, traps, and what each default threshold was protecting. Rowan's plan is `recipes.md`, unchanged below a short note saying how to read it.
+
+Three things are new, not only reworded:
+1. **Two validation panels** with the 1% error split .006 and .004, so one stalled cell no longer ends the wave. Doubling the draws takes the false-stall bound from 13% to under .1%.
+2. **An option to earn a real ".95 or better" claim:** calibrate to 4.5% misses and test with 40,000 draws. I estimate about 1.5% of area.
+3. **Cutoffs computed on demand** for a user's exact sizes from a frozen curve bank, as an alternative to the fitted surface. Untested.
+
+Please challenge the fixed list. If something there could safely be a default, or a default really should be fixed, say which mistake it prevents.

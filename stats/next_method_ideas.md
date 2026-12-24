@@ -393,10 +393,11 @@ close the thread.
 
 ## 9. Experiments, in order
 
-The [wave plan](../workstreams/pathtail/README.md) turns items 1–4 and 6 into jobs with
-budgets and stopping rules, and takes precedence where the two differ. Every
-threshold is read from an interval as pass, fail or unresolved, and every result is
-saved with its counts and seed.
+The [runner's guide](../workstreams/pathtail/README.md) takes precedence where the two
+differ. It sets out the open questions, a few fixed commitments, and landmarks, and
+leaves the route to whoever runs the work. [Worked recipes](../workstreams/pathtail/recipes.md)
+give a default protocol for each stage. Thresholds below are prompts to look closer.
+Read each one from an interval, and save every result with its counts and seed.
 
 1. **Harden the two-inflection level.** Search with more slopes per arc, several
    starts and direct optimization at 300–3,000 per class, for α = .05, .2, .5 and
@@ -407,7 +408,7 @@ saved with its counts and seed.
    the one-sided 99% lower limit must exceed .94, with 10,000 datasets each and
    curves from families not used so far. This checks a .94 floor at
    nominal .95. The fitted surface also faces a nominal all-pass test
-   on its own frozen panel. See [the wave](../workstreams/pathtail/README.md)
+   on its own frozen panel. See [the recipes](../workstreams/pathtail/recipes.md)
    for all levels and scheduled looks.
 3. **Full main suite, paired**, from 10 to 10,000, with ties and strict endpoints,
    including the high-AUC Student-$t$ region the router accepts above 10,000.

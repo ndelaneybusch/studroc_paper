@@ -1326,7 +1326,7 @@ match cannot establish identity of every theorem.
 
 ### H.5 Calibration, optimal size and shape restriction — second search, 24 December 2026
 
-Read against the [wave plan](../workstreams/pathtail/README.md). Relevant
+Read against the [wave recipes](../workstreams/pathtail/recipes.md). Relevant
 sections were read in the full text unless marked. Whole papers and proofs
 were not checked.
 
