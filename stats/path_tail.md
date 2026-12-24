@@ -24,14 +24,17 @@ experiment covers ties resolved at random.
 |---|---|---|
 | Interval structure, exact special cases, chain bound | 1 | Proved, finite sample |
 | Sharp pointwise law and the bound $2s\,g(\ell)$ for $s$ jumps | 2 | Proved, finite sample |
-| The worst case over all ROCs is attained on finite staircases at the same cutoff | 3 | Proved, finite sample |
+| The unrestricted supremum equals the finite-staircase supremum at the same cutoff | 3 | Proved, finite sample |
 | Local scores $H$, $H^+$: sandwich and a guarantee for a declared number of jumps | 4 | Proved, finite sample |
 | Regular interior and kinks at a fixed cutoff | 5 | Proved, asymptotic |
 | Sharp worst-case cutoff on the raw and local scales | 6 | Proof in Appendices B–D |
 | Order of the cutoff under strong imbalance | 7 | Proof in Appendices A and E |
 | Populations with a bounded number of inflections: the diagonal is asymptotically least favourable | 8 | Proof in Appendix F |
 | Cost of a kink and of a sharp point on each scale | 8.5 | Derived in the Gaussian limit, checked numerically |
-| Practical sizes: worst staircases, limits of certificates | 9 | Numerical |
+| Practical sizes and limits of product certificates | 9.1–9.3 | Numerical and finite bounds |
+| Curve brackets, simulation error and adaptive subdivision | 9.4–9.5 | Finite, under stated design conditions |
+| Expected-area lower bound for rank bands on a finite panel | 9.6 | Finite linear program |
+| Concave projection and limits on data-driven shape selection | 9.7 | Finite, continuum switch condition |
 
 **Sharp cutoffs.** Write $T=\log(nm)$ and $b=\log T$. With comparable
 $\log n$ and $\log m$, the largest honest deterministic cutoff at error
@@ -123,6 +126,44 @@ $P_R(T_R<\ell)\le\alpha$ is the critical level of $R$. Testing each
 named curve at its own level gives an exact confidence set. A common
 cutoff must be safe for every curve of interest. A level estimated
 from the same ranks has neither justification.
+
+**Class swap.** Exchange the two labels and reverse the score order.
+The new sample has $m$ negatives and $n$ positives, its ROC is the old
+graph reflected through the antidiagonal, $(t,r)\mapsto(1-r,1-t)$, and
+its path $p'$ satisfies
+$$
+ A_U(t,r;p)=A_U(1-r,1-t;p'),\qquad A_L(t,r;p)=A_L(1-r,1-t;p').
+$$
+*Proof.* Let $q_j$ count the negatives ranked above the $j$-th
+positive, $q_0=0$, $q_{m+1}=n$. The $j$-th positive precedes the
+$(i+1)$-th negative exactly when at most $i$ negatives precede it, so
+$j\le p_{i+1}$ if and only if $q_j\le i$, sentinels included. Hence
+$A_U=P(q_J\le I)$, and by complementation $A_L=P(I\le q_{J+1})$. After
+the swap the $k$-th negative is the old positive of index $m+1-k$, so
+$p'_k=n-q_{m+1-k}$. With fresh $I'\sim{\rm Bin}(m,1-r)$ and
+$J'\sim{\rm Bin}(n,1-t)$ the event $J'\le p'_{I'+1}$ reads
+$q_{m-I'}\le n-J'$, and $(m-I',\,n-J')$ has the law of $(J,I)$. The
+lower score is the same calculation.
+
+The swap is a bijection on label paths and on populations through a
+point, and it maps the order rectangles of §4 to each other, so $B$,
+$H$ and $H^+$ obey the same identity. It preserves the completed
+graph and the number of inflections. Three consequences:
+
+- The critical level of $R$ at sizes $(n,m)$ equals that of its
+  reflection at $(m,n)$. Every worst-case cutoff in this note, for the
+  unrestricted class or for at most $\nu$ inflections, is **symmetric
+  in the two sample sizes**.
+- An adversarial curve and its reflection are the same attack at the
+  swapped design.
+- Any implementation of the continuum rule must commute with the swap.
+  A band reported on the $n+1$ FPR knots does not, because stepping is
+  tied to one axis, and its calibrated level need not be symmetric.
+
+The raw identity was checked on every path at sizes 2/3, 3/4 and 4/2
+at random $(t,r)$, to rounding error. The older reflection through the
+centre, $(t,r)\mapsto(1-t,1-r)$ with the path reversed and
+complemented, exchanges $A_U$ and $A_L$ (Appendix G.2).
 
 ## 2. The pointwise law and staircases
 
@@ -259,6 +300,38 @@ $$
 For the first inequality, $E\le p_{D+1}$ puts the upper extremizing
 path below the observed one, an event of probability $A_U$. The last
 is the product bound, and $g(A)$ is already monotone.
+
+**Two computable upper bounds for the majorant.** Write $A=A_U$,
+$b=t^n+(1-t^n)(1-r)^m$ and $x=(A-b)/(1-b)$. When $b<1$,
+$$
+ H_U^+\le\min\left\{
+  1-(1-A)\max\left(\frac{(1-t)^n}{1-t^n},
+                    \frac{r^m}{1-(1-r)^m}\right),
+  b+(1-b)g(x)\right\}.
+$$
+Use one when $b=1$. The lower version follows by reversing and
+complementing the path and both coordinates.
+
+*Proof.* Given $D=0$, §2 gives $B_U=t^n+(1-t^n)P_r(J\le E)$.
+The conditional probability of $B_U\le A$ is at most
+$(A-t^n)/(1-t^n)$ by validity of the inclusive tail. Bound it by one
+elsewhere. Conditioning instead on $E=m$ gives the other ratio.
+These ratios are the endpoint masses of $I$ given $I<n$ and $J$
+given $J>0$, respectively.
+
+For the second bound, $B_U=b$ on $\{D=n\}\cup\{E=0\}$, of probability
+$b$. On the complement,
+$$
+ \frac{B_U-b}{1-b}=P_t(I\ge D\mid I<n)P_r(J\le E\mid J>0).
+$$
+Apply the independent product bound to these conditional tails.
+Also $x=P(J\le p_{I+1}\mid I<n,J>0)$. Truncation to a fixed support
+preserves the binomial likelihood-ratio order, so $x$ and $b$
+increase with $t$ and decrease with $r$. Both endpoint ratios move
+in the opposite directions. Thus each upper bound on $H_U$ has the
+required monotonicity and bounds $H_U^+$ as well. The second is at
+most $g(A)$ by concavity. Neither formula calibrates simultaneous
+coverage on its own.
 
 **Guarantee for a declared number of jumps.** For staircases with at
 most $s\ge1$ jumps before one, keep both majorants at least
@@ -520,9 +593,27 @@ truncated at the level it can reach (Appendix E).
 ### 8.1 Statement
 
 An ROC has at most $\nu$ inflections when its slope changes monotone
-direction at most $k$ times, equivalently when the likelihood ratio
+direction at most $\nu$ times, equivalently when the likelihood ratio
 has at most $\nu$ turning points in the score. Kinks, jumps and flats
 are allowed. $\nu=0$ is a concave ROC.
+
+**Ties stay in the class.** Coarsening a score into tied groups
+replaces the ROC by the polygon through the group boundaries on the
+completed graph, and ties resolved at random have the rank law of that
+polygon (§0). The polygon has no more inflections than the curve.
+*Proof.* Parametrize the completed graph by $\tau=t+r$ and let
+$\theta(\tau)\in[0,\pi/2]$ be the direction of its tangent, so jumps
+are $\theta=\pi/2$. A chord is the integral of the tangent vector
+$(dt/d\tau,dr/d\tau)$ over its piece, so its direction lies between the essential infimum and
+supremum of $\theta$ there. Suppose the chord directions change
+monotone direction $\nu+1$ times. Choose $\nu+3$ chords whose
+directions alternate strictly up and down. In each piece pick a point
+where $\theta$ is at most the chord direction if that chord is a
+local low of the alternation, and at least it if a local high. The
+values of $\theta$ at these ordered points alternate strictly in the
+same way, so $\theta$ changes monotone direction at least $\nu+1$
+times. Tied data therefore need no separate class or level. The
+converse fails: coarsening can remove inflections.
 
 **Theorem 4.** Under the assumptions of Theorem 1 put $T_h=2\log h$,
 $b=\log T_h$ and $\ell=c/(T_hb)$. Fix $\nu\ge0$ and restrict the
@@ -658,9 +749,11 @@ probability about its cutoff, whatever happens elsewhere.
 The local scale makes every full corner cost the same. That is its
 purpose, and it is also why it converges more slowly: an end corner is
 cheaper than a unit of length by a factor $L$ on the raw scale and by
-nothing on the local scale. The data agree. At the diagonal's cutoff
-the hardest concave curve found is covered .949 at 400 per class on
-the raw scale and still .940 at 3,000 on the local scale.
+nothing on the local scale. The archived growth experiment reported
+.949 at 400 per class on the raw scale and .940 at 3,000 on the
+local scale for selected concave curves. It saved no denominators.
+These values cannot establish the rate or onset of convergence.
+See the [audit](../workstreams/pathtail/evidence_audit.md).
 
 **One concave arc holds two full corners.** The standardized angle
 satisfies $\log\tan\theta=\log(mR'/n)+q$ with
@@ -683,15 +776,15 @@ behind the searched local levels is
 | $\alpha/\beta$ at 50 per class | 1.0 | 1.8 | 2.3 | 2.9 | 3.4 | 3.7 | 4.3 | 6.1 | 6.7 |
 
 Two for the concave class, then about half a test per inflection. The
-excess over the diagonal transfers across designs as a constant number
-of tests: $\beta_2\approx\alpha/(\alpha/\beta_{\rm diag}+1.9)$, fitted
+excess over the diagonal suggests a transfer model with a constant number
+of tests. The formula $\beta_2\approx\alpha/(\alpha/\beta_{\rm diag}+1.9)$, fitted
 at 50/50, gives local scores 2.04, 2.11, 2.18 and 2.19 at 15/15,
 90/10, 150/150 and 270/30, against searched 2.05, 2.11, 2.19 and 2.23.
 The constant is not stable in $\alpha$: it is about 1.6 at .2 and 1.0
 at .5. Since $\alpha/\beta_{\rm diag}$ grows like $T_h$ while the number
-of corners stays fixed, the relative excess decays like $1/\log h$.
-That is slow, and consistent with coverage of .943 at 3,000 per class
-for two inflections.
+of corners stays fixed, this model predicts relative excess of order
+$1/\log h$. The observed errors in $z$ are comparable to search
+uncertainty. The archived .943 at 3,000 has unknown precision.
 
 **Which scale for a few-inflection class.** With few corners allowed
 the local scale overcharges the bulk and undercharges nothing, so the
@@ -700,8 +793,9 @@ boundary. At two-inflection levels it does, by little
 ([`scale_area.py`](experiments/path_tail_inflection_20261223/scale_area.py)):
 raw area is 2–4% smaller for AUC up to .8, equal at .9, and 5–16%
 larger at .95–.99, at both 50 and 150 per class. The local scale is the
-right default. A surface tuned between the two can gain a few percent
-at moderate AUC and no more.
+working default. The small raw advantage is comparable to variation
+across search seeds. This comparison places no upper bound on what a
+jointly tuned rule can save.
 
 ## 9. Practical sizes
 
@@ -752,9 +846,11 @@ The search column is the fresh-sample score in
 $\inf_tP_t(I\ge D_t)P_t(J\le E_t)$ and its reflection along the
 diagonal.
 
-- **One family matches or beats the search at every size**, by .14 at
-  1,000 per class. The best count is $.70$ to $.77\sqrt h$ at equal
-  sizes, four to five standard deviations apart. The optimum is flat,
+- **One family does at least as well as the search**, clearly so at
+  1,000 per class (by .14). The differences of .02 at 50/50 and .01 at
+  270/30 are within simulation error. The best count found is $.70$ to
+  $.77\sqrt h$ at equal sizes, four to five standard deviations apart.
+  The optimum is flat, neighbouring counts are not resolved from it,
   and spacings between arcsine and logit score within .05 of these.
   Seed any search and any level table with this family.
 - **The worst case is still rising.** A Bonferroni count
@@ -797,6 +893,428 @@ against the other. At well-separated corners the witness at the corner
 is asymptotically sufficient. At finite separation the maximizer can
 move. This is untested.
 
+**Union of witnesses.** Take ordered cuts of the true completed
+graph, including both endpoints. Let $(D_i,E_i)$ be their observed
+counts, with $D_{\rm next}=n+1$ after the last cut. Each event
+$\{I\ge D_i,J\le E_i\}$ implies $J\le p_{I+1}$. Their union has
+probability
+$$
+ \sum_i P_t(D_i\le I<D_{i+1})P_r(J\le E_i)\le A_U(t,r).
+$$
+Indeed for fixed $I$ the last eligible witness has the largest $E_i$.
+Repeated $D_i$ give empty intervals. A single cut plus endpoints
+recovers $B_U$, and adding cuts can only increase the bound.
+Including every staircase jump top gives equality since the last
+eligible height is then $p_{I+1}$. Reverse and complement for the
+lower direction. This is a pathwise score bound for a fixed graph.
+
+### 9.4 Bracketing a family of curves
+
+Let $R^-\le R\le R^+$ pointwise and use the same independent uniform
+pivots to draw all three paths. Write $p^-,p,p^+$ for the paths.
+For a band with both edges nondecreasing in the observed path,
+$$
+ P_R(\mathrm{miss})\le
+ P\left(\{\exists t:\ U(p^-,t)<R^+(t)\}
+ \ \cup\ \{\exists t:\ L(p^+,t)>R^-(t-)\}\right).
+$$
+Use the initial foot zero, the terminal foot before a display pin,
+and the same edge conventions throughout.
+
+*Proof.* Every observed $p_i$ counts positive pivots below the
+population height at the $i$th negative pivot. Thus
+$p^-\le p\le p^+$ under this coupling. Left limits preserve the
+order of the heights as well. An upper or lower miss of the middle
+graph implies the corresponding displayed event on the same draw.
+Raw scores in the upper direction increase with $p$, and lower
+scores decrease. The inclusive CDF, fixed order rectangles, fixed
+cell bounds and outward steps preserve the resulting edge order.
+A path-dependent change of rule needs its own order check.
+
+For the §G.3 family $R_{q,w}$ in a box $[a,b]\times[c,d]$, take
+$R^-=R_{b,c}$ and $R^+=R_{a,d}$. The same-pivot union is computable.
+Draw negative counts in the three intervals of lengths $a,b-a,1-b$
+and positive counts in the intervals $c,d-c,1-d$ by independent
+multinomials. The low path uses $(D_b,E_c)$ and the high path
+$(D_a,E_d)$, using cumulative counts. Sum the joint weights of
+either cross-miss, counting overlaps once. For speed, given
+$(D_a,D_b)$ the two passes require $E_c$ above a threshold and
+$E_d$ below another. A precomputed two-dimensional cumulative table
+of $(E_c,E_d)$ evaluates their intersection. The sum of the two
+marginal miss probabilities is a cheaper upper bound. Only the
+coupled union must reduce to the actual risk at zero width.
+
+A bound for a whole class requires a verified cover. For a simulation
+bound, also account for selection and Monte Carlo uncertainty over
+all boxes examined. A point estimate on a few polygons cannot supply
+that guarantee.
+
+### 9.5 Calibrating on a finite panel
+
+Fix the band algorithm, design, error target and a finite set of curves
+before drawing calibration paths. The panel can come from an independent
+search. Write $T_j$ for the largest passing local cutoff on one draw
+from curve $j$. Require nested bands, with equality passing. If the
+implementation only brackets $T_j$, use a known passing lower endpoint.
+Let $b_j$ be the largest cutoff in $[0,.5]$ with
+$P_j(T_j<b_j)\le\alpha$, and $b_*=\min_j b_j$. These maxima exist
+by left continuity. For $B$ independent draws per curve set
+$$
+ k=\max\{i\in\{1,\dots,B\}:P(\mathrm{Bin}(B,\alpha)<i)\le\delta\},
+ \qquad \widehat b=\min_j T_{j,(k)}.
+$$
+If there is no such index, return the full band. Then
+$P_{\rm cal}(\widehat b>b_*)\le\delta$. **There is no factor for
+panel size in this statement.** Pick a population minimizer $j_*$
+before looking at the draws. When $b_*<.5$, right continuity gives
+$P_{j_*}(T_{j_*}\le b_*)\ge\alpha$. Overshoot requires fewer than $k$
+observations at or below $b_*$ on this one curve. If $b_*=.5$,
+overshoot is impossible. Sharing pivots across curves is harmless.
+This protects one common cutoff on the panel. Reporting simultaneous
+bounds for *each separate* $b_j$ is a different task.
+
+Charge separately for each freely chosen design-level cutoff, or
+test one prespecified surface as a unit. For the latter, write
+$z_d^*=Q^{-1}(b_{*,d})$ for design and level $d$. To check
+$z_d^*\le z_d+\epsilon$ throughout the held-out panel, test at
+$\beta_d=Q(z_d+\epsilon)$. With $x$ misses in $B$ fresh draws on each
+curve require $P(\mathrm{Bin}(B,\alpha)\le x)\le\delta$ **everywhere**.
+If the claim is false, at least one fixed cell has miss probability
+above $\alpha$. Its chance of passing is at most $\delta$, bounding
+the chance of a false global pass. This is an intersection–union
+test. It does not give simultaneous per-cell intervals. A positive
+$\epsilon$ tests approximation error. Only $\epsilon=0$ or using the
+widened scores for delivery tests the delivered rule at nominal risk.
+Choose the surface before validation. For several scheduled looks
+allocate the error over looks, or use a valid sequential bound.
+For a prespecified sequence of increasingly narrow candidates, stop
+at the first failed test. Accepting any unsafe candidate requires
+accepting the first unsafe one. Retrying after failure is different.
+
+**Adaptive subdivision with a fixed split tree.** Fix one cutoff and
+a deterministic tree of brackets covering the class. Let every
+potential node at depth $d$ have a valid upper confidence limit for
+the §9.4 cross-miss probability at error $\delta_d$, with
+$\sum_{d\ge0}\delta_d\le\delta$. Preassign the data for each node
+or use fresh draws when it is opened. Split order and stopping can be
+adaptive. Accept only if a complete finite cover is retired with
+limits at most $\alpha$. If an unsafe curve exists, fix one such
+curve and its deterministic root-to-leaf path (resolve boundary ties
+in advance). Acceptance requires an erroneous limit at some depth
+on *that path*. A union over depths proves the claim even if the
+supremum is unattained. No smoothness of the quantile is needed.
+This does not protect data-dependent split locations, arbitrary
+repeated looks at one node, or simultaneous publication of all node
+limits. Exact count bounds in R need no simulation error budget.
+
+These arguments adapt the fixed-sequence and path-union ideas in
+[Learn then Test, §2.3.1](https://arxiv.org/pdf/2110.01052) and
+[Zhao, Theorem 6](https://arxiv.org/pdf/2612.03703). The graph
+bracket supplies the control within a cell here. A finite list of
+search winners alone leaves the rest of the class unprotected.
+
+### 9.6 A lower bound on expected band area
+
+Let $P_j(p)$ be the label-path mass of curve $R_j$ in a finite panel
+and $h(p)$ any reference path law. A band may randomize independently
+given $p$ and has interval sections. It must cover each completed
+$R_j$ simultaneously with probability at least $1-\alpha$. The
+objective is its expected area under $h$. This formulation covers
+rank-only rules. Extra observed scores can change the experiment
+and invalidate a bound computed from ranks alone.
+
+Write $s(S)=\int_0^1(\max_{j\in S}R_j-\min_{j\in S}R_j)\,dt$ for a
+nonempty subset and $s(\varnothing)=0$. For every $\lambda_j\ge0$,
+$$
+ E_h|C|\ \ge\ D(\lambda)=
+ \sum_p\min_{S}\left[h(p)s(S)+\sum_{j\notin S}\lambda_jP_j(p)\right]
+ -\alpha\sum_j\lambda_j. \tag{9.1}
+$$
+Indeed, choose $S$ to be the captured curves for each realized band.
+Its span costs at most the band's area, and the expected penalty for
+missing curve $j$ is at most $\alpha\lambda_j$. Minimize path by path.
+This is the [§H.5 proposal](literature_references.md#h5-calibration-optimal-size-and-shape-restriction--second-search-24-december-2026)
+in nonnegative summand form. The mixture-testing precedent is
+[Elliott, Müller and Watson, Lemma 1](https://www.princeton.edu/~mwatson/papers/Elliott_Mueller_Watson_NuisanceParameter_2014.pdf).
+The loss here prices a hull of curves, rather than the measure of a
+confidence set in its parameter space.
+
+**When is it exact?** In the finite randomized problem, draw a subset
+with probabilities $x_{pS}$ summing to one for each $p$. Require
+$\sum_p P_j(p)\sum_{S\not\ni j}x_{pS}\le\alpha$ for each $j$.
+Minimize $\sum_{p,S}h(p)x_{pS}s(S)$. Report the vertical hull, including
+jump feet and heads, or the diagonal for the empty subset. Its area
+is exactly $s(S)$ and any incidentally covered curves help. Conversely
+any valid band induces a feasible allocation of its captured subsets.
+Finite linear programming duality now gives equality with
+$\max_{\lambda\ge0}D(\lambda)$. This optimum is a lower bound for
+deterministic bands and for larger validity classes. To strengthen it
+for deterministic bands, force every $j$ with $P_j(p)>\alpha$ into
+$S$ at $p$. A miss on that single path would exhaust the budget.
+This recovers the forcing principle of [the separation benchmark](frey_band.md)
+without assuming that separated paths are typical.
+
+**Computing the minimum.** Span is not submodular on all subsets.
+Two distinct singleton curves each have zero span but their union can
+have positive span. Instead fix one included curve $i$. Partition the
+area between panel curves into strips on which the set $B$ of curves
+above a point is constant. For polygons, split at knots and crossings,
+sort heights in each slab, and integrate adjacent gaps as trapezoids.
+Each strip costs its area times $h(p)$ exactly when some selected
+curve lies on the opposite side from $i$. This is a weighted coverage
+cost with a [minimum-cut representation](https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/07NetworkFlowII.pdf).
+
+Use a source edge to each curve of capacity $\lambda_jP_j(p)$ and
+one edge from each strip to the sink for its cost. Force $i$ onto
+the source side. Link each curve to all strips it activates by arcs
+of capacity greater than the sum of finite costs. Source-side curves
+are selected. A minimum cut pays exactly the omitted penalties and
+the activated strip costs. Minimize over anchors and the empty set.
+If some curve is mandatory, one such anchor suffices and all mandatory
+curves must be forced. For a lower certificate use exact capacities,
+downward rounding or a verified feasible flow. A proposed cut alone
+bounds the minimum in the wrong direction.
+
+**Path probabilities and scale.** As in the exact finite model of §12.7 of the fiducial theory, for polygon segments of horizontal
+and vertical masses $a,b$, replace the transition weight in
+[the cell recursion, Eq. 12.19](fiducial_band_theory.md#127-refining-the-likelihood-bound-without-restricting-the-roc-class)
+by $a^u b^v/(u+v)!$ for $u,v$ new negatives and positives. Conditional
+on segment counts all $\binom{u+v}u$ internal orders are equiprobable.
+Keep the outside factor $n!m!$ and $0^0=1$. This is exact for
+polygonal truth including pure segments. It does not justify replacing
+a smooth reference law by a polygon without changing the objective.
+
+**Exact small check.** Take the four $(q,w)\in\{.4,.6\}^2$ and
+$(.5,.5)$ from G.3. For $n=m=15$, $\alpha=.05$ and the equal
+mixture of those five laws as $h$, [the calculation](../workstreams/pathtail/panel_bound.py)
+gives $E_h|C|\ge .15156815$ (rounded down). Only 226 distinct paths
+have positive mass. The solver proposes multipliers, then rational
+arithmetic checks the bound by both cuts and all 32 subsets on each
+path. This gives no efficiency ratio until an actual band's mean
+area is evaluated under the same mixture.
+
+**Larger panels.** At 15/15 there are 155,117,520 possible paths. For fixed multipliers
+the minimized summand divided by $h(p)>0$ lies in $[0,1]$ by taking
+all curves. Terms with $h(p)=0$ vanish. Fit multipliers on a training
+sample and evaluate on independent paths from $h$. Subtract
+$\sqrt{\log(1/\delta)/(2B)}$ from the sample mean and subtract
+$\alpha\sum_j\lambda_j$ for a one-sided lower bound. An especially
+useful paired check for target fractional improvement $\rho$ averages
+the same normalized summand minus $(1-\rho)|C(p)|$ and uses range
+length $2-\rho$. A positive lower limit after the penalty rules out
+that improvement for the stated objective and validity panel.
+Use fresh evaluation after selecting the comparator and multipliers.
+A weak bound is inconclusive.
+
+### 9.7 What a concave declaration buys
+
+Take a fixed outward step band on knots $0=t_0<\cdots<t_k=1$ as in
+§1, with nondecreasing edges. Require $L_0=0$, $U_k=1$, and retain
+the unpinned terminal foot. The declared concave class allows an
+initial jump but no interior or terminal jump. Let $M$ be the least
+concave majorant of the points $(t_i,L_i)$, replacing the last height
+by one. Use the piecewise linear upper hull.
+
+**Feasibility and sharp lower edge.** A concave graph fits if and
+only if $M(t_i)\le U_i$ for every knot. Every fitting graph dominates
+$M$ by concavity, including the chords starting at the origin.
+Conversely $M$ is nondecreasing, ends at one and itself fits the
+outward steps whenever the knot inequalities hold. Thus $M$ is the
+sharp pointwise lower envelope and can replace the whole lower step
+function. The hull needs a single stack pass, deleting middle knots
+while slopes increase. The area saved on interval $i$ is exactly
+$$
+ (t_{i+1}-t_i)\left[\tfrac12(M(t_i)+M(t_{i+1}))-L_i\right].
+$$
+Use this formula with the original upper edge. It counts the gain
+from replacing steps by chords even when every lower knot is unchanged.
+
+On an equally spaced grid the *additional* saving from replacing the
+projected lower steps by chords is exactly $1/(2k)$ whenever feasible.
+The increments telescope from zero to one. On other grids it is at
+most half the largest spacing. Keep this predictable contribution
+separate when studying whether shape gains fade with sample size.
+
+**Sharp upper queries.** Insert $(t,y)$ among the lower constraints
+and repeat the feasibility check, testing the extra point against
+the original band too. At $t=0$ use $y$ as the head and retain foot
+zero. Feasibility is monotone in $y$ and is equivalent to a fitting
+curve having height at least $y$ there. The supremum feasible value
+is the sharp upper edge. Round an unresolved bisection outward.
+For bands on two grids one may relax to a containing single-grid band
+and intersect its tightened result with the original. Exactness for
+the relaxed problem does not imply sharpness for the intersection.
+
+**All upper knots by chords.** For $j<l<i$ or $i<l<j$ define
+$$
+ B_{jli}=U_l+(t_i-t_l)\frac{U_l-M_j}{t_l-t_j},
+ \qquad M_j=M(t_j).
+$$
+The sharp upper knot $V_i$ is the minimum of $U_i$ and all such
+$B_{jli}$. A chord from $(t_j,M_j)$ to $(t_i,y)$ must pass below
+$U_l$. Conversely the least concave majorant after lifting $M_i$
+to $y\in[M_i,U_i]$ is the maximum of the old lower hull and chords
+to the lifted point. The caps check every such chord at every knot.
+Endpoints use the available side only. At zero keep the lower foot.
+
+For an efficient forward pass compute
+$s_l=\min_{j<l}(U_l-M_j)/(t_l-t_j)$ for $l\ge1$. These slopes
+first decrease then increase in $j$. Each next slope is obtained by
+removing the first segment slope from a weighted average. Once the
+average increases, all later segments have weakly smaller slopes than
+the one just removed. Binary search therefore finds the minimum
+(treat equality as the start of a nondecreasing tail). Query the
+minimum of lines $U_l+s_l(t-t_l)$ inserted at earlier knots, then
+insert the line for this knot. Repeat in reversed coordinates $-t$.
+A discrete Li Chao tree gives $O(k\log k)$ time and $O(k)$ memory.
+Use validated comparisons or fall back to outward bisection near ties.
+
+This is a specialization of [shape-restricted projection](https://arxiv.org/pdf/0711.0690).
+Every covered in-class truth survives the projection. No calibration
+error is repaired by it. Verified emptiness rejects concavity with
+probability at most the original worst in-class miss rate, which is
+only nominal if that rate was actually controlled. An inconclusive
+solver status is not a rejection. Feasibility cannot warrant switching
+to the tighter class.
+
+**Interior localization for both edges.** The estimator results in
+[H.6](literature_references.md) do not by themselves control this
+global projection. Here is a sufficient condition that does not
+require a scaled limit at the ends. Let $R$ be fixed, continuous and
+strictly concave on $[0,1]$, with endpoints zero and one. Take grids
+with mesh tending to zero and constraints $l_i=L_i$ except $l_k=1$.
+Assume both $l$ and $U$ are uniformly consistent at all knots. For
+a scale $w_n\downarrow0$, assume the errors $(l-R)/w_n$ and
+$(U-R)/w_n$ are stochastically equicontinuous on every compact
+interior interval. That is, for every positive tolerance the probability
+of a larger error increment over pairs within distance $d$ tends to
+zero as first $n\to\infty$ then $d\downarrow0$. On any fixed compact
+interior interval $J$ the maximum of
+$$
+ (M_i-l_i)+(U_i-V_i),\qquad t_i\in J,
+$$
+is $o_P(w_n)$, taking gains as zero on infeasible draws.
+
+*Proof.* $M$ is uniformly consistent because $R$ plus the uniform
+lower error majorizes all constraints and $M_i\ge l_i$. Every linear
+face of $M$ has length $o_P(1)$. Otherwise a chord of some fixed
+minimum length would approximate $R$ at its midpoint despite a
+strictly positive minimum midpoint gap by compactness. Interpolating
+the errors at the two supporting knots and using concavity of $R$
+now bounds $M_i-l_i$ by $o_P(w_n)$ uniformly on $J$ and on a slightly
+larger compact interior interval.
+
+For an active cap $B_{jli}<U_i$, the line through $M_j,U_l$ lies
+above $M$ from $l$ to $i$ by concavity. If $|t_i-t_l|\ge d>0$,
+the line at the midpoint of $l,i$ lies below $M$ with high probability,
+by the same strict midpoint gap and uniform consistency of $M,U$.
+Hence all active $l$ approach $i$ uniformly. Moreover
+$$
+ B_{jli}\ge M_i+(U_l-M_l)
+ \frac{|t_i-t_j|}{|t_l-t_j|}\ge M_i+U_l-M_l .
+$$
+Thus $U_i-V_i$ is bounded by the oscillation of $U-M$ over nearby
+knots. The lower result and both equicontinuity assumptions give the
+claimed order. No positive lower bound on band width is needed.
+
+If $R''\le-\kappa<0$ globally and both uniform errors are $O_P(w_n)$,
+the gap at a knot in the middle third is at least $\kappa d^2/9$.
+Such a knot exists when $d$ exceeds three mesh widths. Applying the
+argument at that knot instead of the midpoint, the relevant distances
+are then $O_P(\sqrt{w_n}+\mathrm{mesh})$, allowing for interpolation
+between knots. With $w_n=n^{-1/2}$ and fine grids this gives an
+$n^{-1/4}$ boundary scale for localization. It does not establish a
+universal area rate or a matching lower bound. A linear stretch can
+retain first-order gains, since the strict midpoint gap vanishes.
+The assumptions on the actual path-tail edges still need checking.
+
+*Size of the end zones (heuristic).* Suppose $R(0)=0$, the initial
+slope is finite and positive, $|R''(t)|\to\kappa\in(0,\infty)$ as
+$t\downarrow0$, and $L=R-w$ clipped at zero in a smooth approximation. The hull's first chord from the origin touches $L$ where
+$R-tR'=w-tw'$, that is $\tfrac12\kappa t^2\approx w-tw'$. A half-width
+that stays constant at $n^{-1/2}$ gives contact at order $n^{-1/4}$.
+If instead $w=c\sqrt{t/n}$ outside the first few observations, then
+$w-tw'=w/2$. Contact is at order $n^{-1/3}$. The lift inside this
+zone is of order $n^{-2/3}$ and vanishes at contact itself. The chord
+then saves area of order $n^{-1}$, a share of order $n^{-1/2}$ if
+total area scales as $n^{-1/2}$. This calculation omits random
+fluctuations of the edges and any growth in the critical value. This does not cover an ROC with unbounded slope at zero,
+which includes the equal-variance binormal.
+
+*Measured.* At a fixed cutoff the share of step area removed on
+equal-variance binormal truths falls from 150 to 1,500 per class as
+.067 to .030, .105 to .044 and .239 to .120 at AUC .80, .95 and .99
+([regional table](literature_references.md), §H.6). It falls by similar
+factors below FPR .1 and in the middle. These sizes do not identify a
+rate or a single region responsible for the gain.
+
+**A quantitative bound for lower knots.**
+Write $l_i$ for the lower constraints with the final value replaced by
+one. On a region where $R''\le-\kappa<0$, suppose the errors
+$e_i=l_i-R(t_i)$ satisfy
+$|e_i-e_j|\le a\sqrt{|t_i-t_j|}+b$ for all knots in the region.
+For any knot $i$ whose two supporting hull vertices are also there,
+$$
+ M(t_i)-l_i \ \le\ b+\sup_{u\ge0}
+ \left(a\sqrt u-\tfrac12\kappa u^2\right)
+ = b+\frac{3a^{4/3}}{2^{7/3}\kappa^{1/3}}.
+$$
+Indeed average the tangent upper bound for $R$ at $t_i$ over the
+two vertices with their interpolation weights. The linear terms
+cancel. Bound each error increment separately and maximize in the
+distance $u$. Thus $a=O(\sqrt{\log n/n})$ would yield the familiar
+$(\log n/n)^{2/3}$ scale plus $b$. This is a conditional deterministic
+result. Neither that modulus for the actual lower edge nor uniform
+curvature at the ends is established. It says nothing about upper
+edge savings. Measure long hull chords, boundary contributions and
+both edges separately in A.
+
+**A finite-rank obstruction to confirming a turn bound.** At fixed
+sizes, every rank law can be approximated arbitrarily closely by laws
+with more than any fixed number of turns. Mix the positive placement
+CDF with weight $\eta$ of a staircase having sufficiently many distinct
+interior jumps. Between consecutive jumps there is positive horizontal
+travel. The direction thus alternates between vertical and a strictly
+smaller angle arbitrarily many prescribed times. Coupling the original
+and mixed placements changes the observed path with probability at
+most $1-(1-\eta)^m\le m\eta$. The jumps can be realized by gaps in the
+negative score support. Consequently any rank-based procedure that
+declares a turn bound with probability at most $\delta$ under **every**
+violation also declares it with probability at most $\delta$ under
+every in-class law. This concerns an unrestricted alternative with
+no separation margin. It permits tests for evidence *against* the
+class and does not rule out adaptation under additional restrictions.
+
+**A quantitative obstruction to a runtime concavity switch.**
+Suppose a rank-based rule has continuum miss probability at most
+$\alpha$ on *all one-turn curves*, thus also if this guarantee holds
+on the two-turn class. Let $A$ denote the event that the rule returns
+a lower edge at least $t$ throughout some nonempty initial interval
+$(0,c)$, where $c>0$ may depend on the draw. Then
+$$
+ \sup_{R\ \mathrm{concave}}P_R(A)\le\alpha.
+$$
+In particular a branch imposing the exact concave lower envelope
+can be used at most this often, even on concave populations.
+
+*Proof.* For concave $R$, replace every positive placement $X$ by
+$\epsilon+(1-\epsilon)X$. This inserts a zero-height flat on
+$[0,\epsilon)$ followed by a horizontally compressed copy of $R$.
+The slope starts at zero, rises and then decreases, with an initial
+atom of $R$ becoming a vertical segment at $\epsilon$. Thus at most
+one turn is needed. Event $A$ always misses this curve somewhere in
+$(0,\min(c,\epsilon))$. Couple the negatives and the rule's random
+seed. Each positive moves by at most $\epsilon$, so the probability
+of any label crossing is at most $nm\epsilon$. Therefore
+$P_R(A)\le\alpha+nm\epsilon$. Let $\epsilon$ decrease to zero.
+Every concave ROC lies above the diagonal by the endpoint chord.
+
+This argument is specific to a continuum restriction. A native step
+rule whose first open interval has lower edge zero, or a rule valid
+only on a separated model family, does not satisfy the same premise
+about the projected branch. The [router probe](../workstreams/pathtail/router_probe.txt)
+is empirical evidence on a different, stepped rule.
+
 ## 10. Open questions
 
 1. A finite-sample bound that retains the averaging window, to replace
@@ -813,6 +1331,12 @@ move. This is untested.
    sizes and other $\alpha$ is an empirical question first.
 6. The full text of Frey and Zhang, to compare their extremizers with
    §2 before claiming the pointwise law.
+7. Whether the path-tail edges satisfy the consistency and
+   equicontinuity conditions of §9.7, and the area rate of the concave
+   gain, including unbounded slope at the ends and straight stretches.
+8. How close the band comes to the area bound of §9.6 on a rich panel.
+   The five-curve value at 15 per class has not been compared with the
+   mean area of any band under the same mixture.
 
 ---
 
@@ -1360,7 +1884,7 @@ survival $\exp(-2c+o(1))$. For $H$ and $H^+$ use bulk equivalence at
 $\ell=c/(T_hb)$, for which $e^{-2b}=o(\ell)$ still holds, the strips
 of F.1, and $H^+\le g(A)$.
 
-## Appendix G. Two finite verifications
+## Appendix G. Finite verifications
 
 ### G.1 Certified outer evaluation of the majorant
 
@@ -1409,3 +1933,45 @@ and the two tied paths now fail strictly at their interior minimizers.
 Each path has probability at least $(1-\eta)^5/252$.
 [`constant_checks.py`](experiments/path_tail_20261223/constant_checks.py)
 verifies these inequalities in exact arithmetic.
+
+### G.3 A two-turn counterexample at 15 per class
+
+For $n=m=15$ the [stored local two-inflection
+level](experiments/path_tail_inflection_20261223/levels.json)
+$\beta=Q(2.05)$ gives **coverage below .94966** on the ideal $H^+$
+band. This also rules out a uniform .95 claim for direct $H$ at that
+cutoff. A finite outer approximation or outward step extension can
+widen the band and needs its own check.
+
+Take $q=.5073665$, $w=1-q$ and follow the completed graph
+$$
+ (0,0)\to(0,w)\to(q,w)\to(q,1)\to(1,1).
+$$
+Its successive slopes $\infty,0,\infty,0$ change direction twice.
+Independent $D\sim{\rm Bin}(15,q)$ and $E\sim{\rm Bin}(15,w)$ give the
+observed path with $D$ copies of $E$ followed by $15-D$ copies of $15$.
+
+At $(0,w)$ and $(q,1)$ the upper majorant equals the raw upper score.
+On $t=0$ the extremal null reduces to the inclusive lower tail of
+$J$, and the observed threshold is that tail at $p_1$. On $r=1$ it
+reduces to the inclusive upper tail of $I$, with threshold given by
+the first index satisfying $p_{I+1}=m$. Hence $H_U=A_U$ on these
+axes and monotonicity gives the same equality for $H_U^+$. Strict
+failure excludes the point even after taking the closed interval hull.
+Indeed $H_U$ is upper semicontinuous by its finite inclusive sum and
+the supremum over closed order rectangles preserves this property.
+
+At the foot $(q,w)$ use $H_L^+\le g(A_L)$. Summing the 256 count
+masses gives the following disjoint contributions, rounded for display.
+
+| Sufficient condition for failure | Probability |
+|---|---:|
+| Either upper score below .02018221 | .039956094351 |
+| Neither of those events and $A_L(q,w)\le .00295$ | .010388346413 |
+
+Both force a strict miss since $g(.00295)<.02018221<Q(2.05)$.
+The sum exceeds .05034. The [rational check](../workstreams/pathtail/check_witness.py)
+computes the three scores from the path, bounds $e^{5.84}$ from below
+by its degree-17 partial sum and bounds $e^{-u}$ from above by its
+degree-18 Taylor polynomial in the normal integral. No simulated ranks
+or mesh enter this inequality.

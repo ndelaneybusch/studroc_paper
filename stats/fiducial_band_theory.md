@@ -2675,6 +2675,11 @@ distinguish those results from a guarantee for the existing trim.
    proves that validity alone does not preserve the desired geometry.
    Quantifying the gains from cell refinement and an improved fixed
    predictor is now a bounded next project.
+   [Path-tail §9.6](path_tail.md#96-a-lower-bound-on-expected-band-area)
+   gives a finite-panel expected-area benchmark for rank-based interval
+   bands. It uses §12.7's exact polygon likelihood, a specified reference
+   law and randomized decisions. Tightness for the larger class and the
+   area gap for M3 remain open.
 4. **Honest adaptation and error allocation.**
    A router needs control of the selected fiducial failures in (12.3),
    not just marginal coverage estimates within AUC/sample-size cells.
