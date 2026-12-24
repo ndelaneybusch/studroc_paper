@@ -22,15 +22,18 @@ $\ell D(h)\to\infty$ have worst-case coverage tending to zero.
 Those with $\ell D(N)\to0$ have worst-case coverage tending to one.
 
 This concerns the unsampled continuum band and the unrestricted class.
-The extremizing sequence may change with sample size. The theorem gives
-neither a limiting constant nor a table for small samples. No claim
+The extremizing sequence may change with sample size. For a proposed proof of the limiting
+constant on the raw and local scales see [the survival argument](path_tail_constant.md).
+The [concavity note](path_tail_concavity.md) treats a restricted
+class and gives an exact finite-sample counterexample. Neither
+asymptotic calculation supplies a small-sample guarantee. No claim
 about necessity for a coarser grid, a fixed smooth ROC, or a
 data-dependent cutoff follows.
 
 **Extensions below.** Section 4 closes the imbalance gap: for
 $\log N\le h^{1/50}$ the order is
-$1/[\log N\,\log\log N\,\log\log h]$. Section 5 identifies the limit
-object and conjectures the constant, $\ell^*D(h)\to-\log(1-\alpha)/4$
+$1/[\log N\,\log\log N\,\log\log h]$. Section 5 motivates the candidate
+constant, $\ell^*D(h)\to-\log(1-\alpha)/4$
 at equal sizes. Section 6 treats smooth curves. Section 7 shows that
 sample sizes below about $10^6$ are in a different, resolution-limited
 regime, and reports staircases worse than any found by search.
@@ -340,7 +343,9 @@ as in §1, up to $1/K_C$ on the other factor. This gives
 $$
  P(M_CY_C<\ell)\le CK_C\ell\,[1+\log^+(1/(K_C\ell))].
 $$
-The right side is concave and increasing in $K_C$. Jensen's inequality
+Use $x(1-\log x)$ up to $x=1$ and the constant one thereafter,
+with $x=K_C\ell$, increasing the overall constant if necessary.
+This envelope is concave and nondecreasing. Jensen's inequality
 over at most $K_s$ rows, and the two directions, yield
 $$
  W_{n,m}(\ell)\le C\ell K\,[1+\log^+(K_s/(K\ell))].
@@ -411,7 +416,12 @@ with the new level. The last case is the reason for truncating the
 short coordinate. Without it the count $B$ clumps on a few large
 values of the short class's tail and the second moment diverges.
 
-## 5. The limit object and a conjectured constant
+## 5. The Gaussian limit and the flux heuristic
+
+The [survival proof](path_tail_constant.md) gives a different route to
+the leading worst-case constant. It also shows why a single Poisson
+approximation cannot apply to every path. The calculation here is
+motivation and a numerical comparison.
 
 **Limit object.** In the Gaussian range the standardized count
 processes of the two classes converge, in log-odds time
@@ -426,9 +436,10 @@ $$
  \inf_\lambda\bar\Phi(X(\tau_1(\lambda)))\,\bar\Phi(Y(\tau_2(\lambda))).
 $$
 
-**Flux formula.** Each process solves $dX=-\tfrac12X\,d\tau+dW$. At
-high levels, excursions of a stationary reversible diffusion into a
-set begin at the rate of the outward drift flux through its boundary.
+**Flux heuristic.** Each process solves $dX=-\tfrac12X\,d\tau+dW$.
+Consider the drift flux as a candidate high-level rate for clusters
+of excursions. Brownian paths can recross immediately, so a literal
+count of all boundary crossings is inappropriate.
 Let $h_\Phi=\varphi/\bar\Phi$ be the normal hazard and
 $z_\ell=\Phi^{-1}(1-\ell)$. On the boundary
 $\bar\Phi(x)\bar\Phi(y)=\ell$ the normal is proportional to
@@ -446,28 +457,21 @@ time. That is the Pickands constant behind the Darling–Erdős and
 it gives the one-sample equal-local-level cutoff
 $-\log(1-\alpha)/(4\log n\log\log n)$ per side.
 
-**Three consequences.**
+**Interpretation.**
 
-1. *Shape does not matter.* The rate depends on the path only through
-   total log-odds travel on the two axes, $2\log n+2\log m$ in the
-   Gaussian range. Every fine staircase with separated corners is
-   asymptotically as bad as every other. The end zones add
-   $O(\ell L^6)$ by §1.
-2. *Conjectured constant.* Upper and lower excursions need opposite
-   signs and are asymptotically independent. If excursions are
-   asymptotically Poisson, uniformly over paths, then under polynomial
-   imbalance
-   $$
-    W_{n,m}(\ell)=1-\exp\{-2\ell\,\Psi(z_\ell)\log(nm)\,(1+o(1))\},
-   $$
-   so $\ell^*L^2\log(nm)\to-\tfrac12\log(1-\alpha)$. At equal sizes
-   $\ell^*D(h)\to-\tfrac14\log(1-\alpha)$. This is not proved. Under
-   stronger imbalance the excursions clump as in §4.2 and the
-   Poisson form fails.
-3. *The price of uniformity is one factor $\log\log h$.* On the
-   diagonal at equal sizes the score is a single normal tail of one
-   such process over time $2\log h$, with one-sample cutoff as above.
-   The ratio of the two cutoffs is $z_\ell^2/(2\Psi(z_\ell))\sim1/L$.
+1. The flux depends only on the two clock lengths. The actual
+   probability of any hit can depend strongly on the schedule.
+   [The broken-line example](path_tail_constant.md) travels both
+   full lengths with negligible limiting risk at the critical scale.
+2. For proportional clocks under polynomial imbalance the candidate
+   two-direction exponent is $2\ell\Psi(z_\ell)\log(nm)$.
+   Since $\Psi(z_\ell)\sim L^2$, the survival argument recovers
+   this leading term and bounds all other schedules. It does not
+   establish the lower-order terms in the flux formula.
+3. At equal sizes the unrestricted raw cutoff is smaller than
+   the diagonal cutoff by a factor asymptotic to $\log\log h$.
+   See [diagonal calibration](path_tail_concavity.md) for why a
+   population concavity restriction changes the leading order.
 
 **Check.** [`rate_checks.py flux`](experiments/path_tail_20261223/rate_checks.py)
 simulates both processes for time 12 each on a mesh of $2.5\times10^{-4}$
@@ -485,10 +489,10 @@ Agreement improves with the level, as a first-order rate should.
 
 ## 6. Smooth curves in the same limit
 
-On a regular curve the limiting score is a normal tail of the
-unit-variance mixture $vX+wY$ of §6 of the band notes. Its local
-correlation is $1-\tfrac12(v^2d\tau_1+w^2d\tau_2)$. By the
-one-process flux, the expected number of excursions per direction is
+On a fixed regular interior the limiting score is a normal tail of the
+unit-variance mixture $vX+wY$ of §6 of the band notes. With locally Lipschitz weights its local
+correlation is $1-\tfrac12(v^2d\tau_1+w^2d\tau_2)$. The
+one-process flux suggests a leading exponent per direction of
 $\tfrac12z\varphi(z)\,I(R)$ with
 $$
  I(R)=\int v^2\,d\tau_1+w^2\,d\tau_2 .
@@ -496,7 +500,7 @@ $$
 This is a variance-weighted mean of the two log-odds speeds. For the
 diagonal at equal sizes $I=2\log h$.
 
-- **A staircase beats every smooth curve twice.** It collects the sum
+- **Resolved corners versus a regular projection.** It collects the sum
   of the two speeds where a smooth curve collects their weighted
   mean, and its product boundary carries $\Psi(z)$ in place of
   $z^2/2$.
@@ -506,10 +510,12 @@ diagonal at equal sizes $I=2\log h$.
   on the slow coordinate and $I$ falls. This matches the lower
   critical scores at high AUC, 2.31 against 2.58 for binormal .99
   and the diagonal at 300 per class.
-- **Is the diagonal least favourable among regular curves?** A case
-  analysis by quadrant of the logit plane suggests that no regular
-  curve exceeds $2\log h$ to first order at equal sizes, and that many
-  tie. This is unproved and is an asymptotic statement only.
+- **Effective length.** The [potential argument](path_tail_constant.md)
+  proves the sharp diagonal bound on a common logit window. This alone
+  cannot order suprema. The [concavity argument](path_tail_concavity.md)
+  controls changes in the projection angle and shows where the
+  finite-sample version fails. Unrestricted smooth sequences can still
+  approximate the worst staircases.
 
 **These asymptotics are far away.** The score averages the path over
 the fresh count's window, of log-odds width $1/\sigma_t$ with
@@ -580,5 +586,7 @@ diagonal (`rate_checks.py floor`).
   points, $A_U(t,r)\ge P_t(I\ge D_{t'})\,P_r(J\le E_{r'})$, because
   $I\ge D_{t'}$ puts the next negative beyond $t'$. Maximizing over
   the witness $(t',r')$ lets a smooth stretch trade one factor
-  against the other. On a separated staircase the maximum is attained
-  at the corner itself, so nothing is lost there.
+  against the other. At well-separated corners the
+  witness at the corner itself is asymptotically sufficient under
+  the count separation conditions of §2. At finite separation the
+  maximizing witness can move.

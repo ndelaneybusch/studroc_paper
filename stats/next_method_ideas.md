@@ -10,7 +10,7 @@ blurred together.
 | Claim | Level | Status |
 |---|---|---|
 | **Near nominal on regular curves** | From the diagonal ROC, on the local scale of §4 | Best calibrated band we have. Coverage .947–.973, .82–.88 and .55–.65 at nominal .95, .80 and .50 on the main suite's families at 50/50 and 90/10 |
-| **Covers every ROC** | From the worst staircase found | Searched, not proved. .73–.94 of M3's area on nine shapes at 50 and 150 per class. The [rate theorem](path_tail_rate.md) gives the order of the honest level, not its constant |
+| **Covers every ROC** | From the worst staircase found | Searched, not proved. .73–.94 of M3's area on nine shapes at 50 and 150 per class. The [asymptotic constant](path_tail_constant.md) does not certify these finite levels |
 | **Finite-sample theorem at a stated level** | A different band: a rounded class region with a local certificate (§5) | Proved up to floating-point error. .86–1.10 of M3's area at 300 per class |
 
 **Recommendation.** Develop the path-tail band with local levels as the
@@ -70,6 +70,17 @@ cloud, completion rule or corner patch. The proofs are in
 - **The honest common level has order** $1/[\log h\,(\log\log h)^2]$, with
   $h=\min(n_0,n_1)$, under polynomial imbalance. On the normal scale, the extra
   cost over a one-sample Berk–Jones band vanishes as $h$ grows.
+
+**Theory update.** The [survival argument](path_tail_constant.md)
+derives the proposed limiting constant on both scales. Dense staircases
+with proportional logit clocks attain the bound. Dense staircases that
+traverse mostly one axis at a time can have negligible risk at the same
+cutoff. The [concavity argument](path_tail_concavity.md) gives a
+separate reason for diagonal calibration when the **population** ROC
+is concave. At five per class the largest exact diagonal cutoff for
+95% can still give coverage below 94.5% on a strictly concave curve
+arbitrarily close to the diagonal. Keep the empirical and asymptotic
+claims separate.
 
 ### 3.2 Coverage on the paper's own families
 
@@ -269,9 +280,11 @@ close the thread.
    $H$ by at least 3% on held-out shapes.*
 5. **Exact region band:** position-dependent regions and longer look-back.
    *Stop if it cannot reach M3's width at AUC .99.*
-6. **Theory:** a finite-sample constant for the staircase level, and a proof that
-   the diagonal is nearly least favourable for concave ROCs. A search with up to
-   six pieces found critical scores only 1–3% above the diagonal's.
+6. **Theory.** Independently audit the two limit proofs, especially the
+   uniform treatment of bends. Seek a finite-sample bound retaining the
+   binomial averaging window. For concave ROCs, quantify the extra error
+   from discrete calibration atoms and compare with the 1–3% critical-score
+   excess seen in the search over up to six pieces.
 
 ## 10. Directions to set aside
 

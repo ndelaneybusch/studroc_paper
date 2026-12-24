@@ -17,13 +17,25 @@ establish sharp one-sided undercoverage in quantile melding.
 identity, reproduces their example and distinguishes the pointwise
 problem from simultaneous calibration along an unknown curve.
 
-**Calibration results.** The [worst-case rate proof](path_tail_rate.md)
-gives matching orders for polynomially imbalanced samples. Its later
-sections extend the order to stronger imbalance, conjecture the
-constant, and show that practical sizes are limited by the number of
-separable corners, about $.7\sqrt h$. Section 7
-shows why direct pointwise recalibration can disconnect a tube and
-derives a monotone repair for a bounded number of jumps.
+**Calibration results.** The [rate note](path_tail_rate.md) treats
+imbalance and the resolution of finite staircases. Two proposed proofs
+address sharp asymptotic calibration under polynomial imbalance:
+[unrestricted scores](path_tail_constant.md) and [concave ROCs](path_tail_concavity.md).
+At equal sizes $n$ put $b=\log\log n$, $d=-\log(1-\alpha)/(4\log n)$.
+The entries below are asymptotic equivalents of the maximal honest
+deterministic cutoff in the respective class.
+
+| Population class | Raw $A$ | Local $H$ or monotone $H^+$ |
+|---|---:|---:|
+| Unrestricted | $d/b^2$ | $d/b$ |
+| Concave | $d/b$ | $d$ |
+
+Changing score scale and restricting the population class have different
+effects. Deep in the interior $H$ near its threshold behaves like
+$g(A)$, so the larger local cutoff largely compensates for the scale
+change. Concavity instead limits the number of dangerous bends.
+These are strict continuum limits. Do not use this table as a numerical
+calibration rule. Section 7 gives the local scores and their inversion.
 
 ## 1. Inversion and the order on paths
 
