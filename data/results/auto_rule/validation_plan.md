@@ -96,10 +96,10 @@ uv run python stats/experiments/auto_rule_surface.py fit
 
 **Decision after steps 1–4 (29 November 2026).** `auto` adopts the two-check alternative, `n_min * (1 - AUC) >= 55 and 1 - AUC >= 0.057 * sqrt(ratio)`, but applies its ceiling only up to a larger class of 10,000. Above that size only the corner count applies. Step 3 found no excess outside the ceiling there, and no benefit from the hybrid. The reasoning and what the decision accepts are in [`hybrid_band.md` §4.4](../../../stats/hybrid_band.md#44-auto-routing-between-the-unfloored-and-hybrid-bands). Sections 1–7 above still score the study's recommended rule.
 
-**Step 5: the adopted rule at high AUC above a larger class of 10,000 (considered, not planned).**
+**Step 5: the adopted rule at high AUC above a larger class of 10,000 (deferred in the original study).**
 
 - **The question.** Without the ceiling, the adopted rule admits 1,574 grid settings above a larger class of 10,000 where the model's best estimate exceeds 5%. They lie mostly above AUC 0.95. Step 3's outside cells reach only AUC 0.97.
-- **Why it is not run: the misses there are too small to matter.** Existing draws measure each miss's size, the largest distance in TPR between the true ROC and the band:
+- **Evidence behind deferral.** Existing draws measure each miss's size, the largest distance in TPR between the true ROC and the band:
 
   | Larger class | AUC | Unfloored misses | Median | 90th percentile | 99th percentile |
   |---|---|---|---|---|---|
@@ -110,7 +110,24 @@ uv run python stats/experiments/auto_rule_surface.py fit
 
   - **At the model's worst shapes.** The draws nearest them are Student-t with 3–7 degrees of freedom, positives as the minority, and AUC 0.98 or more. There 6 of 75 missed: 8.0%, interval 3.0–16.6%. That is consistent with the model, but none of those misses exceeded 0.01 in TPR.
   - **The hybrid would not recover them.** In step 3's paired cells the hybrid fixed 21 of 134 unfloored misses, all smaller than 0.0035, and added 15 of its own. After thinning its area is slightly smaller than the unfloored band's, not larger. Most misses lie in the interior, at a median FPR of 0.15–0.30, where a floor at the ends does not act.
-- **Consequence.** Above a larger class of 10,000, the unfloored band may exceed the nominal miss rate at very high AUC, but by amounts no plot would show. A user who wants the floor can still request the hybrid. The candidate cells are kept in `cells_validation_high_auc.csv`, with model estimates of 6.5–22%.
+- **Consequence.** Above a larger class of 10,000 the unfloored band may exceed the nominal miss rate at very high AUC. Small median errors leave uncertainty about both frequency and severity in the tail. The candidate cells are kept in `cells_validation_high_auc.csv`, with model estimates of 6.5–22%.
+
+**Possible follow-up.** Rounds 8–10 provide development evidence.
+The [path-tail X designs](../../../workstreams/pathtail/recipes.md#bx--compare-width-and-find-practically-important-misses)
+look especially informative for the sparse high-AUC question in step 5.
+A useful comparison would use fresh paired draws for
+the adopted rule, the unfloored band and the default hybrid. Record the
+actual empirical-AUC branch, minority orientation, strict misses, FPR
+location, maximum and integrated TPR deficit, step area and runtime.
+Report the earlier tolerance separately. Keep resource failures visible.
+These targeted cells can reveal weaknesses beyond the ceiling. They
+cannot validate the whole routing domain.
+
+Where large cells are affordable, consider the [paired budget study](../../../stats/fiducial_band_theory.md#132-concrete-proof-and-experiment-targets)
+to separate cloud size from trim resolution. Testing the frozen rule
+on independent families under the [proposed Phase C design](../../../stats/sota_plan.md#6-phases-b-and-c-outline)
+would help establish its practical scope. The known ramp is a separate
+diagnostic. Pure ELL remains the choice for a distribution-free guarantee.
 
 **Without new draws.**
 

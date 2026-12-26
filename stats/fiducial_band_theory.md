@@ -2839,7 +2839,26 @@ inversion remain open.
 
 ### 13.2 Concrete proof and experiment targets
 
-The corresponding work sequence is:
+**When does thinning start to matter?** [Section 6.2a](#62a-when-the-trim-cannot-keep-up-with-the-output-grid)
+settles the strict native-grid limit under its assumptions when
+either budget stays bounded. The practical question is when a change
+in computation buys appreciable protection. A useful pilot would pair the diagonal
+with a smooth increasing ROC at sizes on both sides of the production
+thinning threshold. The sparse [router checks](../data/results/auto_rule/validation_plan.md)
+could serve as a separate stress panel. Crossing the default and a larger
+draw count $M$ with the default and a denser set of trim columns $B$
+helps identify which budget limits coverage. An all-column arm is useful
+where affordable. Sharing labels and nested clouds while holding the output
+grid and trim fraction fixed should make small differences easier to see
+for both the fiducial and tightened hybrid procedures.
+
+Record actual $M,B$, selected depth, strict whole-grid and regular
+interior coverage, miss location and magnitude, step area and cost.
+Report paired effects of increasing each budget alone and both together.
+Keep the legacy tolerance separate. A recovery over the tested range
+cannot establish that growing both budgets suffices asymptotically.
+
+The remaining experiments address distinct questions.
 
 1. **Full-bracket fiducial variant with frozen trimming.** Keep the
    production cloud and trim index, then use bracket edges instead of
@@ -2847,8 +2866,9 @@ The corresponding work sequence is:
    area cost. Compare against $C=1$, the frontier hybrid, and M3 on
    prospective slivers, hooked curves, jumps, ties, and imbalance.
    Can it remove lower-edge failures without M3's full projection cost?
-   It may still lack uniform honesty.
-2. **Exact-cut hybrid as a diagnostic experiment.** Compare (10.1) and
+   Measure the finite-sample trade-off. At the same depths the full
+   brackets share the bounded-budget obstruction in §6.2a.
+2. **Exact-cut hybrid as a secondary ablation.** Compare (10.1) and
    (10.7), with prespecified budgets, against the empirical frontier.
    Separate coverage gained inside the new margin from failures left
    in the interior. Record post-closure area and both directional events.

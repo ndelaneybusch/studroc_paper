@@ -43,19 +43,19 @@ works for a frozen rule. Calibrating a cutoff by order statistics
 also requires nesting across levels, which remains open for the
 adaptive hybrid.
 
-## The few things that are fixed
+## What makes the evidence persuasive
 
-Each protects something that cannot be repaired afterwards. Everything else is yours to change.
+The design can change as you learn. These are the questions a reader will need answered, whatever route you take.
 
-| Commitment | Why |
+| Question | What helps |
 |---|---|
-| **Score the band you would ship**, on the whole completed graph, both sides of every jump | We misled ourselves twice by scoring something slightly different |
-| **Data that helped choose something cannot also confirm it.** Explore as freely as you like, then confirm on fresh draws | This is what makes the final number mean anything |
-| **The cutoff and the declared class may depend on sample sizes and α, not on the observed ROC**, unless you have a new proof | Letting the data pick the concave class collapsed coverage, to between .00 and .19 on ordinary non-concave curves. [Theory §9.7](../../stats/path_tail.md#97-what-a-concave-declaration-buys) explains part of why |
-| **Report what you ran**, including failures, with counts, seeds and intervals. Call an inconclusive result inconclusive | One key table is unusable today because nobody saved its sample size |
-| **Claim only what was tested.** A pass on searched curves is not a proof for the class | The class itself is an assumption that data can never confirm |
+| Which band did we evaluate? | Score the returned edges on the completed graph, including both sides of jumps. Twice we got misleading answers from a slightly different band. |
+| How independent is the check? | Fresh draws after selection give a clean answer. If you use an adaptive design, explain how the uncertainty accounts for selection. |
+| How was the class chosen? | Our theory assumes the class and cutoff are chosen independently of the observed ROC. Choosing concavity from the data drove coverage down to .00–.19 on ordinary non-concave curves. [Theory §9.7](../../stats/path_tail.md#97-what-a-concave-declaration-buys) explains part of why. |
+| Could someone check the result? | Counts, seeds, intervals and failed cases are particularly useful. One key table is unusable today because nobody saved its sample size. |
+| How far does the result reach? | A panel check speaks to those curves. A guarantee for the whole class takes a separate argument. |
 
-**Ask the user** before spending beyond the approved compute, changing what the paper would claim, or giving up on the method. No cluster allocation exists yet, so agree one first. Otherwise, keep going and tell them what you decided.
+No cluster allocation exists yet. Within the compute available, use your judgment about where to go next. A change in the paper’s central claim or a need for additional resources is worth discussing with the user.
 
 ## Where the value is
 
@@ -64,9 +64,9 @@ Five questions decide the outcome, roughly in order of how much they matter. The
 ### 1. How much width is the step output wasting?
 
 - **What we think:** probably a lot at small samples. The returned band misses only 2.5–3.0% on its stored hard curves where 5% is allowed. Those curves were not searched against the returned band, so the true slack may be smaller.
-- **First look:** recipe K. Cheap, and it changes everything downstream, so do it before any large search.
+- K is a cheap early check if grid choice could change the search. Exact calculations on a few small designs may settle the question just as well.
 - **Your options:** denser FPR knots. FPR and TPR knots together, which restores symmetry between the classes. Evaluating wherever the band bends. The cheap monotone envelope in recipe P4, if the reference majorant is too slow. Something we did not think of.
-- **Worth knowing:** any change to the band changes its cutoff. Compare options at matched miss rates, never at the same cutoff.
+- Holding the cutoff fixed helps isolate the effect of the grid. Matching miss rates answers the practical width question. A change to the returned band can change its calibration.
 
 ### 2. Have we found the hardest curves?
 
@@ -85,7 +85,7 @@ Five questions decide the outcome, roughly in order of how much they matter. The
 
 ### 4. How much better could any band be?
 
-- **First look:** H gives a lower limit on the area of any valid rank-based band on a set of curves. If we are already within a few percent, stop tuning and spend the effort on validation. If the limit is far below us, that is inconclusive, because a small panel gives a weak limit.
+- H is especially useful when an expensive search hinges on a small gain. On the five-staircase check at 15/15 the [area lower bound](../../stats/path_tail.md#96-a-lower-bound-on-expected-band-area) rises from .15156815 to .20816475 for native outward steps. Consider repeating H on C’s finalists with K’s representation. Ruling out 3% on that mixture might redirect effort toward another grid or a population where smaller gains matter. A cheap O pilot may answer the practical question faster. Neither calculation validates coverage.
 - **Where extra width might be:** combining the raw and local scores (O), a cutoff that varies along the curve, or spending the error differently between the two edges. We expect a few percent at most. We could be wrong, since nobody has measured the headroom.
 
 ### 5. Which assumption should the user declare?
@@ -94,11 +94,11 @@ Five questions decide the outcome, roughly in order of how much they matter. The
 - **Concave ROCs** allow a much narrower band at high AUC and small samples (30% less area at AUC .99 and 15 per class, 12% at 1,500). Offer it as a declared option, not a default. Recipes A and I.
 - This is the user's call. Bring them the price of each choice, not only a recommendation.
 
-## A route, not a railway
+## One possible route
 
 **Get oriented** (P, K, and R at 15 and 50) → **pilot search** on six sizes (S, F, C) → **pause and rethink** → widen, change course or stop → **confirm** (G, D/J, V) → **paper comparison** (B).
 
-The pause matters most. After the pilot you will know more than this document does. Write a page for the user: what surprised you, which question above now matters most, and what you would do with the rest of the budget. Then re-plan. The remaining stages in recipes.md are what we would do if nothing surprised us.
+The pilots should tell you which question now deserves attention. A short note on what surprised you and how it changes the next experiment will help others follow the reasoning.
 
 **Budget.** The recipes add up to about 4,800 CPU-hours at their caps, none of it allocated and all of it guessed before timing anything. Once a total is agreed, treat the split as a portfolio:
 
@@ -137,13 +137,13 @@ The recipes contain many cutoffs: 3% of area, .03 in $z$, 1% disagreement, a 20%
 
 | Default | What it protects | Reasonable alternatives |
 |---|---|---|
-| Drop a refinement under 3% of area | Complexity nobody will thank us for | Keep it if it is free to implement, or concentrated where users need it |
-| Search gain must be under .03 in $z$ | A cutoff that keeps moving | Accept a larger gap and widen by it, if the area cost is small |
+| Look closely at savings under 3% of area | Complexity nobody will thank us for | Keep it if it is free to implement, or concentrated where users need it |
+| Search gains around .03 in $z$ | A cutoff that keeps moving | Accept a larger gap and widen by it, if the area cost is small |
 | Fast and reference code agree within 1% | Silent bugs | Zero disagreement on tiny exact cases matters more than the 1% |
-| Surface must pass every held-out size | Overpromising | Use direct or on-demand cutoffs, or restrict the sizes offered |
-| Stop when a budget cap is reached | Someone else's compute | Move money between stages. Ask if the total must grow |
+| Check transfer at each held-out size | Overpromising | Use direct or on-demand cutoffs, or restrict the sizes offered |
+| Reassess spending at each stage | Someone else's compute | Move money between stages. Ask if the total must grow |
 
-**Keep a second chance at validation.** The default V has one panel, and one failed cell ends the wave. Instead, before looking at anything, set aside **two** independent panels of unseen curves, each from a generator and seed you fix now, and split the 1% error between them, .006 and .004. If the first stalls, you can diagnose, fix, and try once more without cheating. At 20,000, 32,000 and 20,000 draws per cell (α = .05, .20, .50) the chance of a false stall is under .1%, against about 13% at the original draws, if true misses are at 95% of their allowance. The first panel then needs 18,885, 25,464 and 9,979 covered draws per cell, and the second 18,889, 25,474 and 9,989.
+**If a second attempt seems likely,** consider reserving two independent validation panels before examining either. One way to share the 1% error between attempts is .006 and .004. If the first stalls, you can diagnose, fix, and try once more without cheating. At 20,000, 32,000 and 20,000 draws per cell (α = .05, .20, .50) the chance of a false stall is under .1%, against about 13% at the original draws, if true misses are at 95% of their allowance. The first panel then needs 18,885, 25,464 and 9,979 covered draws per cell, and the second 18,889, 25,474 and 9,989.
 
 **Consider buying a stronger claim.** That gate shows coverage above .94, not .95. If the cutoff is set for 4.5% misses instead of 5%, a curve sitting exactly there passes a direct test of ".95 or better" 99% of the time with 40,000 draws (38,102 needed). We estimate the price at about 1.5% of area. That may be the best trade in the plan.
 
@@ -151,7 +151,7 @@ The recipes contain many cutoffs: 3% of area, .03 in $z$, 1% disagreement, a 20%
 
 - **The reference band is too slow.** Take the cheap envelope through its own calibration, or restrict the sizes. Never carry a cutoff from one band to another.
 - **The area advantage disappears** after honest calibration. Find out where it went: worst-case curve, step output, or safety margins. B's ledger is built for this. A band that wins only above AUC .9 may still be worth publishing.
-- **A hard curve turns up late.** Good. Add it, recalibrate, and use the second validation panel.
+- **A hard curve turns up late.** That may be the most informative result. If you revise the band in response, a fresh panel with error allowance for the retry can assess the revision.
 - **Your own idea looks better than ours.** Give it a small, fair test on the same paths, then back it from the reserve.
 - **Nothing beats the hybrid.** Say so plainly, with the evidence, and tell the user what you would try next.
 

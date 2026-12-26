@@ -210,7 +210,7 @@ other half:
   diagonal's as $\beta_2\approx\alpha/(\alpha/\beta_{\rm diag}+1.9)$, which reproduces
   the searched scores at the other four designs within .04 in $z$ at α = .05.
   This discrepancy is comparable to uncertainty in the searched targets.
-  The constant differs at α = .2 and .5. The proposed surface must pass
+  The constant differs at α = .2 and .5. A claim over the full proposed panel rests on
   a [one-sided test on every holdout](path_tail.md#95-calibrating-on-a-finite-panel).
   [§9.6](path_tail.md#96-a-lower-bound-on-expected-band-area) also gives
   a way to bound the room left for width optimization.
@@ -373,9 +373,12 @@ the region vary with position, using Frey's area objective.
 - **The diagonal level as the default.** It undercovers ordinary curves at small and
   moderate samples (§3.4).
 - **Hybrid refinements deferred during the path-tail comparison.**
-  Retain the current hybrid in evaluations. Revisit the zero-plateau
-  repair where such plateaus matter, and the [Frey floor objective](frey_ell_plan.md#81-objective)
-  where floor width is costly. Smooth-truth depth and router refits
+  Retain the current hybrid in evaluations. On routed development draws
+  record the recalibrated parent area alongside the hybrid area for the
+  [Frey saving bound](frey_ell_plan.md#maximum-saving-from-changing-the-floor).
+  The bound helps decide whether the likely gains justify more work
+  on the floor. The zero-plateau repair may help where such plateaus
+  matter. Smooth-truth depth and router refits
   would need fresh evaluation of the complete procedure.
 - **A runtime switch to a concave band.** Under a declared concave class the
   lower edge can be raised to its least concave majorant at no cost in coverage,
@@ -403,14 +406,14 @@ projection, and coarse versions were wider than M3. **Parked.**
 
 $\{R:T_R\ge\ell_\alpha(R)\}$ is exact at every α. The result in §6 suggests its
 envelope would be close to the staircase-level band, because the dangerous curves
-are rarely rejected. Compute it at 10–20 per class only to confirm that, then
-close the thread.
+are rarely rejected. A check at 10–20 per class could tell us whether that
+prediction holds and where the envelope loses width.
 
-## 9. Experiments, in order
+## 9. Promising experiments
 
-The [runner's guide](../workstreams/pathtail/README.md) takes precedence where the two
-differ. It sets out the open questions, a few fixed commitments, and landmarks, and
-leaves the route to whoever runs the work. [Worked recipes](../workstreams/pathtail/recipes.md)
+The [runner's guide](../workstreams/pathtail/README.md) describes what the pilots
+could teach us. Choose the order by asking which results would change the next
+decision. [Worked recipes](../workstreams/pathtail/recipes.md)
 give a default protocol for each stage. Thresholds below are prompts to look closer.
 Read each one from an interval, and save every result with its counts and seed.
 
@@ -418,16 +421,17 @@ Read each one from an interval, and save every result with its counts and seed.
    starts and direct optimization at 300–3,000 per class, for α = .05, .2, .5 and
    ratios to 19:1. Fit a smooth level table in $(n_0,n_1,\alpha)$, trying the form
    "diagonal level plus a fixed number of sharp tests" of path-tail §8.5 first.
-   *Stop if richer searches keep raising the level.*
-2. **Validate curve by curve on new shapes.** Rule fixed in advance: for every curve
-   the one-sided 99% lower limit must exceed .94, with 10,000 datasets each and
+   Continued gains from richer searches may be evidence against a stable table.
+   They could also point to an overlooked family of curves worth studying.
+2. **Validate curve by curve on new shapes.** One design uses a one-sided
+   99% lower limit above .94 on each curve, with 10,000 datasets each and
    curves from families not used so far. This checks a .94 floor at
    nominal .95. The fitted surface also faces a nominal all-pass test
    on its own frozen panel. See [the recipes](../workstreams/pathtail/recipes.md)
    for all levels and scheduled looks.
 3. **Full main suite, paired**, from 10 to 10,000, with ties and strict endpoints,
    including the high-AUC Student-$t$ region the router accepts above 10,000.
-4. **Production kernel in Rust.** The compiled prototype evaluates a dataset at 300
+4. **Consider a Rust kernel if throughput matters.** The compiled prototype evaluates a dataset at 300
    per class in about .06 ms using 14 threads. Include the monotone majorant of
    path-tail §4 and Appendix G.1.
 5. **Theory.** Audit both limit proofs, including the extension to a fixed number
@@ -436,11 +440,13 @@ Read each one from an interval, and save every result with its counts and seed.
 6. **Optimize the level surface** for expected area (§4). At two-inflection levels
    the raw scale is only 2–4% narrower than the local one up to AUC .8 and 5–16%
    wider at .95–.99 in the archived comparison. The smaller differences
-   are within search uncertainty. Bound the room for improvement at 15/15
-   using path-tail §9.6 before tuning. *Adopt only if it beats
-   $H$ by at least 3% on held-out shapes.*
-7. **Exact region band:** position-dependent regions and longer look-back.
-   *Stop if it cannot reach M3's width at AUC .99.*
+   are within search uncertainty. At 15/15 the lower bound in path-tail §9.6
+   can help price further tuning on the chosen panel. A 3% gain over $H$
+   on held-out shapes would be encouraging. Smaller gains at high AUC may
+   matter more than a larger average improvement near the diagonal.
+7. **Exact region band.** Try position-dependent regions and longer look-back.
+   M3’s width at AUC .99 is a useful early benchmark. If the gap persists,
+   check for advantages elsewhere before investing in a larger search.
 8. **Concave option** (§3.6). Step area by AUC on the four concave families up to 500
    per class, one design at 1,500, and contrasts at low AUC and with ties. Report
    coverage on the three non-concave families as the cost of a wrong declaration.

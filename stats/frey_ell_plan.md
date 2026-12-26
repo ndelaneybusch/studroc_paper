@@ -4,7 +4,11 @@
 derives the exact area added by the floor after tightening. Validation
 of a floor trained on that objective remains open. The
 [roadmap](next_method_ideas.md#6-ideas-these-results-closed) defers
-floor optimization pending the path-tail comparison.
+floor optimization pending the path-tail comparison. A cheap early check is the
+[maximum possible saving](#maximum-saving-from-changing-the-floor)
+on routed development draws. The standalone ROC-optimized
+comparison in [SOTA](sota_plan.md#41-confirmatory-comparisons) proceeds
+independently.
 
 See [Frey ROC bands](frey_band.md) for the specification, sharp separation benchmarks and a global optimization certificate.
 
@@ -307,7 +311,7 @@ Area of the hybrid with the optimized floor divided by the default hybrid's:
 - **A floor optimized on references with AUC at least 0.8** gained a further 2–4 points at AUC above 0.95 in the two larger imbalanced designs and cost up to 2% of floor-region width below 0.8. Overall area was about the same.
 - **Never wider on average**: the full-range floor was at or below the default hybrid's area in every AUC band of every design.
 
-Limits: 360 datasets per design (a standard error of 0.5–0.9 points on coverage); one level; the routed slice approximated by AUC bands because the rule is not fitted; miss direction not recorded. The floor was optimized for a surrogate (the window objective of §8.1), and the table reports geometric means of trapezoidal-area ratios, not the ratio of mean step-extension areas that §9.3 makes primary.
+The probe used 360 datasets per design (a standard error of 0.5–0.9 points on coverage) at one level. It approximated routing by AUC bands and omitted miss direction. It optimized the window surrogate of §8.1 and reported geometric means of trapezoidal-area ratios. The primary endpoint in §9.3 requires fresh calculation of mean step-extension areas.
 
 ---
 
@@ -335,14 +339,14 @@ The hybrid is at or above about 0.97 in every panel. Two features drive the desi
 
 ### 7.2 Zones
 
-The boundaries below are provisional and will be redrawn from the fitted rule. "Floored share" is the mean fraction of the grid in the floor region among routed datasets.
+The zones are working hypotheses. “Floored share” measures how much of the grid the floor touches. The area screen in §8.1 measures how much width it could save. The latter is more informative when deciding where to invest. The 3% and 5% figures below illustrate what might justify a cheap profile or a more costly implementation. Adapt them to the intended use and costs.
 
-| Zone | Class sizes | AUC routed to the hybrid | Floored share | Measured or expected gain in hybrid area | Decision |
+| Zone | Class sizes | AUC routed to the hybrid | Floored share | Measured or expected gain in hybrid area | Promising direction |
 |---|---|---|---|---|---|
-| Z0 | $`n_{\min} \lesssim 15`$ | All | About 0.9–1 | 8–12% (measured at 15/15 and 27/3) | Optimize. The floor is nearly the whole band, so this is an optimized exact band |
-| Z1 | $`n_{\min}`$ from about 15 to 150, total up to about 300 | Most; all at the smallest sizes, high AUC at the largest | 0.3–0.7 overall, 0.6–0.9 at AUC above 0.95 | 6–11% overall, 13–21% at AUC above 0.95 (measured) | Optimize |
-| Z2 | Total about 300 to a few thousand | High only: above about 0.9 at 300–1,000, above about 0.95 beyond | Not measured; expected 0.1–0.4 | Floored share times the 10–20% region gain, so perhaps 2–6% | Measure first (§9.4). Optimize only if the gain is at least 3% and a low-dimensional profile delivers it |
-| Z3 | Admitted by the rule, or total above the ridge | None, or a negligible floor | — | — | Keep ELL. Nothing to optimize |
+| Z0 | $`n_{\min} \lesssim 15`$ | All | About 0.9–1 | 8–12% (measured at 15/15 and 27/3) | A natural place to try optimization because the floor spans nearly the whole grid |
+| Z1 | $`n_{\min}`$ from about 15 to 150, total up to about 300 | Most; all at the smallest sizes, high AUC at the largest | 0.3–0.7 overall, 0.6–0.9 at AUC above 0.95 | 6–11% overall, 13–21% at AUC above 0.95 (measured) | Worth exploring if the gain survives actual routing |
+| Z2 | Total about 300 to a few thousand | High only: above about 0.9 at 300–1,000, above about 0.95 beyond | Not measured; expected 0.1–0.4 | Floored share times the 10–20% region gain, so perhaps 2–6% | A gain around 3% could justify exploring a low-dimensional profile (§9.4) |
+| Z3 | Admitted by the rule, or total above the ridge | None, or a negligible floor | — | — | ELL looks adequate unless routing exposes a sizeable cost |
 
 ### 7.3 How the optimization differs across $`n_0`$, $`n_1`$, AUC, and $`\alpha`$
 
@@ -355,7 +359,7 @@ The boundaries below are provisional and will be redrawn from the fitted rule. "
 
 ## 8. Derivation Design
 
-What has to be worked out before a floor can ship, in order.
+The sections below address different sources of uncertainty. Start where the answer is most likely to change the design.
 
 ### 8.1 Objective
 
@@ -387,6 +391,40 @@ zero weight for an absent interval. The [check](experiments/returned_band_checks
 compares both increments with production tightening for all 128 masks
 of a seven-knot example.
 
+#### Maximum saving from changing the floor
+
+This can be estimated without fitting a candidate. On the same routed draw
+let $W_P$ be the step area of the **recalibrated parent** used inside
+the hybrid and $W_H$ that of the default tightened hybrid. The
+standalone fiducial arm can use a different trim index. Save $W_P$
+directly. With routing, cloud, mask, parent and tightening fixed, every
+replacement floor has $W_\theta\ge W_P$ by the two increments above.
+Hence, on the routed distribution of §8.2,
+$$
+ 1-\frac{E W_\theta}{E W_H}
+ \le \frac{E(W_H-W_P)}{E W_H}.
+$$
+The right side prices the entire area the floor adds. A large floored
+share can cost very little when the parent already supplies most of
+the width.
+
+For a concrete example, take the zone, level, dispatcher and mixture weights of §9.3.
+Use paired development draws to estimate the ceiling as a ratio of
+weighted means. For the 5% decision, take a one-sided 95% upper
+confidence limit for $E[.95W_H-W_P]$ using the same weights and
+accounting for the sampling design. With independent draws from the
+target routed mixture a bounded-mean limit on $[-.05,.95]$ suffices.
+Adjust for multiple zone decisions if making a joint exclusion claim.
+A limit below zero rules out the proposed 5% gain at that confidence level.
+For another target $g$, use $(1-g)W_H-W_P$ with range $[-g,1-g]$.
+A smaller saving may still
+matter for a low-cost change or a particularly important population.
+Sparse routing or a loose upper limit leaves the question open.
+Keep validation
+draws separate and repeat the screen if the parent or router changes.
+
+#### Where optimization looks worthwhile
+
 **A descent step for the actual loss.** Each term is $\min\{z_+,C\}$.
 At the current fit keep whichever branch is smaller. The retained
 branch bounds the loss from above everywhere and agrees at the fit.
@@ -405,8 +443,10 @@ generate candidates for evaluation on $J$.
 
 **Selection.** Every candidate (each surrogate, several starts, ELL itself) is scored on $`J`$ with one shared set of training datasets and clouds, so the comparison is paired. The winner is then scored once on separate validation draws that played no part in generating or choosing it. A surrogate's own improvement is never reported as the hybrid's improvement.
 
-On the six probe designs, compare the three starting values and the
-descent step on stored tuples of labels, mask and recalibrated parent.
+A low-cost way to compare starting values is to replay stored
+tuples of labels, mask and recalibrated parent from the six probe
+designs. Descent on the exact loss looks especially useful where the
+surrogates disagree about which floor to try.
 
 ### 8.2 The routed distribution
 
@@ -421,17 +461,17 @@ P(p_i = j \mid D) = \frac{\sum_R \pi(R)\, P_R(p_i = j,\ D)}{\sum_R \pi(R)\, P_R(
 
 with $`D`$ the event of being routed to the hybrid. Averaging the unconditional laws $`M^R`$ with weights $`\pi(R \mid D)`$ gets the first effect and misses the second, and is generally a different law.
 
-**Procedure.** Estimate the objective from training datasets that have passed through the frozen dispatcher:
+**Procedure.** Freeze the [adopted two-check rule](hybrid_band.md#44-auto-routing-between-the-unfloored-and-hybrid-bands), including the ceiling exception above 10,000. Verify routing at the thresholds before collecting training draws.
 
 1. Draw curves from the shape library and datasets from each, at the pair $`(n_0, n_1)`$.
 2. Run the dispatcher. Keep the routed datasets, each with its label sequence, fiducial cloud, floor region, and recalibrated parent.
-3. Evaluate $`J`$ of §8.1, and the surrogate weights, as averages over the kept tuples.
+3. Record both step areas for the §8.1 screen. Where optimization looks promising, evaluate $`J`$ on the kept tuples and use surrogate weights only for starting values.
 
 This handles the routing selection and the dependence between the region and the ranks together, with no closed-form rank law needed.
 
 Consequences:
 
-- **The floor cannot be finalized before the admission rule is frozen.** A change to the rule changes $`D`$ and requires retraining. Until then the AUC-band approximation of §6 is exploratory.
+- **A new routing rule changes the target population.** Reassess the objective under the new rule. The old floor may still perform well, though its earlier routed results need fresh evidence. The AUC-band approximation of §6 is exploratory.
 - **The library fixes the shape prior $`\pi`$.** It is the seven suite families over their ranges, with some families held out for §9.3.
 - **Training and validation draws are separate** (§8.1), and neither is reused as confirmatory data.
 
@@ -496,29 +536,29 @@ For every shipped $`(n_0, n_1, \alpha)`$: joint coverage from the exact kernel a
 
 ### 9.2 Coverage of the hybrid with the new floor
 
-The question is whether the hybrid loses coverage when its floor is tightened (§5.3). Two criteria, both required.
+Two questions matter for a replacement (§5.3). How much coverage does the change cost, and is the resulting coverage adequate? The margins below are suggestions for a broad recommendation. Choose margins that reflect the intended use before drawing confirmatory data.
 
-- **Paired loss.** Both hybrids on one fiducial cloud per dataset. Count datasets covered by the default hybrid and missed by the new one, and the reverse. Criterion: the one-sided 95% upper confidence limit for the net coverage lost is below 0.5 points in every stratum.
-- **Absolute coverage.** Passing the paired test against the current hybrid does not show adequate coverage; both could fail on the same shapes. Criterion: the one-sided 95% lower confidence limit for the new hybrid's coverage is at least nominal minus one point in every stratum, with that shortfall fixed before the run.
+- **Paired loss.** Both hybrids on one fiducial cloud per dataset. Count datasets covered by the default hybrid and missed by the new one, and the reverse. A useful target is a one-sided 95% upper confidence limit below 0.5 percentage points of net loss in each stratum.
+- **Absolute coverage.** Both hybrids could miss the same shapes. A possible target is a one-sided 95% lower confidence limit at least nominal minus one percentage point in each stratum.
 
 Design:
 
 - **Through the actual dispatcher.** Datasets are generated, routed by the frozen rule, and analysed in the branch they reach. Coverage is reported conditional on the hybrid branch and unconditionally for `auto` as a whole (§9.6).
-- **Strata, fixed in advance.** Totals 30, 100, 300 at 50%, 30%, and 10% prevalence, each crossed with: the four AUC bands of the shape study; and a difficult-shape stratum (Student-$`t`$ with df below 4, heteroscedastic Gaussian with $`\sigma_+/\sigma_-`$ above 2 or below 0.5). Levels $`\alpha \in \{.05, .1, .2, .5\}`$. Results are not pooled across AUC bands, since the optimized floor acts mostly at high AUC.
-- **Size.** Set by the number of routed datasets and the expected discordance, not by the number generated. With no harmful discordance the upper limit is about $`3/N`$, so the 0.5-point criterion needs at least 600 routed datasets per stratum, and more if any discordance is expected (about 1,300 at a true rate of 0.1 points). The absolute criterion needs about 3,000 per stratum to separate nominal from one point below it at the 95% level ([`sota_plan.md` §4.4](sota_plan.md#44-power)). Plan for 3,000 routed datasets per stratum.
+- **Suggested strata.** Totals 30, 100, 300 at 50%, 30%, and 10% prevalence, each crossed with: the four AUC bands of the shape study; and a difficult-shape stratum (Student-$`t`$ with df below 4, heteroscedastic Gaussian with $`\sigma_+/\sigma_-`$ above 2 or below 0.5). Levels $`\alpha \in \{.05, .1, .2, .5\}`$. Results are not pooled across AUC bands, since the optimized floor acts mostly at high AUC.
+- **Size.** Set by the number of routed datasets and the expected discordance, not by the number generated. With no harmful discordance the upper limit is about $`3/N`$, so the 0.5-point criterion needs at least 600 routed datasets per stratum, and more if any discordance is expected (about 1,300 at a true rate of 0.1 points). About 3,000 routed datasets per stratum is a starting estimate. Size the absolute coverage comparison for the chosen margin, anticipated coverage and power. The [SOTA diagnostic calculation](sota_plan.md#44-power) addresses a different question.
 - **Decomposition.** Misses inside and outside the floor region, and by direction, for both hybrids.
 - **Saved.** Per-dataset outcomes for both hybrids, so that every paired table can be recomputed.
 
 ### 9.3 Width
 
 - Area of the complete hybrid as claimed (the step-extension area of §8.1), as the mean paired difference and the ratio of mean areas, by design and by AUC band (the four bands of the shape study). Geometric-mean ratios and floor-region width are secondary.
-- **Adoption rule.** Adopt in a zone if the new hybrid is (i) not wider than the default by more than 1% in any AUC band of any design, and (ii) at least 5% narrower on average over the routed slice.
-- **Held-out shapes.** Families that supplied no reference curves are reported separately and must meet (i) on their own.
+- **What would make a change worthwhile?** A 5% saving on the routed slice with no more than 1% extra area in any design and AUC band would make a strong case. Also look at where the gains occur. A cheap improvement concentrated at high AUC may be valuable even if the average is modest. For a target population chosen in advance, divide the two weighted mean areas conditional on routing, preserving the relative routing frequencies. The §8.1 bound applies to that same mixture.
+- **Held-out shapes.** Separate results for families that supplied no reference curves can reveal losses hidden by the overall average.
 - **Reference sensitivity.** Repeat with the reference library and the held-out set swapped.
 
 ### 9.4 Zone Z2
 
-Before any derivation effort at larger sizes: at totals 1,000 and 3,000 (50% and 10% prevalence), restricted to AUC above 0.9, measure the floored share and the floor-region gain of a fully optimized floor at the largest size where that is affordable, and of the asymmetric ELL of §3.2 at all sizes. Decision as in §7.2.
+If §8.1 leaves substantial room for improvement, consider measuring the floored share and actual hybrid area gain at totals 1,000 and 3,000 (50% and 10% prevalence), restricted to AUC above 0.9. Try asymmetric ELL (§3.2) at all sizes and a fully optimized floor at the largest affordable size. Compare the profile’s cost with its gains on the full routed slice (§9.3).
 
 ### 9.5 Adversarial curves
 
@@ -526,12 +566,17 @@ Compare candidate and default floors on the two corner constructions
 of [fiducial Proposition 2](fiducial_band.md#31-coverage-guarantees),
 slivers, the step ROC and perfect separation using the paired test
 of §9.2. Report interior jumps and the [continuous ramp](hybrid_band.md#a-continuous-ramp-at-auc-90)
-separately. A change of floor bounds leaves the exterior unchanged.
-Record where misses occur and their size in TPR units.
+separately. With the same mask, parent and tightening, test equality
+of the exterior edges as a regression check. The ramp's forced
+exterior misses persist for every floor. Count them once per paired
+draw and retain them in every absolute coverage denominator. Other
+paths can differ. Record where misses occur and their size in TPR
+units. Promising ways to address the exterior failures include changes
+to the mask, parent or completion.
 
 ### 9.6 End to end
 
-Once the admission rule is fitted, `auto` is evaluated as one method: overall coverage, coverage by branch, and width, on the main suite and the adversarial curves. It is the only test of the complete procedure on data that played no part in training the floor.
+Evaluate the frozen `auto` procedure on fresh data excluded from fitting both the rule and the floor. Report overall coverage, coverage by branch and width on the main suite and separately on the adversarial curves.
 
 ### 9.7 Shipping form
 
@@ -577,7 +622,7 @@ Independent of the floor work, and kept.
 
 **Open.**
 
-1. The admission rule is not fitted, so the routed distribution of §8.2 cannot be sampled yet and the floors of §6 are exploratory.
+1. The probe in §6 predates the adopted routing rule. The paired parent and hybrid areas needed for the §8.1 screen remain to be measured under that rule.
 2. Alternation was started only from ELL, at fixed class targets.
 3. Miss direction was not recorded in §6, and the width cost of the directional constraints of §8.4 is unknown.
 4. No candidate has yet been scored on the primary objective of §8.1; the probe scored a surrogate's output on a secondary area metric.

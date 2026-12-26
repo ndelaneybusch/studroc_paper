@@ -1,6 +1,6 @@
 # State-of-the-Art Demonstration Plan
 
-**Status:** draft for review. Nothing in §§3–5 has been run or implemented except the pilot in §4.3.
+**Working design.** The choices below make the proposed study concrete enough to price and critique. Use the pilot to reconsider the competitors, margins, design region and implementation. Once a comparison is registered, its interpretation depends on the choices actually registered. New questions can be explored alongside it and confirmed independently. Nothing in §§3–5 has been run or implemented except the pilot in §4.3.
 
 **Scope.** The demonstration has three phases, one per band, because the three bands are valid in different senses and need different comparison classes.
 
@@ -42,7 +42,7 @@ for every pair of continuous $`F`$, $`G`$ and every $`n_0, n_1 \ge 1`$. Four con
 
 ### 1.2 How members are built
 
-Every member known to us is a **composition**: one simultaneous band for each class's survival function at its own order statistics, composed into an ROC band through monotonicity and the merged ranks ([`ell_band.md` §2.6](ell_band.md#26-composition), Lemma 1). A composition band is fixed by three choices:
+The Phase A matrix studies **compositions**. Each combines two simultaneous survival bands through monotonicity and the merged ranks ([`ell_band.md` §2.6](ell_band.md#26-composition), Lemma 1). Other constructions can qualify under §1.1. A composition band is fixed by three choices:
 
 | Choice | Options in this plan |
 |---|---|
@@ -50,7 +50,7 @@ Every member known to us is a **composition**: one simultaneous band for each cl
 | Calibration: how $`\theta`$ is set for class level $`\alpha_c`$ | An analytic bound (Massart), or the exact non-crossing probability |
 | Class split: how $`\alpha`$ divides into $`\alpha_0`$, $`\alpha_1`$ | Equal (Šidák) or the sample-size rule of [`ell_band.md` §2.5](ell_band.md#25-class-split) |
 
-Lemma 1 and Theorem 1 of `ell_band.md` use only that the class events hold with probability at least $`1-\alpha_c`$ and that the bound sequences are nondecreasing. They therefore cover every row of the method matrix in §3.1 without a new proof. This is what makes the class small enough to compare exhaustively: one composition routine and one calibration recursion implement all members.
+Lemma 1 and Theorem 1 of `ell_band.md` use only that the class events hold with probability at least $`1-\alpha_c`$ and that the bound sequences are nondecreasing. They cover the continuum matrix in §3.1. The fixed-grid comparison uses the separate argument in ELL §4.5.
 
 ### 1.3 Operationalizing "state of the art"
 
@@ -66,9 +66,11 @@ Validity is settled by the theorem, so the claim is about efficiency.
 | Widths at FPR 0.01, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9 | $`U(t) - L(t)`$ | Descriptive |
 | Dominance fraction | Share of datasets on which one band has the smaller area | Descriptive |
 | Realized coverage | Strict whole-curve coverage, endpoints included, zero tolerance | Implementation diagnostic (§4.5) and the frontier below |
-| Gap to the lower bound | Area on the separated path against $`1 - \alpha^{1/n_0 + 1/n_1}`$ ([`ell_band.md` §3.3](ell_band.md#33-width-and-tail-adaptivity)) | Descriptive |
+| Separation gap | Excess area on the separated path over the [product optimum](frey_band.md#exact-optimum-for-separation-within-the-product-class) and, separately, the [deterministic rank optimum](frey_band.md#sharp-benchmark-over-all-deterministic-rank-procedures) | Descriptive |
 
 The existing tables use trapezoidal area on the native grid. That metric stays as a secondary column for continuity. It is not suitable as a primary endpoint for this comparison: on the native grid a constant horizontal margin is rounded to a whole number of grid steps, which changed the pilot's exact-versus-Massart KS ratio by up to 2.8% where the margins differ by 1% (§4.3). For bands that exist only on a grid (the fiducial and hybrid bands of Phases B and C), the area of the band as claimed is that of the conservative step extension, $`\sum_k (t_{k+1} - t_k)\{U(t_{k+1}) - L(t_k)\}`$.
+
+**Fixed-grid comparison.** Keep continuum ELL as the Phase A reference. For each prespecified reporting grid, also score ordinary ELL sampled at its knots and [grid-calibrated ELL](ell_band.md#45-calibration-for-a-fixed-reporting-grid-proposed) with the same split, labels and outward extension. Report both primary areas. The first change from continuum ELL measures the cost of the display. The second measures how much recalibration recovers. Use the [grid-specific separation benchmarks](frey_band.md#optimizing-on-a-fixed-reporting-grid) for those outputs. Compare each procedure only with optima whose assumptions it satisfies. These paired diagnostics stay outside the confirmatory family.
 
 **Estimand and comparison scale.** The scientific quantity is expected area, which is also what the optimized comparators of §2.2 target. For an endpoint $`E`$, a comparator $`c`$, and a cell:
 
@@ -86,13 +88,13 @@ The existing tables use trapezoidal area on the native grid. That metric stays a
 
 A failure to show non-inferiority is inconclusive, not evidence that the comparator is better. An absence of significant differences is likewise inconclusive, not evidence that ELL is competitive.
 
-**Decision rule.** The claim is about the methods in the matrix of §3.1 and the design distribution of §3.2–3.3. It is not a claim about every exact band, or even every rectangular composition; the matrix does not exhaust either. Within that scope, ELL (sample-size split) is called state of the art on a design region $`\mathcal{D}`$ if all three hold:
+**One proposed decision rule.** The claim is about the methods in the matrix of §3.1 and the design distribution of §3.2–3.3. It is not a claim about every exact band, or even every rectangular composition; the matrix does not exhaust either. Within that scope, ELL (sample-size split) is called state of the art on a design region $`\mathcal{D}`$ if all three hold:
 
 1. *Superiority to the published baseline.* ELL is superior to the exact KS band (`ks_x_ss`) on both primary endpoints in every cell of $`\mathcal{D}`$.
 2. *Not beaten in any cell.* Against every other member, ELL is superior or non-inferior on both primary endpoints in every cell of $`\mathcal{D}`$. One inferior result on either endpoint fails the rule; an inconclusive result fails it too and is reported as such.
 3. *Not beaten overall.* The same, for the design-average comparison.
 
-If a member is superior to ELL on both primary endpoints over $`\mathcal{D}`$, the paper reports that member as the best evaluated. The contribution then shifts from "ELL" to "exactly calibrated tail-sensitive composition", or to the ROC-optimized composition if that is the member. This outcome is pre-committed, not treated as a failed study. Mixed results (ELL better on one endpoint, a comparator on the other) are reported as a trade-off, with no single winner named.
+A competitor that wins on both primary endpoints over the region deserves the same attention as an ELL win. If advantages differ by endpoint, design or application, describe those trade-offs. A useful result may identify a region where each band excels even when no method meets the broad criterion.
 
 **Published references versus extensions.** Report the comparisons against published boundary constructions (including uniform-weight Frey, H4) separately from the comparison against our ROC-optimized extension (ROPT, H4r). A gain by ROPT is evidence that our extension improves on ELL; it is not evidence that Frey's published uniform-weight band beats ELL. The decision rule above still concerns the full evaluated matrix. Any narrower claim about published references must name the constructions and weight choices tested; optional Frey variants in §2.2 are not covered by a result against uniform weights alone.
 
@@ -122,7 +124,7 @@ If a member is superior to ELL on both primary endpoints over $`\mathcal{D}`$, t
 | DW | Dümbgen–Wellner bounds | Exact | Dümbgen & Wellner 2023; refs B.12 | Designed to improve Berk–Jones and Owen in the centre |
 | EK | Studentized margin $`c\sqrt{u(1-u)}`$ | Exact | Eicker-type weighting; the Doksum–Sievers W-band weight (refs A.14) | Classical variance weighting, the natural midpoint between KS and ELL |
 | FREY | Minimum total class-band width, uniform interval weights | Exact | Frey 2008; refs B.12 | **Primary published Frey reference**; no reference ROC or fitted weights |
-| ROPT | Bounds minimizing expected ROC-band area under a mixture of reference curves | Exact | Ours, built on Frey's convexity result; [`frey_ell_plan.md`](frey_ell_plan.md) | Our own probe shows it 5–14% narrower than ELL at AUC 0.8–0.95, so it cannot be left out |
+| ROPT | Bounds minimizing expected ROC-band area under a mixture of reference curves | Exact | Ours, built on Frey's convexity result; [`frey_ell_plan.md`](frey_ell_plan.md) | Our own probe shows it 5–14% narrower than ELL at AUC 0.8–0.95, which makes this a particularly informative comparator |
 
 The published boundary families run with the sample-size split. KS and ELL also run with the equal split, so the effect of the split is separated from the effect of the family. ROPT may optimize its split as specified in §3.1.
 
@@ -152,7 +154,7 @@ These variants are optional exploratory arms until added to the frozen method ma
 
 **The ROC-optimized comparator is our extension, not the published Frey reference.** ROPT uses Frey's coverage-constraint geometry with a different, two-class ROC-area objective. It is trained once per $`(n_0, n_1, \alpha)`$ on a reference library that shares no family and no random draw with the evaluation data, and is then a fixed member like any other. It is run at the designs where full optimization is affordable (totals up to 300). A band optimized separately for each evaluation dataset's true ROC is computed as an **oracle benchmark**, reported descriptively as an achieved area with knowledge of the truth, and excluded from the decision rule. Alternating optimization does not certify the best possible rectangular composition, even with that knowledge. An independently trained low-FPR-area variant of ROPT is also worth exploring if the aim is to optimize the second primary endpoint; it must have a separate identifier and frozen objective, and is not a substitute for uniform-weight Frey.
 
-**Gate on DW.** The exact form of the bound (the additive correction terms and their constants) is taken from the paper, not from memory, and checked against the critical values tabulated in its supplement.
+**Checking DW.** The exact form of the bound (the additive correction terms and their constants) is taken from the paper, not from memory, and checked against the critical values tabulated in its supplement.
 
 ### 2.3 Excluded, with reasons
 
@@ -180,7 +182,7 @@ These variants are optional exploratory arms until added to the frozen method ma
 | `ks_x_ss` | KS | Exact | Sample-size | New. **Reference comparator for H1–H3** |
 | `ell_eq` | ELL | Exact | Equal | Existing option |
 | `ell_ss` | ELL | Exact | Sample-size | Existing `m3`. **The candidate** |
-| `bonf_ss` | ELL bounds | Union bound | Sample-size | New |
+| `bonf_ss` | ELL bounds | Union bound | Sample-size | New. H5 descriptive control |
 | `bj_ss` | Berk–Jones | Exact | Sample-size | New |
 | `dw_ss` | Dümbgen–Wellner | Exact | Sample-size | New |
 | `ek_ss` | Eicker | Exact | Sample-size | New |
@@ -191,6 +193,8 @@ These variants are optional exploratory arms until added to the frozen method ma
 Levels: $`\alpha \in \{.05, .1, .2, .5\}`$. The 90% level is added because Macskassy et al. and Sewak & Hothorn report at it.
 
 All bands are computed from one tie-resolved label sequence per dataset, in one call.
+
+For the paired diagnostics of §1.3, store `ell_ss_steps` and `ell_ss_grid` with the grid identifier, alongside continuum `ell_ss`. Start both from the same negative bounds. For `ell_ss_grid` verify the relaxed product target, record the recalibrated positive level and count fallbacks to `ell_ss_steps`. Retain fallbacks in every summary.
 
 ### 3.2 Data-generating processes
 
@@ -206,7 +210,7 @@ Pairing is preserved inside the new run instead: every Phase A method sees every
 
 | Curve | What it stresses |
 |---|---|
-| Perfect separation | $`U = 1`$ everywhere; the lower-bound gap |
+| Perfect separation | $`U = 1`$ everywhere and the two separation gaps of §1.3 |
 | Corner slivers, constructions (a) and (b) of [`fiducial_band.md` Prop. 2](fiducial_band.md#31-coverage-guarantees) | Unobserved mass at the $`1/n`$ scale |
 | Interior sliver; step ROC with a jump at FPR 0.5; kink | Jumps in $`R`$ away from the corners |
 | Partial separation with $`R(0) > 0`$ | The unpinned $`U(0)`$ |
@@ -240,7 +244,9 @@ Within a cell the datasets are independent and identically distributed draws fro
 |---|---|---|
 | S | 1,500 per family per AUC stratum per design: 10,500 per cell, 42,000 per design, 924,000 in all | Fresh independent draws; exceeds every width requirement in §4.4 |
 | H | 3,000 per curve per design, at $`n \in \{100, 300, 1{,}000\}`$ and 50% and 10% prevalence | Detects coverage of 0.93 against 0.95 (§4.4) |
-| X | 3,000 per curve per design, same sizes as H plus $`n = 30`$ | Same |
+| X | 3,000 per curve per design, same sizes as H plus $`n = 30`$, except deterministic separation | Same |
+
+Perfect separation gives one label sequence. Evaluate it once per design, level and deterministic rank procedure, checking endpoints, coverage and exact areas. Report the result directly without a sampling interval. Retain replication for randomized procedures, for methods that use score spacings and for near or partial separation.
 
 Cost is not the binding constraint in Phase A. A calibrated band costs a few milliseconds ([`ell_band.md` §4.1](ell_band.md#41-complexity)), and all bands at four levels share one sort. We estimate a few core-hours for band construction and truth evaluation together. The one-time calibrations are the larger item: about 40 distinct class sizes, four levels, two splits, and six exactly calibrated families, with the largest sizes at about a minute per bisection today. With the warm-start table and the parallel sweep of §5.2 this is under an hour on the 14-core machine. These estimates are to be replaced by measurements from the dry run (§5.5).
 
@@ -255,9 +261,9 @@ Replication is rationed in Phases B and C, where one band costs seconds. §4.4 i
 
 ---
 
-## 4. Pre-Registered Tests
+## 4. Proposed Confirmatory Tests
 
-The comparisons, margins, regions, and analysis script are frozen by commit before the main run (§5.5). The pilot of §4.3 was used to set regions and margins. It is not part of the confirmatory data, and neither is any dataset generated before the freeze.
+The tables illustrate a complete design. Before confirmatory evaluation, record the chosen comparisons, margins, regions and analysis script together. A commit is a convenient way to do that. If the family changes, recalculate multiplicity and power. The pilot in §4.3 informed the regions and margins and remains exploratory.
 
 ### 4.1 Confirmatory comparisons
 
@@ -270,12 +276,13 @@ Each row is a set of comparisons of ELL (`ell_ss`) with a comparator, classified
 | H3 | ELL is not materially wider in small samples | `ks_x_ss` | Area | 24 small | Non-inferior at margin 3% | 24 |
 | H4 | ELL is not beaten by another exactly calibrated published boundary construction | `bj_ss`, `dw_ss`, `ek_ss`, `frey_ss` (uniform weights) | Area and low-FPR area | 64 core | Superior or non-inferior at 2%; any of the four outcomes is reported | 512 |
 | H4r | ELL against the ROC-optimized composition | `ropt_ss` | Area and low-FPR area | 20 core cells with total up to 300 | No prediction; the probe suggests ELL inferior on area at AUC of 0.8 or more | 40 |
-| H5 | Exact calibration beats the union bound | `bonf_ss` | Area | 64 core | Superior | 64 |
 | H6 | The sample-size split helps under imbalance | `ell_eq` | Area | 24 core cells at 10% and 2% prevalence | Superior | 24 |
 | H8 | KS is narrower mid-curve | `ks_x_ss` | Mid-curve area | 64 core | Inferior (ELL wider) | 64 |
-| HA | Design averages | Each of `ks_x_ss`, `bj_ss`, `dw_ss`, `ek_ss`, `frey_ss`, `bonf_ss` | Area and low-FPR area | Equal-weight mean over core cells | As the matching row | 12 |
+| HA | Design averages | Each of `ks_x_ss`, `bj_ss`, `dw_ss`, `ek_ss`, `frey_ss` | Area and low-FPR area | Equal-weight mean over core cells | As the matching row | 10 |
 
-The confirmatory family has **868 comparisons**.
+The confirmatory family has **802 comparisons**.
+
+**H5 stays as a calibration ablation.** At the same class split the Bonferroni local level is feasible for exact calibration by the union bound. Increasing the local level tightens nested ELL boundaries, so the exact band is contained in `bonf_ss` on every path. Check that inclusion in §5.4. It settles weak dominance for the decision rule. Report the magnitude of the savings on both primary endpoints by cell and as core design averages, including the fraction of ties. Strict improvement can depend on the path and reporting grid. H5 and its averages are descriptive.
 
 Descriptive only: Massart against exact KS; the effect of the split on KS; the oracle benchmark; dominance fractions; geometric-mean ratios; the frontier; the gap to the separated-path lower bound; family-level tables; all results at levels other than .05.
 
@@ -284,7 +291,7 @@ H8 is registered so that the paper reports where ELL loses with the same rigour 
 ### 4.2 Inference
 
 - **Statistic.** Within a cell the datasets are independent draws (§3.3). The ratio of mean areas $`\rho`$ is estimated by the ratio of sample means, with an interval from the paired data by the delta method (equivalently, an interval for the mean of $`E_{\text{ELL}} - \rho_0 E_c`$ inverted in $`\rho_0`$). The mean paired difference is reported with the same critical value.
-- **Multiplicity.** One family, the 868 comparisons of §4.1, with Bonferroni-adjusted two-sided intervals at simultaneous level 95%: critical value $`z = 4.02`$. Simultaneous intervals are used instead of a stepwise test procedure because the four-outcome classification of §1.3 needs an interval for every comparison. There is no gatekeeping or testing order: every comparison is classified, and the decision rule of §1.3 is read off the classifications.
+- **Multiplicity.** Use Bonferroni-adjusted two-sided intervals at simultaneous level 95% for the 802 comparisons of §4.1, with $`z = \Phi^{-1}(1-0.025/802) \approx 4.00376`$. Classify every comparison from its interval before applying §1.3.
 - **Design averages.** The equal-weight mean of cell means over the core region, with a variance that is the sum of the independent cell variances.
 - **Coverage is not in the family.** It is an implementation diagnostic with its own rule (§4.5).
 
@@ -316,15 +323,15 @@ Three findings shaped the plan:
 
 Datasets per cell for 90% power at the critical value of §4.2.
 
-**Paired width comparisons.** $`N = \{(4.02 + 1.28)\,s/\delta\}^2`$, where $`\delta`$ is the distance between the true value and the margin and $`s`$ the standard deviation of the paired quantity, both on the same scale. For the primary endpoint that scale is $`E_{\text{ELL}} - \rho_0 E_c`$ divided by the comparator's mean area, so $`\delta`$ is a difference in $`\rho`$. The pilot recorded only the log-ratio scale, so the table is entered with the pilot's log-ratio standard deviations as a guide; the dry run of §5.5 measures $`s`$ on the primary scale and this section is updated before the freeze.
+**Paired width comparisons.** $`N = \lceil\{(z + \Phi^{-1}(.90))\,s/\delta\}^2\rceil`$, where $`\delta`$ is the distance between the true value and the margin and $`s`$ the standard deviation of the paired quantity, both on the same scale. For the primary endpoint that scale is $`E_{\text{ELL}} - \rho_0 E_c`$ divided by the comparator's mean area, so $`\delta`$ is a difference in $`\rho`$. The table uses the pilot's log-ratio standard deviations as a guide. Measure $`s`$ on the primary scale in the dry run of §5.5 and update the table before the freeze.
 
 | Relative SD $`s`$ | $`\delta = 0.005`$ | 0.01 | 0.02 | 0.05 |
 |---|---|---|---|---|
-| 0.025 | 704 | 176 | 44 | 8 |
-| 0.05 | 2,814 | 704 | 176 | 29 |
-| 0.10 | 11,253 | 2,814 | 704 | 113 |
-| 0.20 | 45,012 | 11,253 | 2,814 | 451 |
-| 0.30 | 101,276 | 25,319 | 6,330 | 1,013 |
+| 0.025 | 699 | 175 | 44 | 7 |
+| 0.05 | 2,794 | 699 | 175 | 28 |
+| 0.10 | 11,174 | 2,794 | 699 | 112 |
+| 0.20 | 44,696 | 11,174 | 2,794 | 447 |
+| 0.30 | 100,565 | 25,142 | 6,286 | 1,006 |
 
 **Coverage diagnostics.** Datasets needed to flag a cell whose true coverage is below nominal, at a per-cell one-sided critical value of 3.54.
 
@@ -343,24 +350,24 @@ Datasets per cell for 90% power at the critical value of §4.2.
 
 **Reading the tables for Phase A.** With 10,500 datasets per cell:
 
-- H1, H2, H5, H6: pilot effects are 2–50% with $`s \le 0.35`$. Power is essentially 1 in the core region.
+- H1, H2 and H6 have pilot effects of 2–50% with $`s \le 0.35`$. Check power by cell using the dry-run estimates.
 - H3: a true ratio of 1.006 against a margin of 1.03 is a distance of 0.024 at $`s \approx 0.03`$. About 45 datasets suffice.
 - H4 and H4r: the effect sizes are unknown. At $`s = 0.10`$ the design resolves a difference of 0.5%; at $`s = 0.30`$, 1.6%. The 2% non-inferiority margin is therefore resolvable in every cell, so few comparisons should end inconclusive.
 - Coverage: a shortfall of one percentage point at the 95% level is flagged with about 86% power, and two points with near certainty.
 
-**Reading the tables for Phases B and C.** Where one band costs seconds, the coverage table sets the floor: about 3,000 datasets per cell to detect a two-point coverage shortfall at 95%, and about 1,400 for three points. Width comparisons need far fewer. Those phases should therefore size $`N_B`$ by the coverage table.
+**Reading the tables for Phases B and C.** About 3,000 datasets per cell detect a two-point coverage shortfall at 95%, and about 1,400 detect three points. For a positive claim of adequate coverage, size the run separately for the lower confidence limit in §6.
 
 ### 4.5 Coverage diagnostics
 
 Coverage is checked for every member, cell, stratum (S, H, X), and level, with strict whole-curve coverage. A cell is flagged if the upper confidence limit for its coverage is below $`1-\alpha`$.
 
-This is a check on the implementation and the proofs, not a hypothesis whose success licenses the width claims. Finding no flag does not establish validity, which rests on the theorem. Finding a flag stops the analysis: it means a bug or a broken proof, and no width result for that member is reported until it is resolved.
+A flag is a reason to investigate. Across many cells, some flags can occur by chance even for a valid band. Check the event definition, numerical accuracy, assumptions and multiplicity. Independent replication can help distinguish a real discrepancy from sampling noise. Explain which comparisons are affected and qualify their interpretation until the discrepancy is understood. The coverage guarantee rests on the theorem.
 
 ---
 
 ## 5. Implementation Plan
 
-All band construction moves into the Rust crate (`rust/`, exposed as `fiducial_core`), with thin Python wrappers. Reference implementations in R, Python, and C++ are used only to produce validation fixtures before the run.
+The design below favors the existing Rust crate with thin Python wrappers for the expensive parts. Timings and the availability of reliable reference code should guide what to port. A trusted implementation can serve as a comparator directly or supply validation fixtures.
 
 ### 5.1 Corrections to existing code and documents
 
@@ -393,7 +400,7 @@ Work items:
 
 1. **Generic calibration.** Bisection on $`\theta`$ against `ell::crossing_prob`, returning the conservative endpoint, for any family. This replaces the ELL-specific bisection in `m3_band_rs.py`. KS-X is the KS family under this routine; KS-M and BONF bypass it with their closed-form parameters.
 2. **Numerical error budget.** A margin proportional to the operation count times machine epsilon is a heuristic, not a certificate. State and bound three sources separately: (i) mass deliberately dropped (transition rows whose largest term underflows, and any truncation added in item 3), which only lowers the result; (ii) floating-point error in the sums and products of nonnegative terms, for which a rigorous relative bound follows from the operation count; (iii) error in the bound values themselves, that is, in the Beta quantiles and root-finders that produce $`l_i, h_i`$. Source (iii) does not affect coverage as long as the band is built from the same computed bounds whose crossing probability was evaluated. The calibration target is then raised by the bound on (ii), and the documents say what is and is not bounded.
-3. **Faster recursion at large $`n`$.** Truncate binomial transitions whose remaining mass is negligible, keeping the result a lower bound ([`ell_band.md` §4.4](ell_band.md#44-warm-started-calibration-from-a-table-of-levels-proposed)). Measure the speedup; adopt the Moscovich–Nadler FFT recursion only if truncation is not enough.
+3. **Faster recursion at large $`n`$.** Truncate binomial transitions whose remaining mass is negligible, keeping the result a lower bound ([`ell_band.md` §4.4](ell_band.md#44-warm-started-calibration-from-a-table-of-levels-proposed)). Timings and numerical accuracy can guide whether the Moscovich–Nadler FFT recursion is worth trying.
 4. **Calibration table.** A versioned file of calibrated parameters keyed by (family, $`n`$, $`\alpha_c`$), built in parallel over the run's class sizes before the simulation and loaded by workers. Every stored value has passed the exact check, so the table affects speed only.
 5. **Check that the windowed recursion's assumptions hold for each family.** `crossing_prob` requires nondecreasing bounds in $`[0,1]`$; the clipped KS and Eicker bounds satisfy this but the tests must confirm it at the extremes. Fixtures with closed-form answers are required for released bounds, repeated bounds, and long gaps at every size the run uses.
 
@@ -407,7 +414,7 @@ Work items:
 
 ### 5.4 Validation before the run
 
-Each row is a gate. Fixtures from R and C++ tools are generated once and committed under `tests/fixtures/`, so the test suite does not need those tools.
+These checks target different failure modes. Choose independent references and test sizes that probe the actual implementation, especially near its numerical limits. Storing reference outputs in `tests/fixtures/` can keep routine tests independent of R and C++ tools.
 
 | What | Checked against | Criterion |
 |---|---|---|
@@ -419,43 +426,70 @@ Each row is a gate. Fixtures from R and C++ tools are generated once and committ
 | Frey, uniform weights | Frey's $`n=20`$, 95% one-class band digitized from the preprint; `frey_ell_plan.md` §3.1 | Reproduce total bound width about 8.994 and bounds within the digitization precision; independently verify coverage and constrained optimality. Any optional weighted variant must use the interval-to-bound weight mapping of §2.2 |
 | Class coverage of every family | Monte Carlo with $`10^6`$ uniform samples per $`(n, \alpha_c)`$ | Statistical agreement with the kernel's value: the difference within a prespecified multiple of the Monte Carlo standard error, adjusted for the number of checks. The observed rate is not required to be at or above the target, since an exactly calibrated band falls below it about half the time |
 | Composition | An independent index-counting implementation in Python | Equal on random label sequences, including ties, separation, and single-observation classes |
+| H5 and fixed grids | Compare both edges at every joint breakpoint and one-sided limit, including bounds exactly on knots | Same-split continuum ELL lies inside Bonferroni ELL. Grid-calibrated ELL lies inside ordinary ELL on the same outward steps. Check each inclusion separately |
 | `ks_m_eq` | The current `fixed_width_ks_band` | Equal to roundoff on the native grid |
 | Exact area and strict coverage | Analytic fixtures: step bands and step truths with known areas and known covered or missed status, including violations confined to one breakpoint, at the endpoints $`t = 0`$ and $`t = 1`$, and on the wrong side of a one-sided limit. Dense-grid integration as a secondary check only, since a grid cannot detect an arbitrarily narrow violation | Exact agreement on the analytic fixtures |
-| Structural properties of every band | Property tests: monotone edges, $`L \le U`$, nesting in $`\alpha`$, invariance under increasing score transforms, determinism given the seed | All hold |
+| Structural properties | Monotone edges, ordered bounds, invariance under increasing score transforms and reproducibility given the seed | Check nesting across levels where the method promises it. For separately optimized bands, measure departures and assess whether the planned use depends on nesting |
 
 Tests follow the project's conventions: parametrized over families and class sizes, with realistic label sequences from `conftest.py`.
 
 ### 5.5 Order of work
 
-| Step | Content | Exit condition |
+| Step | Suggested work | Useful outcome |
 |---|---|---|
-| 1 | Review of this plan | Changes agreed |
-| 2 | Reading gates: Frey 2008, Dümbgen & Wellner 2023 and supplement, Switzer 1976, Shi, Wang & Ma 2026 | §2.2 and §2.3 finalized |
+| 1 | Review of this plan | Identify the comparisons most likely to affect the paper’s conclusions |
+| 2 | Check the sources for Frey 2008, Dümbgen & Wellner 2023 and supplement, Switzer 1976, Shi, Wang & Ma 2026 | §2.2 and §2.3 finalized |
 | 3 | Implementation of §§5.2–5.3 | Test suite passes |
-| 4 | Validation of §5.4 | Every gate met |
+| 4 | Validation of §5.4 | Understand discrepancies and which comparisons they affect |
 | 5 | Dry run: 300 datasets per design, all methods and strata, on seeds that the main run will not use | Timings and within-stratum standard deviations on the primary scale measured; §3.4 and §4.4 updated |
 | 6 | Analysis script written and run on the dry-run data | Produces every table and test of §4 |
-| 7 | Freeze: this document, the script, the calibration table, and the trained `ropt_ss` bounds committed; hash recorded. No confirmatory dataset exists before this point | — |
-| 8 | Main run and analysis | Results reported against §4.1 without changes; any deviation listed |
+| 7 | Record the confirmatory design, analysis script, calibration table and trained `ropt_ss` bounds | A reproducible version independent of confirmatory observations |
+| 8 | Main run and analysis | Report the registered comparisons and identify deviations and follow-up analyses |
 
 ---
 
 ## 6. Phases B and C (Outline)
 
-These need their own plans. The points already decided:
+These are promising directions for the next designs. The pilots should help decide which comparisons justify a full study.
 
 **Phase B, fiducial band.**
-- Two claims: (i) width close to the oracle Hsieh–Turnbull band (true slope, limit-simulated critical value) on regular interiors, with no bandwidth or density estimate; (ii) width within a stated factor of the correctly specified parametric band on its home turf, while that band fails off-model.
-- Validity is claimed only on a declared regularity region, the one the auto-rule surface estimates.
-- Comparators, all to be reimplemented in Rust and validated against the reference code: the PSN smoothed-bootstrap band and the JMS limit-process band (`nsROC`), a studentized bootstrap sup-band, a sup-calibrated Bayesian bootstrap band, the smoothed empirical-likelihood band (`EL`), Working–Hotelling, the ellipse envelope, and pointwise bands as negative controls.
+- Two possible claims are (i) width close to the oracle Hsieh–Turnbull band (true slope, limit-simulated critical value) on regular interiors, with no bandwidth or density estimate; (ii) width within a stated factor of the correctly specified parametric band on its home turf, while that band fails off-model.
+- Declare the regular interior and its assumptions before evaluation. For strict full-grid performance consider the [paired draw-count and trim-resolution study](fiducial_band_theory.md#132-concrete-proof-and-experiment-targets). The fitted routing surface describes finite-sample performance. A full-grid theorem would require separate justification.
+- Potential comparators include the PSN smoothed-bootstrap band and the JMS limit-process band (`nsROC`), a studentized bootstrap sup-band, a sup-calibrated Bayesian bootstrap band, the smoothed empirical-likelihood band (`EL`), Working–Hotelling, the ellipse envelope, and pointwise bands as negative controls.
 - The current `hsieh_turnbull_band.py` is retired in favour of the JMS form and the oracle form.
-- The Bayesian bootstrap papers must be read first, since they are the closest prior art (refs A.7).
+- The Bayesian bootstrap papers look especially relevant as close prior art (refs A.7).
 
 **Phase C, hybrid and auto dispatcher.**
-- Claim: the narrowest band with no detected under-coverage on strata S and H.
-- The hybrid's behaviour on stratum X must be measured before the claim is scoped; the floor protects the corners, not interior jumps.
-- The dispatcher is evaluated end to end as its own method, and its admission rule is validated on families held out from the surface fit.
-- Cells are sized from the coverage table of §4.4.
+
+Pure ELL supplies the distribution-free guarantee. Hybrid is a practical
+benchmark in its own right. At nominal 95% the [seven-family study](hybrid_band.md#37-simulation-evidence)
+averaged 98.0–98.2% coverage under its original scoring rule. On a
+[continuous AUC .90 ramp](hybrid_band.md#a-continuous-ramp-at-auc-90)
+at 500 per class, strict coverage of the default tightened hybrid is
+provably below 49.34%. The first result motivates the comparison.
+The second limits its scope.
+
+One way to assess practical adequacy is to choose the populations
+and the smallest coverage differences that would affect a recommendation.
+The following design makes that choice explicit.
+
+1. Specify the S and H populations, weights, levels, tolerated shortfall
+   and simultaneous one-sided confidence procedure before evaluation.
+   Size fresh draws for the probability of clearing that gate under the
+   planned alternative. A lower coverage limit at least nominal
+   minus the declared shortfall in each stratum would support that
+   claim across those strata. Report uncertain
+   cells explicitly. Compare paired mean step areas among qualifying
+   methods and report uncertainty on the ranking.
+2. Score the [frozen dispatcher](../data/results/auto_rule/validation_plan.md)
+   end to end on families held out from fitting, including randomness in
+   the cloud. Show routing rates and branch-conditional performance
+   alongside overall coverage. Include both ELL controls from §1.3.
+3. Report X separately, including the ramp, its reflection, interior jumps
+   and extreme imbalance. Treat known counterexamples as stress tests.
+   Across S, H and X report strict miss frequency, direction, location,
+   maximum TPR deficit and integrated deficit. Give the legacy metric its
+   own column. A small error still counts as a strict miss.
 
 ---
 
@@ -465,5 +499,5 @@ These need their own plans. The points already decided:
 2. **The fair baseline shrinks the small-sample result.** The paper's current statement that ELL's mean area is 0.63–0.99 of KS in every cell rests on the Massart, equal-split baseline and will change.
 3. **Score-scale exact bands.** If a referee reads Switzer's band as a competitor, the answer is the coordinate argument of refs A.14, which we have not yet confirmed against his text.
 4. **Choice of region.** The threshold of 30 in the smaller class was set from a pilot on one family. The dry run could suggest moving it; any change happens before the freeze and is recorded.
-5. **Fresh data cost pairing with the existing runs.** Phases B and C must rerun their methods on a subsample of the new datasets; the existing results remain as exploratory evidence.
+5. **Fresh data cost pairing with the existing runs.** Running Phases B and C on a subsample of the new datasets preserves pairing. Existing results remain useful for exploration.
 6. **Should Phase A report at $`\alpha = .5`$ at all?** Exact bands are very conservative there, and the comparison is of little practical use; it is kept for the frontier.
