@@ -134,6 +134,10 @@ Write $`b^\pm_{0,i}`$ for the negative-class bounds at level $`\gamma_0 = \gamma
 
 ### 2.6 Composition
 
+The production calibration protects the continuum composition.
+[Section 4.5](#45-calibration-for-a-fixed-reporting-grid-proposed)
+derives a tighter calibration for a fixed grid of outward steps.
+
 For $`t \in [0,1]`$ define the two negative indices
 
 ```math
@@ -440,6 +444,71 @@ FUNCTION ell_class_level_warm(n, alpha_c, table, s=0.01):
 ```
 
 **Building the table.** The table is a pure function of the recursion and the Beta-quantile routine, so it can be versioned with the code and regenerated. The offline cost is one full calibration per node. With the current $`O(n^2)`$ recursion that is about a minute per node at $`n = 10^4`$ and grows quadratically beyond it. Truncating the binomial transitions of the recursion where their remaining mass is negligible keeps the computed probability a certified lower bound, since all terms are nonnegative and dropped mass can only lower it. That makes nodes at larger $`n`$ affordable; its speedup has not been measured.
+
+---
+
+### 4.5 Calibration for a Fixed Reporting Grid (Proposed)
+
+Suppose the deliverable is the outward step band of §2.2 on a
+prespecified grid $G$ containing 0 and 1. Moving a negative-class
+bound between adjacent knots can leave **every returned value**
+unchanged. We can use the extra probability this frees to tighten
+the positive-class band.
+
+Write $l_i=b^-_{0,i},h_i=b^+_{0,i}$. Keep the §2.6 gathers unchanged.
+For the negative-class crossing calculation only, use
+$$
+ \bar l_i=\max\{t\in G:t\le l_i\},\qquad
+ \bar h_i=\min(\{t\in G:t>h_i\}\cup\{1\}).
+$$
+At a knot, $l_i\ge t$ iff $\bar l_i\ge t$. For $t<1$, $h_i<t$
+iff $\bar h_i\le t$. This explains why $\bar h_i$ advances to the
+**next** knot even when $h_i$ is already on the grid. Feeding the
+rounded array into the original strict search would waste a cell.
+On the relaxed event a negative pivot at most $\bar h_i\le t$ is
+strictly below $t$ almost surely, simultaneously for this finite grid.
+The terminal pin handles one.
+
+Let $\bar H_0$ be the probability of the relaxed event, at least
+the original $H_0$. Recalibrate the positive ELL bounds by §2.4
+at target coverage $(1-\alpha)/\bar H_0$. Independence and the
+gather proof now give coverage at least $1-\alpha$ at every knot
+simultaneously, hence throughout the outward steps. The largest
+feasible positive local level can only increase. **For every label
+path the adjusted step band lies inside the original step band.**
+Realized coverage can decrease. Keep the original bounds if a
+numerical check cannot verify both nesting and the product target.
+
+This guarantee is specific to the chosen grid. The adjusted positive
+bounds need separate justification for continuum gathers. If grid
+ties break reflection symmetry, check the [one-sided products](frey_band.md#construction-and-guarantee)
+before quoting Proposition 2. On a symmetric grid, rounding $h_i$ up
+weakly for the certificate preserves symmetry and still suffices for
+the original gathers. See [Hayter (2014)](literature_references.md#b15-antecedents-for-the-returned-bands--25-december-2026)
+for the one-sample simultaneous quantile precedent.
+
+**How much area does this save?** At $\alpha=.05$ with the sample-size
+split, the [finite sums](experiments/returned_band_checks.py) give the
+following mean areas. Each triple lists the original native steps,
+adjusted native steps and original continuum composition at its own
+breakpoints. For the diagonal use the [area formula](frey_ell_plan.md#21-area-of-the-composition-band)
+with $p_i\sim\mathrm{BetaBinomial}(n_1,i,n_0+1-i)$. Separation fixes
+the path. Only the calibration and arithmetic incur numerical error.
+
+| $n_0/n_1$ | Negative target → $\bar H_0$ | Diagonal | Separation |
+|---|---|---|---|
+| 15/15 | .97468 → .99450 | .90476 / .89545 / .87188 | .61393 / .59751 / .58597 |
+| 50/50 | .97468 → .98674 | .64699 / .63823 / .63372 | .25660 / .25013 / .25278 |
+| 90/10 | .98726 → .99278 | .79432 / .78939 / .78946 | .49540 / .48805 / .49504 |
+| 150/150 | .97468 → .98429 | .41847 / .41296 / .41305 | .10099 / .09881 / .09815 |
+| 270/30 | .98726 → .99190 | .56246 / .55846 / .55981 | .22371 / .22043 / .22248 |
+
+The savings over native steps range from 0.6–1.4% on the diagonal
+and 1.5–2.7% on separation. At 15/15, keeping the continuum breakpoints
+saves more than recalibrating the grid. At 50/50 the preferred
+representation depends on the population. Choose it before observing
+the ranks. [Path-tail §9.6](path_tail.md#96-a-lower-bound-on-expected-band-area)
+compares both step rules on five two-turn curves.
 
 ---
 

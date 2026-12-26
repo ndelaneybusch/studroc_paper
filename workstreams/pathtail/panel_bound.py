@@ -3,7 +3,7 @@
 from collections import defaultdict
 from fractions import Fraction as F
 from itertools import pairwise
-from math import comb, lcm
+from math import ceil, comb, lcm
 
 import networkx as nx
 from scipy.optimize import linprog
@@ -66,12 +66,15 @@ def cut_value(*, gaps: list[Gap], h: F, penalties: list[F]) -> F:
     return best
 
 
-def reference_bound(*, panel: list[Curve], n: int, m: int, alpha: F) -> F:
+def reference_bound(
+    *, panel: list[Curve], n: int, m: int, alpha: F, native_steps: bool = False
+) -> F:
     """Fit weights by a small LP and verify the dual value with rational arithmetic.
 
     The reference law is the equal mixture of the panel. All subset constraints
     are enumerated for this check. Only rationalized nonnegative multipliers
-    enter the final bound.
+    enter the final bound. With native_steps, price the outward extension
+    on the n-interval FPR grid with lower zero and upper one at the ends.
     """
     laws = [path_law(n=n, m=m, curve=curve) for curve in panel]
     if not all(sum(law.values()) == 1 for law in laws):
@@ -79,7 +82,14 @@ def reference_bound(*, panel: list[Curve], n: int, m: int, alpha: F) -> F:
     k = len(panel)
     keys = sorted(set().union(*laws))
     masses = [[law.get(p, F(0)) for law in laws] for p in keys]
-    gaps = staircase_gaps(panel)
+    # The plateau occupies exactly the interior knots k with k < nq.
+    # Only the loss sees this discretization. The rank laws use the true q.
+    cost_panel = (
+        [(F(max(0, ceil(n * q) - 1), n), w) for q, w in panel]
+        if native_steps
+        else panel
+    )
+    gaps = staircase_gaps(cost_panel)
     subsets = []
     for mask in range(1 << k):
         chosen = {j for j in range(k) if mask & (1 << j)}
@@ -114,7 +124,7 @@ def reference_bound(*, panel: list[Curve], n: int, m: int, alpha: F) -> F:
         if minimum != exhaustive:
             raise ArithmeticError("Cut and subset enumeration disagree.")
         total += minimum
-    return total
+    return total + (F(1, n) if native_steps else F(0))
 
 
 if __name__ == "__main__":
@@ -124,3 +134,5 @@ if __name__ == "__main__":
     bound = reference_bound(panel=curves, n=15, m=15, alpha=F(1, 20))
     print("15/15, alpha=.05, equal mixture of five two-turn staircases")
     print(f"Expected area lower bound = {bound} (approximately {float(bound):.10f})")
+    steps = reference_bound(panel=curves, n=15, m=15, alpha=F(1, 20), native_steps=True)
+    print(f"Native step area lower bound = {steps} (approximately {float(steps):.10f})")

@@ -782,8 +782,9 @@ each can be calibrated by the same crossing-probability recursion (B.13):
 > *Australian & New Zealand Journal of Statistics*, 51, 305–318.
 > **[abstracts not read]**
 >
-> Dufour, J.-M. and Diouf (2026). CIRANO Working Paper 2026s-15. **[verify
-> title and first name; summary only read]**
+> Dufour, Jean-Marie and Mame Astou Diouf (2026).
+> [Regularized goodness-of-fit statistics and exact nonparametric confidence bands for distributions with application to household consumption](https://doi.org/10.54932/JWIP9167).
+> CIRANO Working Paper 2026s-15. [Summary only](https://cirano.qc.ca/fr/sommaires/2026s-15).
 
 **Frey's method (read from the open preprint and thesis by a search agent,
 20 November 2026; the published version was not seen).** The preprint is
@@ -861,7 +862,7 @@ github.com/mosco/crossing-probability).
 > Myllymäki, M., Mrkvička, T., Grabarnik, P., Seijo, H. and Hahn, U. (2017).
 > "Global Envelope Tests for Spatial Processes." *Journal of the Royal
 > Statistical Society: Series B*, 79(2), 381–404. R package `GET`.
-> **[verify volume and pages]**
+> https://doi.org/10.1111/rssb.12172
 >
 > Montiel Olea, J. L. and Plagborg-Møller, M. (2019). "Simultaneous
 > Confidence Bands: Theory, Implementation, and an Application to SVARs."
@@ -881,6 +882,44 @@ and an equal split is essentially that band. See A.7 for the Bayesian
 bootstrap, the nearest resampling relative.
 
 ---
+
+### B.15 Antecedents for the returned bands — 25 December 2026
+
+- **ELL and Frey on a reporting grid.** A. J. Hayter (2014),
+  [Simultaneous Confidence Intervals for Several Quantiles of an Unknown Distribution](https://doi.org/10.1080/00031305.2013.869259),
+  *The American Statistician* 68, 56–62, uses multinomial probabilities
+  for a specified finite collection of quantiles. See also
+  [Frey's thesis, Chapter 2](https://etd.ohiolink.edu/acprod/odb_etd/ws/send_file/send?accession=osu1122565389&disposition=inline)
+  on the uniform rectangle calculation. This is the one-sample
+  antecedent for protecting only the comparisons that affect the
+  returned knots. [ELL §4.5](ell_band.md#45-calibration-for-a-fixed-reporting-grid-proposed)
+  adds a second independent sample,
+  reallocation of the probability surplus, and outward extension.
+  [Frey (2008)](https://doi.org/10.1016/j.jspi.2007.12.001)
+  optimizes one-sample widths. Frey and Zhang (§H.1) study a separate
+  quantile comparison problem.
+- **Fiducial cloud.** [Myllymäki et al., §§4.1–4.2 and Eq. (32)](https://arxiv.org/pdf/1307.0239)
+  give the extreme rank, its envelope and a counting bound on ties
+  at a given extreme rank on a finite grid. The [cumulative bound](fiducial_band_theory.md#62a-when-the-trim-cannot-keep-up-with-the-output-grid)
+  works with inclusive ranks even under pointwise ties.
+  The Monte Carlo test relies on exchangeability with the observation.
+  The true ROC does not acquire that property by sampling more
+  spacings. Tindemans and Strbac (§H.2) supply the separate gap-bracket
+  precedent. Melding (§H.1) describes the fixed-level full-bracket
+  marginal, without the production polyline or its adaptive trim.
+- **Tightened hybrid.** Chernozhukov, Fernández-Val, Melly and Wüthrich,
+  [Generic Inference on Quantile and Quantile Effect Functions for Discrete Outcomes, Remark 8](https://arxiv.org/pdf/1608.05142),
+  identify the smallest increasing majorant of a lower bound and
+  greatest increasing minorant of an upper bound as the tight band
+  obtained by intersection with monotone functions. This is precisely
+  the closure in [hybrid §2.7](hybrid_band.md#27-monotone-closure). The ROC proof additionally uses a
+  monotone parent inside the hull, which ensures feasibility and
+  equality to the parent outside the mask. Chen, Chernozhukov,
+  Fernández-Val, Kostyshak and Luo (2021),
+  [Shape-Enforcing Operators for Generic Point and Interval Estimators of Functions](https://www.jmlr.org/papers/v22/20-513.html),
+  give a broader operator approach. See §H.5 for optimizing over
+  feasible shapes. Neither approach justifies selecting a concave
+  population model from the evaluation ranks.
 
 ## C. Suggested citation map (claim → reference)
 

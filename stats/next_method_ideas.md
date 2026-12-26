@@ -1,12 +1,22 @@
 # Next ROC bands: proposals and live threads
 
-*Updated 2026-12-24, after an evidence audit and a literature pass. Earlier versions are in git. Measurements from
+*Updated 2026-12-25, after an evidence audit, literature pass and comparator review. Earlier versions are in git. Measurements from
 finished studies are in the [research record](research_record.md).*
 
 **Where we are.** One construction, the [path-tail band](path_tail.md), now
 supports four different claims. They need different levels and should not be
 blurred together. The [evidence audit](../workstreams/pathtail/evidence_audit.md)
 sorts the findings behind them into firm, suggestive and unknown.
+
+**Method choice.** Pure [ELL](ell_band.md) supplies the distribution-free
+finite-sample guarantee. Retain the [hybrid](hybrid_band.md#37-simulation-evidence)
+as a practical option and the main empirical benchmark. At nominal 95%,
+its main-suite mean coverage was 98.0–98.2% across prevalence settings
+at 59–68% of KS area, under the suite's scoring convention. The
+[adversarial ramp](hybrid_band.md#a-continuous-ramp-at-auc-90)
+shows why the localized floor cannot guarantee all ROCs. Its frequent,
+usually small misses at FPR .05 illustrate why the size of a miss also
+matters. Keep these stress tests distinct from typical performance.
 
 | Claim | Level | Status |
 |---|---|---|
@@ -15,8 +25,11 @@ sorts the findings behind them into firm, suggestive and unknown.
 | **Covers every ROC** | From the worst staircase found | Searched, not proved. Needs a larger cutoff, which keeps growing with $n$. The [asymptotic constant](path_tail.md) does not certify these finite levels |
 | **Finite-sample theorem at a stated level** | A different band: a rounded class region with a local certificate (§5) | Proved up to floating-point error. .86–1.10 of M3's area at 300 per class |
 
-**Recommendation.** Develop the path-tail band with the two-inflection level as the
-replacement for the fiducial cloud, floor and router. **The diagonal level is no
+**Recommendation.** Develop the two-inflection path-tail band as a candidate
+alongside the hybrid. A change in preferred method should depend on paired
+evidence for returned-band coverage, miss magnitude and area in the
+intended use cases. The hybrid's known counterexamples alone cannot
+establish a practical advantage for path-tail. **The diagonal level is no
 longer recommended as a default.** The returned-band replay found coverage
 near .937 on a binormal curve at 15/15 and .928 on a shifted $t$ at 50/50 (§3.4). Keep the staircase level as the conservative option.
 
@@ -359,9 +372,11 @@ the region vary with position, using Frey's area objective.
   nominal .50 on some heavy tails.
 - **The diagonal level as the default.** It undercovers ordinary curves at small and
   moderate samples (§3.4).
-- **Smooth-truth depth, the zero-plateau repair, floor tuning and router
-  refits.** Superseded unless §9 rejects the path-tail band.
-- **The Frey-optimized floor.** Its derivations remain useful for §§4–5.
+- **Hybrid refinements deferred during the path-tail comparison.**
+  Retain the current hybrid in evaluations. Revisit the zero-plateau
+  repair where such plateaus matter, and the [Frey floor objective](frey_ell_plan.md#81-objective)
+  where floor width is costly. Smooth-truth depth and router refits
+  would need fresh evaluation of the complete procedure.
 - **A runtime switch to a concave band.** Under a declared concave class the
   lower edge can be raised to its least concave majorant at no cost in coverage,
   and projecting both edges narrows the band (§3.6). Choosing that band from the data

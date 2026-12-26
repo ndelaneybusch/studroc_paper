@@ -1,6 +1,10 @@
 # Frey Optimization: Characterizing Our Bands and Optimizing the Hybrid Floor
 
-**Status:** derivations worked through and checked numerically at small class sizes (§3). Two probes have run (§3 and §6). The derivation and validation work of §§8–9 has not been started.
+**Status.** The two probes (§§3 and 6) are exploratory. Section 8.1
+derives the exact area added by the floor after tightening. Validation
+of a floor trained on that objective remains open. The
+[roadmap](next_method_ideas.md#6-ideas-these-results-closed) defers
+floor optimization pending the path-tail comparison.
 
 See [Frey ROC bands](frey_band.md) for the specification, sharp separation benchmarks and a global optimization certificate.
 
@@ -355,26 +359,45 @@ What has to be worked out before a floor can ship, in order.
 
 ### 8.1 Objective
 
-**Primary objective: the area of the hybrid itself.** The floor is a means to a narrower hybrid, so candidates are judged by
+**Area added by the floor.** For a fixed dataset and
+cloud, changing the floor bounds $\theta$ leaves the recalibrated
+parent and mask unchanged. The loss is expected step area conditional
+on routing to the hybrid,
+$$
+ J(\theta)=E\left[\sum_k(t_{k+1}-t_k)
+ (U_{T,k+1}-L_{T,k})\ \middle|\ \text{routed to hybrid}\right].
+$$
+Only the area added to the parent depends on $\theta$. Tightening
+limits how much of the floor survives, and that limit can be read
+from the two knots bordering each floored block.
 
-```math
-J(\theta) = E\big[\operatorname{Area}\{B_H(\theta)\} \mid \text{routed to the hybrid}\big],
-```
+On a maximal block $[a,b]$ let $l_k,u_k$ be the parent edges and
+$x_k,y_k$ the floor edges. Put $c=l_{a-1}$ or zero if absent, and
+$d=u_{b+1}$ or one if absent. Then
+$$
+ l_k-L_{T,k}=\min\{(l_k-x_k)_+,l_k-c\},\qquad
+ U_{T,k}-u_k=\min\{(y_k-u_k)_+,d-u_k\}.
+$$
+Both inputs are monotone, so the hull is already monotone within the
+block. By [exterior identity](hybrid_band.md#32-closure-and-exterior-identity),
+the forward maximum enters the block at $c$ and the reverse minimum
+at $d$. This proves both formulas. Weight the lower increment by the
+spacing to its right and the upper by the spacing to its left, with
+zero weight for an absent interval. The [check](experiments/returned_band_checks.py)
+compares both increments with production tightening for all 128 masks
+of a seven-knot example.
 
-where $`\theta`$ is the floor's bounds and $`B_H(\theta)`$ is the band the production construction returns: the hull of the recalibrated fiducial parent with the floor on the region, followed by the tightening closure ([`hybrid_band.md` §§2.5–2.7](hybrid_band.md#25-complement-trimming)). Area is that of the band as claimed, the conservative step extension
+**A descent step for the actual loss.** Each term is $\min\{z_+,C\}$.
+At the current fit keep whichever branch is smaller. The retained
+branch bounds the loss from above everywhere and agrees at the fit.
+With fixed negative gathers, $z$ is affine in the positive bounds
+and $C$ is constant. Minimizing the weighted sum of retained branches
+under the same coverage constraints therefore cannot increase training
+loss. A flat cap can stall this iteration. It gives no global optimum
+or assurance of improvement on new samples.
 
-```math
-\operatorname{Area}(B) = \sum_k (t_{k+1} - t_k)\{U(t_{k+1}) - L(t_k)\},
-```
-
-not the grid-width sum or the trapezoidal area. For a fixed dataset and cloud the parent and the region do not depend on $`\theta`$, so minimizing $`J`$ is the same as minimizing the area the floor adds to the parent.
-
-Narrowing the exact band is not the same as narrowing the hybrid:
-
-- Where the parent's edge already lies outside the floor's, the hull is the parent and the floor's width there is irrelevant.
-- The closure carries edge values across grid points, so which bounds matter depends on the whole edge, not on the region alone.
-
-**Surrogates, for generating candidates only.** $`J`$ is evaluated through the full construction and is not a linear function of the bounds, so the convex machinery of §§1–2 does not apply to it directly. Candidates come from objectives that are linear in each class's bounds:
+**Surrogates for starting values.** The following objectives can
+generate candidates for evaluation on $J$.
 
 - **Window surrogate (used in §6).** The expected $`\omega`$-weighted area of the exact band, with $`\omega(t) = P(t \in A)`$. It ignores the parent, the closure, and the dependence between the region and the ranks.
 - **Joint-weight surrogate.** Weights estimated from training draws as $`E[\mathbf{1}\{k \in A\}\,\mathbf{1}\{p_i = j\}]`$, so that the right region is long exactly when many negatives rank below every positive.
@@ -382,7 +405,8 @@ Narrowing the exact band is not the same as narrowing the hybrid:
 
 **Selection.** Every candidate (each surrogate, several starts, ELL itself) is scored on $`J`$ with one shared set of training datasets and clouds, so the comparison is paired. The winner is then scored once on separate validation draws that played no part in generating or choosing it. A surrogate's own improvement is never reported as the hybrid's improvement.
 
-To do: implement $`J`$ on stored training tuples (labels, cloud, region, parent); derive the joint and hinge weights; rank the three surrogates by the $`J`$ of what they produce on the six probe designs.
+On the six probe designs, compare the three starting values and the
+descent step on stored tuples of labels, mask and recalibrated parent.
 
 ### 8.2 The routed distribution
 
@@ -431,7 +455,16 @@ H_0(0, h^0)\, H_1(l^1, 1) \ge 1 - \eta_L, \qquad H_0(l^0, 1)\, H_1(0, h^1) \ge 1
 ```
 
 bound the probability that the truth falls below the band by $`\eta_L`$ and above it by $`\eta_U`$. Each factor is a coverage with the other side's bounds released, so each logarithm is concave by §1.2 and each constraint is convex. These are sufficient conditions, bounds on the directional miss probabilities and not their exact values.
-4. **A second certificate.** By the union bound the two directional constraints with $`\eta_L + \eta_U = \alpha`$ also give total coverage $`1-\alpha`$, without the two-sided product constraint. Neither certificate implies the other. To do: compare the floors each yields; $`\eta_L = \eta_U = \alpha/2`$ would give the optimized floor a per-direction cap of $`\alpha/2`$, close to the $`1 - \sqrt{1-\alpha}`$ of ELL's Proposition 2.
+4. **Directional budgets imply the product constraint.** The two
+   directional pivot events intersect in the joint two-class event.
+   Thus $\eta_L+\eta_U=\alpha$ implies the product constraint by the
+   union bound. The converse fails even with one pivot per class.
+   Give each pivot a centered interval of length $s=\sqrt{1-\alpha}$.
+   The product is exactly $1-\alpha$, but the two directional pivot
+   failure probabilities sum to
+   $2[1-((1+s)/2)^2]=\alpha+(1-s)^2/2$. A directional split can
+   enforce balance only by restricting the feasible set. Measure the
+   area cost of $\eta_L=\eta_U=\alpha/2$ against the product-only fit.
 
 ### 8.5 Levels and nesting
 
@@ -489,7 +522,12 @@ Before any derivation effort at larger sizes: at totals 1,000 and 3,000 (50% and
 
 ### 9.5 Adversarial curves
 
-The floor exists to protect the corners, so the hybrid with the new floor is run on the constructions the old one was designed against: the two corner constructions of `fiducial_band.md` Prop. 2, corner and interior slivers, the step ROC, and perfect separation. Criterion: coverage not below the default hybrid's by the paired test of §9.2. Interior jumps are not protected by either floor and are reported, not tested.
+Compare candidate and default floors on the two corner constructions
+of [fiducial Proposition 2](fiducial_band.md#31-coverage-guarantees),
+slivers, the step ROC and perfect separation using the paired test
+of §9.2. Report interior jumps and the [continuous ramp](hybrid_band.md#a-continuous-ramp-at-auc-90)
+separately. A change of floor bounds leaves the exterior unchanged.
+Record where misses occur and their size in TPR units.
 
 ### 9.6 End to end
 

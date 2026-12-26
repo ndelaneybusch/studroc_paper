@@ -1090,8 +1090,34 @@ mixture of those five laws as $h$, [the calculation](../workstreams/pathtail/pan
 gives $E_h|C|\ge .15156815$ (rounded down). Only 226 distinct paths
 have positive mass. The solver proposes multipliers, then rational
 arithmetic checks the bound by both cuts and all 32 subsets on each
-path. This gives no efficiency ratio until an actual band's mean
-area is evaluated under the same mixture.
+path.
+
+**Pricing the returned steps.** If the band uses outward steps on the
+uniform $n$-interval grid, with $L_0=0$ and $U_n=1$, its area is
+$1/n+\sum_{k=1}^{n-1}(U_k-L_k)/n$. For a nonempty captured subset
+$S$, the smallest admissible area is therefore
+$$
+ s_G(S)=\frac1n+\frac1n\sum_{k=1}^{n-1}
+ \left[\max_{j\in S}R_j(t_k)-\min_{j\in S}R_j(t_k)\right].
+$$
+Take the hull at each knot. Between knots monotonicity protects both
+sides of any jump, including the approach to one. At a knot the lower
+edge tests the jump head, with the preceding lower step protecting
+the foot. For the empty set diagonal knots attain $s_G(\varnothing)=1/n$.
+Use this cost in (9.1), putting the constant outside the minimum cut
+and forming strips at interior knots. For a G.3 staircase the plateau
+occupies $\max(0,\lceil nq\rceil-1)$ interior knots. Use that count
+divided by $n$ for its length in the area calculation alone. The rank
+probabilities still use the original $q$.
+
+On the same five laws, [the rational calculation](../workstreams/pathtail/panel_bound.py)
+gives a lower bound of **.20816475** for native steps. Summing the
+$16^2$ count pairs per law for [ELL §4.5](ell_band.md#45-calibration-for-a-fixed-reporting-grid-proposed)
+gives mean area .826285 for the original steps and .814078 after grid
+calibration. Minimum individual coverage falls from .998048 to .997108.
+The panel allows randomization and requires coverage only on five
+curves. The gap to its lower bound cannot establish attainable savings
+within the distribution-free product class.
 
 **Larger panels.** At 15/15 there are 155,117,520 possible paths. For fixed multipliers
 the minimized summand divided by $h(p)>0$ lies in $[0,1]$ by taking

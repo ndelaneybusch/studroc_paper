@@ -4,7 +4,9 @@ A Frey band here means a composition of two prespecified order-statistic
 rectangles optimized for a declared loss. There is no unique Frey ROC
 band without that loss. The [optimization notes](frey_ell_plan.md) give
 the class gradients, reference-law integrals and exploratory probes.
-This file gives two exact benchmarks and a way to bound optimization error.
+The benchmarks below price perfect separation for both continuum and
+grid output. For the cost of using a Frey band as a localized floor,
+see [the hybrid area objective](frey_ell_plan.md#81-objective).
 
 ## Construction and guarantee
 
@@ -103,6 +105,42 @@ finite by linear behavior at zero and an integrable logarithmic singularity
 at the other end. This benchmark cannot simply be spliced into an
 existing band that already spends error on other paths.
 
+## Optimizing on a fixed reporting grid
+
+On a grid the negative bounds enter the step area only through the
+indices they select. This makes the outer problem discrete. By
+[ELL §4.5](ell_band.md#45-calibration-for-a-fixed-reporting-grid-proposed),
+enumerate pairs of nondecreasing grid vectors $\bar l,\bar h$ with
+$\bar l_i<\bar h_i$. Use $\bar l_i\ge t$ for the upper gather and
+$\bar h_i\le t$ for the lower gather at interior knots. Equality in
+the latter is safe because a uniform pivot hits a fixed knot with
+probability zero. Keep the usual endpoint conventions.
+
+For each pair compute the negative noncrossing probability $\bar H_0$.
+Discard it if $\bar H_0<1-\alpha$. Otherwise the remaining problem
+minimizes a linear combination of positive bounds plus a constant
+under $H_1\ge(1-\alpha)/\bar H_0$. This is a
+[convex problem](frey_ell_plan.md#12-convexity) for any fixed
+reference law. The enumeration allows a free class split and handles
+an optimum at a knot that the strict lower gather could only approach.
+Its combinatorial cost limits exhaustive use to small samples.
+
+**Separation.** On $S$, suppose the lower edge first rises at an
+interior knot $t_k$. Its height is $l^1_m$. Put $a_k=(1-t_k)^n$.
+The first negative pivot must be bounded above by $t_k$, so
+$\bar H_0\le1-a_k$. The last positive pivot gives
+$H_1\le1-(l^1_m)^m$. Releasing every other constraint attains both
+bounds. Thus the minimum product-band area on $S$ is
+$$
+ 1-\max_{k:\,0<t_k<1,\ a_k<\alpha}
+ (1-t_k)\left(\frac{\alpha-a_k}{1-a_k}\right)^{1/m},
+$$
+taking an empty maximum as zero. Each candidate touches the sharp
+frontier $L_*$ at one knot and holds that height until the terminal
+pin. A deterministic rule allowed to return the vacuous band off $S$
+can instead take $L_*$ at every knot by the same single-witness proof
+as above.
+
 ## Certifying a reference-area optimization
 
 For expected continuum area use the bilinear formula in
@@ -124,5 +162,4 @@ also give upper bounds within twice the displayed tolerance per box.
 Thus refining only one class to vanishing mesh closes the gap. This is
 a small-sample benchmark with exponential worst-case cost. Numerical
 quadrature error in the reference matrix must also be enclosed for a
-rigorous certificate. A grid objective requires separate treatment
-because the negative gathers change discontinuously.
+rigorous certificate. For step output use the discrete search above.

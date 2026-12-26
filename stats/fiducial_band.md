@@ -204,6 +204,12 @@ The steps are verified at the level of a proof outline. A full appendix would sp
 
 ---
 
+**Full-grid asymptotics.** The [finite-cloud bound](fiducial_band_theory.md#62a-when-the-trim-cannot-keep-up-with-the-output-grid)
+shows that even on the diagonal, strict native-grid coverage tends to
+zero for comparable class sizes if either the draw count or the number
+of trim columns stays bounded. This real-arithmetic result uses a fixed
+effective trim fraction and gives no practical onset.
+
 **Exact step law.** In the [common experiment](fiducial_band_theory.md),
 put $r=\lceil nq\rceil$. At every interior column every finite-cloud
 order statistic lies strictly between zero and one almost surely.

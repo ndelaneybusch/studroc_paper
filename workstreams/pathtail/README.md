@@ -12,12 +12,36 @@ You are being handed a promising method, a lot of prior thinking, and a budget. 
 
 ## What a great outcome looks like
 
+Keep two reference methods in view. [Pure ELL](../../stats/ell_band.md)
+provides the distribution-free finite-sample guarantee. The
+[hybrid](../../stats/hybrid_band.md#37-simulation-evidence) is a strong
+practical option across the paper's families. Its local floor leaves
+known [adversarial cases](../../stats/hybrid_band.md#a-continuous-ramp-at-auc-90) exposed.
+Report these separately from representative performance. Keep strict
+coverage as the primary check and report the size and location of misses
+alongside area. Prefer a challenger on the strength of paired results
+for the intended use cases. Retaining the hybrid is a valid outcome.
+
 1. A band whose coverage holds **curve by curve**, not only on average. The user cares most about a low risk of falling below nominal on any reasonable ROC.
 2. As narrow as that allows, and clearly narrower than the hybrid where it matters, especially at high AUC.
 3. A claim we can state in one sentence and defend, with its assumption in plain sight.
 4. Cutoffs a user can get for their own sample sizes.
 
 A clear negative is also a good outcome. So is a different band from the one we describe, if you find a better one.
+
+For paired comparisons, use the same datasets and score the actual
+returned edges. Include the ramp and its reflection with class sizes
+swapped. Label continuum ELL and [grid-calibrated ELL](../../stats/ell_band.md#45-calibration-for-a-fixed-reporting-grid-proposed)
+separately. For a declared concave population, apply the same
+[shape projection](../../stats/path_tail.md#97-what-a-concave-declaration-buys)
+to all methods and report empty feasible sets. Each method retains
+its own in-class coverage guarantee, if any.
+
+For randomized bands, fresh validation draws include all algorithm
+randomness. The [single all-pass test](../../stats/path_tail.md#95-calibrating-on-a-finite-panel)
+works for a frozen rule. Calibrating a cutoff by order statistics
+also requires nesting across levels, which remains open for the
+adaptive hybrid.
 
 ## The few things that are fixed
 

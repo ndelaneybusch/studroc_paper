@@ -20,6 +20,22 @@ def test_identical_rank_laws_force_overlap(alpha: F, area: F) -> None:
     assert panel_bound.reference_bound(panel=panel, n=1, m=1, alpha=alpha) == area
 
 
+def test_native_step_loss_prices_jump_head_under_original_rank_laws() -> None:
+    """Price a jump exactly at the sole interior knot.
+
+    The two shared paths have probabilities (.25, .25) and (.25, .75)
+    under the two laws, hence combined reference mass .75. Spending .05
+    of the first law on the second path saves .10 of overlap, and .05 of
+    the second on the first saves .05. The remaining .60 costs .75/2
+    per occurrence above the mandatory half-unit of step area.
+    """
+    panel = [(F(1, 2), F(0)), (F(1), F(1, 4))]
+    floor = panel_bound.reference_bound(
+        panel=panel, n=2, m=1, alpha=F(1, 20), native_steps=True
+    )
+    assert floor == F(1, 2) + F(3, 5) * F(3, 8)
+
+
 def test_five_curve_panel_certifies_the_reported_area() -> None:
     """Check the integer cuts against every subset on crossing staircases."""
     panel = [(q, w) for q in (F(2, 5), F(3, 5)) for w in (F(2, 5), F(3, 5))]

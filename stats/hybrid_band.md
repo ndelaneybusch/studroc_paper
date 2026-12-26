@@ -2,7 +2,32 @@
 
 ## Abstract
 
-We combine the rank-space fiducial ROC band with the exact equal-local-levels (ELL) composition band. The fiducial band supplies local adaptation and relatively small width; the ELL band supplies protection against the endpoint-completion failures that dominate the fiducial band's observed under-coverage. The method selects a left prefix and an expanded right saturated run, recomputes the fiducial trim depth on the remaining production trim columns, takes the pointwise hull with ELL on the selected region, and tightens the result to a monotone band. The region is fixed before recalibration, and all fiducial operations use one cloud. The resulting band contains its recalibrated fiducial parent, is nested inside the corresponding hybrid without recalibration, and covers a monotone truth exactly when the unclosed hull does. Its whole-curve miss probability is at most the ELL level plus the parent's exterior miss probability. For a fixed two-jump ROC, the default hybrid has limiting upper coverage at most one half (§3.4). Tightening preserves this whole-band inequality but does not preserve ELL containment or an ELL-only miss bound within the selected region. In the main simulation suite, the default hybrid has no cell significantly below nominal at any of the three tested levels or prevalences, with mean area about 0.59–0.68 times KS at the 95% level.
+The hybrid keeps the narrow interior of a rank-space fiducial ROC
+band and uses an equal-local-levels (ELL) floor where interpolation
+near the endpoints is most vulnerable. In the [seven-family study](#37-simulation-evidence),
+the nominal 95% hybrid averaged **98.0–98.2% coverage at 59–68% of KS
+area** across three prevalence settings. No cell was significantly
+below nominal at any tested level. These results use interior knots,
+a $10^{-6}$ TPR tolerance and trapezoidal area. They support the hybrid
+as a practical choice when width matters and the application resembles
+the populations studied.
+
+For a distribution-free finite-sample guarantee, use
+[standalone ELL](ell_band.md#31-coverage-guarantees). The hybrid
+applies ELL to a left prefix and an expanded right saturated run.
+It fixes these regions, recalibrates the trim on the remaining
+columns using the same cloud, then tightens the regional hull to
+a monotone band. Tightening preserves simultaneous coverage and
+leaves the recalibrated fiducial edges unchanged outside the regions.
+The whole-curve miss probability is bounded by the ELL level plus
+the probability of a fiducial miss outside them.
+
+The [continuous ramp](#a-continuous-ramp-at-auc-90) in §3.4 shows
+why that last term matters. At one exposed knot the band often
+misses by only a few hundred-thousandths of a TPR unit. The example
+limits what can be guaranteed across all populations. The frequency
+and consequences of such errors in an application depend on the
+score distributions and operating points of interest.
 
 This document specifies the production hybrid, called `fiducial_hybrid` in the simulation suite and enabled by `m3_floor=True` or `M3Floor()` in the fiducial API. Its components are specified in [`fiducial_band.md`](fiducial_band.md) and [`ell_band.md`](ell_band.md); the code calls ELL `m3`. We use those specifications for cloud generation, rank depth, corner allowances, and ELL calibration rather than repeating them. [`fiducial_band_theory.md`](fiducial_band_theory.md), especially §§8 and 10, is cited below as “theory.”
 
@@ -282,15 +307,92 @@ a third negative block below the low positives and leaving nonzero
 negative-class mass between the jumps. Then $k_R/n$ converges to the
 second jump by binomial consistency, so the same limit follows.
 
-**A targeted repair for the zero plateau.** Conditional on the positive
-sample, the count $D$ of negatives above the highest positive is
-binomial with parameter $A(Y_{\max})$. This parameter is at least the
-left endpoint of the support of $A(Y)$ almost surely. Zeroing the lower
-edge through the one-sided upper binomial confidence limit for this
-parameter protects *all* zero-truth columns with error at most the
-chosen tail level. Apply it to the parent before the hull so tightening
-cannot import a positive value from earlier columns. This proposed
-change leaves the positive-height exterior problem open.
+#### A continuous ramp at AUC .90
+
+A high AUC says little about where the ROC first leaves zero. Take
+negative scores $X\sim U[0,1]$ and positive scores $Y=1-W$ with
+$W\sim U[.0501,.1499]$. The ROC is the CDF of $W$, a straight ramp
+between two plateaus. Its slope changes direction once and
+$\mathrm{AUC}=1-EW=.90$. At FPR .05 the true TPR is still zero.
+A single positive among the scores above the 26th negative can make
+the lower edge strictly positive there.
+
+**Frequency and size of the error.** With 500 observations per class,
+20,000 draws and the default tightened hybrid, strict simultaneous
+coverage on this population is **below 49.34%** at any requested level.
+In 128 simulations at nominal 95%, 58 bands covered (45.3%, exact
+binomial 95% interval 36.5–54.3%). The strict native-grid check and
+the [main suite's scoring rule](#37-simulation-evidence) gave the same count.
+
+At FPR .05 the lower edge missed in 68 datasets. Among these the median
+excess was .000020 TPR, the 90th percentile .000120 and the maximum
+.02377. All three count equally against simultaneous coverage. Their
+practical effects can differ greatly at a chosen operating point.
+The ramp isolates a weakness of the mask. The seven-family study in
+§3.7 addresses performance across a broader range of applications.
+
+**Proof of the bound.** Let $D(s)$ count negative placements $1-X_i$
+at most $s$. Consider the event
+$$
+ \min_j W_j\le .051,\qquad \max_j W_j\ge .14,\qquad
+ D(.051)\le25,\qquad D(.14)\ge37 .
+$$
+The first and third conditions give $\hat k_{25}>0$. The lower
+allowance is inactive and every fiducial polyline is strictly positive
+at $25/500$. Neither part of the mask reaches this knot.
+
+- The left criterion already passes at 24 even at depth one, since
+  $20{,}000(1-24/500)^{500}<.001$.
+- The second and fourth conditions give $K\le463$. At $K=463$,
+  $1-s_U$ is the .025 quantile of $\mathrm{Beta}(37,464)$.
+  It exceeds $26/500$ because
+  $P\{\mathrm{Bin}(500,26/500)\ge37\}<.025$. Thus $k_R\ge26$
+  after rounding, and decreasing $K$ only increases $k_R$.
+
+By §3.2, tightening leaves that lower edge unchanged. Apply a union
+bound within each sample and use independence between samples. The
+miss probability is at least
+$$
+ \left[1-(989/998)^{500}-(899/998)^{500}\right]
+ \left[P\{\mathrm{Bin}(500,.051)\le25\}
+       -P\{\mathrm{Bin}(500,.14)\le36\}\right]>.506667 .
+$$
+This proof also covers the unfloored band, routing between these
+two bands and any replacement floor using the same mask and tightening.
+The [rational check](experiments/returned_band_checks.py) verifies the
+inequality and checks both production cut routines.
+
+**Smooth variants.** Convolve the placement density with a centered
+Gaussian of scale $\epsilon$ and condition on $[0,1]$. The derivative
+of the new density has the sign of the difference of two translated
+Gaussian densities, so the density is positive and unimodal. As
+$\epsilon\downarrow0$ the placement law converges in total variation
+and the ROC converges uniformly. Couple the samples to agree with
+probability tending to one and reuse the cloud. On the event above
+the original lower edge is strictly positive almost surely while the
+new truth at .05 tends to zero. Thus the same lower bound on limiting
+miss probability holds for strict scoring. This gives smooth one-turn
+examples with AUC arbitrarily close to .90. It supplies no smoothing
+scale for a specified positive tolerance.
+
+**Reproducing the simulation.** Starting from NumPy `default_rng(20261225)`,
+draw 500 uniform negative placements, then 500 positive placements on
+$[.0501,.1499]$, then a cloud seed with `rng.integers(2**31)` for
+each replicate. Pass one minus the placements, negatives first, to
+`fiducial_band_rs` with `m3_floor=True`, 20,000 draws and eight threads.
+
+#### Protecting the initial plateau
+
+Conditional on the positive sample, the number of negatives above
+the highest positive is binomial with parameter $A(Y_{\max})$.
+This parameter is at least the left endpoint of the support of
+$A(Y)$ almost surely. Setting the parent's lower edge to zero through
+the one-sided upper binomial confidence limit therefore protects all
+zero-truth columns at the chosen tail level. Apply this proposed
+change before the hull so tightening cannot import a positive value
+from an earlier column. Positive-height misses remain possible. The
+[large-sample result](fiducial_band_theory.md#62a-when-the-trim-cannot-keep-up-with-the-output-grid)
+concerns the current rule even on curves without plateaus.
 
 ### 3.5 Width and Structural Properties
 

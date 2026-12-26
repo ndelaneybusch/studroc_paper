@@ -15,6 +15,14 @@ spacings reproduce both classes' empirical-process uncertainty, and the
 rank trim becomes a studentized Gaussian simultaneous band on a regular
 interior interval. Full-curve honesty fails even for fixed continuous score laws.
 
+For method selection, [pure ELL](ell_band.md#31-coverage-guarantees)
+provides the finite-sample distribution-free guarantee. The localized
+[hybrid](hybrid_band.md#37-simulation-evidence) remains a practical
+choice with strong observed coverage and useful width across the main
+suite. The examples below test the limits of a universal guarantee.
+The [continuous ramp](hybrid_band.md#a-continuous-ramp-at-auc-90)
+illustrates how often a band can miss by a very small amount.
+
 ## A common experiment for the rank bands
 
 Take negatives uniform within two disjoint intervals with weights $q$ on
@@ -597,7 +605,8 @@ construction-specific proof outline, not a fully formal appendix proof.
 
 ### 6.2 The scope matters for the shipped algorithm
 
-Three distinctions prevent overinterpreting Theorem 7.
+Three distinctions matter when applying Theorem 7. Section 6.2a
+shows how the two computational budgets affect full-grid coverage.
 
 - **Interior coverage versus interior calibration.** Trimming over the
   whole curve and then inspecting $I$ does not give equality in (6.3).
@@ -629,6 +638,115 @@ In the **interior-calibrated** regime, fixed $C>1$ has limiting coverage
 $(1-\alpha)^C$, below nominal. An exponent remap is not asymptotically
 free. This is not a theorem assigning that exact limit to the capped,
 thinned, full-curve implementation.
+
+### 6.2a When the trim cannot keep up with the output grid
+
+A larger cloud resolves smaller tail probabilities. More trim columns
+allow the selected tail probability to shrink. If either budget stays
+bounded while the native grid grows, the minimum tail probability
+needed for coverage can fall below the resolution of the trim.
+The lower edge alone suffices to show this even on the diagonal.
+
+**Finite bound.** Write $n=n_0,m=n_1$. Given the labels, at an interior
+knot $t=k/n$ form the [path-tail score](path_tail.md#1-construction-and-exact-properties)
+$$
+ A_L(t,r)=P(J\ge p_I),\qquad
+ I\sim\mathrm{Bin}(n,t),\quad J\sim\mathrm{Bin}(m,r)
+$$
+with independent fresh counts. In (3.2), $I$ counts the negative
+anchors up to $t$ and $J$ the positive anchors up to $r$. Hence
+$A_L$ is exactly the probability that one lower bracket endpoint
+lies at or below $r$. Every completion lies above its lower endpoint.
+
+Let $B\ge1$ bound the number of trim columns, $a\in(0,1)$ be the
+effective trim fraction and $M\ge2$ the number of draws. At most
+$2s$ draws at one column have inclusive two-sided rank at most $s$,
+including with ties. At most $2Bs$ draws can therefore have minimum
+depth at most $s$. By §5 the selected depth satisfies
+$$
+ j\ge d=\min\left\{\lfloor M/2\rfloor,
+ \left\lceil\frac{\lfloor aM\rfloor+1}{2B}\right\rceil\right\}.
+$$
+Compare [Myllymäki et al., Eq. (32)](https://arxiv.org/pdf/1307.0239).
+Complement trimming and its empty-set fallback preserve the bound.
+
+Consider knots with $p_{k+1}>0$, where the lower allowance is inactive.
+For the default tightened hybrid also require $k_L(d)<k<k_R$ in the
+[mask of §§2.2–2.4](hybrid_band.md#22-left-prefix). Increasing the depth
+can only move the left cut earlier, so these knots are exterior for
+every cloud. Let $T$ be the smallest $A_L(t,R(t))$ among eligible
+knots, or one if there are none. Then
+$$
+ P_*(\text{cover}\mid p)\le P\{\mathrm{Bin}(M,T)\ge d\}
+ \le \min(1,MT/d).
+$$
+Indeed the labels and truth identify a minimizing knot before any
+auxiliary draws. Coverage there requires at least $d$ lower bracket
+endpoints at or below the truth, even if the same cloud selected $j$.
+The count is binomial. The second inequality is Markov's. This gives
+a way to screen a population for failure using only its rank paths.
+
+**Consequence for smooth ROCs.** Let $n,m\to\infty$ with
+$n/m\to\varrho\in(0,\infty)$ and fix $a$. Suppose $R$ is continuous,
+strictly increasing from zero to one and continuously differentiable
+on $(0,1)$. For both the fiducial rule and the default tightened hybrid,
+strict simultaneous coverage on the native grid tends to **zero**
+if either $M$ or $B$ stays bounded. This includes $R(t)=t$ and
+$R(t)=\sqrt t$.
+
+*Proof.* In either case $d/M\ge c>0$ uniformly. Use $d\ge1$ for
+bounded $M$ and $d/M\ge\min(1/3,a/(2B))$ for bounded $B$.
+Take any fixed finite list of interior locations and their nearest
+native knots. The empirical positive fractions there converge to
+positive numbers. For the hybrid the left cut stays bounded since
+the binomial reach probability at depth $d$ is at most $e^{-k}/c$.
+The largest positive placement tends to one, so $K/n\to0$ in
+probability. The mean $(K+1)/(n+1)$ of the corresponding Beta law
+tends to zero, hence so does its fixed upper quantile. Thus every
+listed knot is eligible with probability tending to one.
+
+By the [regular interior limit](path_tail.md#5-the-regular-interior-and-kinks-at-a-fixed-cutoff),
+the lower scores on this list converge jointly to $\Phi(-Z(t))$
+for a standardized Gaussian process $Z$. Interior equicontinuity
+allows the nearest knots. The two-bridge covariance and Cauchy–Schwarz
+bound each correlation by the larger of
+$e^{-|\Delta\operatorname{logit}t|/2}$ and
+$e^{-|\Delta\operatorname{logit}R(t)|/2}$. Both log odds tend to
+$-\infty$ at the left end.
+
+Given $u,\eta\in(0,1)$, choose $b$ with $(1-u)^b<\eta$. Choose
+$b$ fixed locations towards zero, separated enough in both log odds
+that the probability all limiting scores exceed $u$ is below $2\eta$.
+This is possible because the covariance matrix approaches the identity
+as the separations grow. Now let the sample sizes grow. The finite
+bound gives limiting upper coverage at most $2\eta+u/c$. Send
+$u,\eta$ to zero. Every Gaussian approximation used a fixed interior
+list.
+
+The proof also applies to a pointwise tube of full brackets at the
+same depths. It gives no practical onset and assumes real arithmetic,
+strict scoring and a growing output grid. The measurements in §6.2
+and the [hybrid suite](hybrid_band.md#37-simulation-evidence) remain
+the evidence for the sizes tested. Growing both budgets is necessary
+in this regime. A sufficient growth rule is open.
+
+**A sufficient cap for a different full-bracket rule.** Suppose a
+deterministic raw path-tail cutoff $\ell$ has simultaneous error
+at most $\alpha_0$ on a declared class. One example is
+$2s\,g(\ell)\le\alpha_0$ for [at most $s$ jumps before one](path_tail.md#2-the-pointwise-law-and-staircases),
+where $g(x)=x(1-\log x)$. For $K_g$ fixed output knots choose an integer
+$1\le d_0\le M/2$ satisfying
+$$
+ 2K_g P\{\mathrm{Bin}(M,\ell)<d_0\}\le\eta.
+$$
+Take pointwise full-bracket order statistics at depth $\min(j,d_0)$,
+returning the full band if no cap exists. On the raw coverage event
+each required success count is conditionally binomial with success
+probability at least $\ell$. A union bound over edges and knots gives
+total error at most $\alpha_0+\eta$ for the outward steps. The cap
+allows $j$ to depend on the same draws. Direct evaluation of the raw
+tube avoids this extra simulation error. A searched cutoff alone
+does not supply the required class guarantee.
 
 ### 6.3 Which side should fail?
 
@@ -2643,11 +2761,12 @@ distinguish those results from a guarantee for the existing trim.
    controlled area cost (§3.1). It does not resolve calibration: conditional
    on the merged ranks, the true spacing pair does not have the law of
    independent auxiliary Dirichlet draws. Retaining 95% of the bracketed
-   cloud therefore does not establish 95% population coverage. The key
-   target is either a useful uniform coverage bound for the specified
-   bracket-and-trim procedure, or a counterexample isolating a remaining
-   calibration failure. That distinction determines whether completion
-   repair is enough or the trim needs a different validity principle.
+   cloud therefore does not establish 95% population coverage.
+   [Section 6.2a](#62a-when-the-trim-cannot-keep-up-with-the-output-grid)
+   rules out bounded draw or trim budgets in the smooth native-grid
+   limit and gives a sufficient cap under a separate raw calibration.
+   The open question is whether growing both budgets can yield useful
+   full-curve coverage with the adaptive trim alone.
    Equations (12.7)–(12.11) identify the compatibility event and its
    conditional likelihood tilt; they give a concrete object to analyze
    rather than assuming conditional Dirichlet exactness.
